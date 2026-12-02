@@ -158,6 +158,7 @@ import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -167,7 +168,6 @@ import java.util.Locale;
 import io.realm.Realm;
 
 public class MenuDeLiquidacion extends AppCompatActivity implements AsyncResponse, View.OnClickListener {
-
     private static final String TAG = "Menu Liquidacion - btprint";
     ImageButton imagenPrinter;
     private static int TAKE_PICTURE = 1;
@@ -286,7 +286,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     boolean ventanaConsumo = false;
     boolean fotoynovedad = false;
     Boolean variableTomarDatosLectura = false;
-    //DecimalFormat formato = new DecimalFormat("#,###,###");// Formato para utilizar en las impresiones de valores en moneda
     double pesosenergiatrimestra = 0;
     double subsidiocontribucionreactiva = 0;
     double valorconsumo = 0;
@@ -299,7 +298,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     double TotalAseo = 0;
 
     boolean medidorCero = false;
-    //double deudaAnterior = 0; //variable para imprimir inmediato
     String comandoconceptosAseo="";
     File logPrint; //Ax: Es para guardar la de mac de impresora bluetooth
     ImageButton btnActivaScanner;
@@ -343,7 +341,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     int contadorCuentasGPS = 0; //Ax: cuenta 5 min para enviar este archivo(CuentasGPS) solo para supervisores
     int contadorCuentasGPS_346 = 1800; //Ax: cuenta 30,40 y60 min por si un supervisor no ha hecho nada
     int contadorCuentasGPS_ctrl = 0; //Ax: cuenta 30,40 y60 min por si un supervisor no ha hecho nada
-    // int diassinrecargo, diasconrecargo;
     int encenderEstadoActualGPS = 1;
     int ErroresDeEnvio = 0;
     int exitoImagen = 0;//Ax: = 1 si la imagen se tomó
@@ -362,7 +359,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             super.handleMessage(msg);
             switch (msg.what) {
                 case msgTypes.MESSAGE_STATE_CHANGE:
-                    //Bundle bundle = msg.getData();
                     setConnectState(msg.arg1);
 
                     switch (msg.arg1) {
@@ -468,9 +464,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     String Division = "0";
     String esComprimido = "";
     String fechaanteriorenformato = "";
-    //    String fechapago1, fechapago2;
-//    String fechapago1formato = "";
-//    String fechapago2formato = "";
     String fechayHoraReportadaGPS = getPhoneDate() + " " + getPhoneHour();
     String idContador1 = "";
     String idContador2 = "";
@@ -534,9 +527,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     String Seccion = "000";
     String serialPDA = "000000000000000";
     String terminal = "";
-    //String tipoDeMedidor = "S";
     String ultimaCriticaLectura = "  ";
-    // String ultimaLatitud = "75.012";// esperar que me manden las coordenada
     String ultimaLongitud = "0.12";
     String URL = "";
     String valor_alumbradopublico = "0";
@@ -592,18 +583,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
     private final java.util.ArrayList<View> filasDetalle = new java.util.ArrayList<>();
     private int filasDetalleUsadas = 0;
-    // TextView lblHoraFechaActual;
     TextView lblInfoMedida;
-    //TextView lblLectura;
     TextView lblpuntero;
-    //TextView txtInformeEscrito;
     TextView txtLatitud;
     EditText txtElectura;//TextView txtLecturaActual;
     TextView txtLongitud;
     TextView txtDistancia;
     TextView txtMedidorCuenta;
     Thread myThread; //Ax: publico para poder detenerlo
-    //Toolbar toolbar;
     Utils utils = new Utils();//Ax log y utilidades
     VariablesGlobales variables = new VariablesGlobales();
 
@@ -627,7 +614,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     String fecha_vencimiento = "";
     String costoservicio = "";
 
-    //String fecha_anterior_en_formato = "";
     String MensajeFoes = "";
     String aseo = " ";
     String alumbrado = "               ";
@@ -642,7 +628,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     String comandoconceptos = "";
     String comandocartera = "ZZZZZZZZ";
     String comandofinanciacion = "";
-    //double valorconsumo = 0;
     double sumarbloqueenergia = 0;
 
     String MunAcuerdo = "";
@@ -733,8 +718,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         setContentView(R.layout.activity_menu_de_liquidacion);
         bDifNull = new BDifNull(this);
         ctx = this;
-//        toolbar = (Toolbar) findViewById(R.id.toolbar2);
-//        setSupportActionBar(toolbar);
 
         nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         notificacion = new NotificationCompat.Builder(this);
@@ -756,8 +739,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         progressEnvio = findViewById(R.id.progressEnvio);
         configurarMenuLateral();
 
-//        btnActivaScanner = (ImageButton) findViewById(R.id.btnActivaScanner);
-//        btnFotografia = (ImageButton) findViewById(R.id.btnFotografia);
         btnAnomalia = findViewById(R.id.btnAnomalia);
         btnTomarFoto = findViewById(R.id.btnTomarFoto);
         btnBuscar = findViewById(R.id.btnBuscar);
@@ -767,8 +748,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (txtAvisoDesviacion != null) txtAvisoDesviacion.setOnClickListener(v -> ocultarAvisoDesviacion());
         prepararChipContenedor();
 
-        // txtInformeEscrito = (TextView) findViewById(R.id.txtInformeEscrito);
-        // lblLectura = (TextView) findViewById(R.id.lblLectura);
         txtMedidorCuenta = (TextView) findViewById(R.id.txtMedidorCuenta);
         lblInfoMedida = (TextView) findViewById(R.id.lblInfoMedida);
         txtElectura = (EditText) findViewById(R.id.txtElectura);
@@ -776,10 +755,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         txtLatitud = (TextView) findViewById(R.id.txtLatitud);
         txtLongitud = (TextView) findViewById(R.id.txtLongitud);
         txtDistancia = (TextView) findViewById(R.id.txtDistancia);
-        // lblLectura.setFocusable(false);
         lblInfoMedida.setFocusable(false);
         lblpuntero.setFocusable(false);
-        // txtInformeEscrito.setFocusable(false);
         txtMedidorCuenta.setFocusable(false);
 
         imagenChat = (ImageView) findViewById(R.id.imagenChat);
@@ -835,20 +812,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         sparseArray.put(R.id.Boton8, "8");
         sparseArray.put(R.id.Boton9, "9");
 
-
         //------ Fin Teclado Nuevo ---------------------------------
 
-//        mKeyboard = new Keyboard(this, R.xml.keyboard);
-//        mKeyboardView = (KeyboardView) findViewById(R.id.keyboardview);
-//        mKeyboardView.setKeyboard(mKeyboard);
-//        mKeyboardView.setPreviewEnabled(false);
-//        mKeyboardView.setOnKeyboardActionListener(mOnKeyboardActionListener);
-//        mKeyboardView.setVisibility(View.VISIBLE);
-//        mKeyboardView.setEnabled(true);
         String androidId = "";
-
-
-        // lblHoraFechaActual = (TextView) findViewById(R.id.lblHoraFechaActual);
 
         wsoap.delegate = this;//Axx Ax: tarea asincrona para enviar datos aqui a processFinish
 
@@ -886,14 +852,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             esNulo();
         }
 
-
         String externalpath = ctx.getExternalFilesDir(null).getParent();
         String hardcoding = "/Android/data/";//Ax: todo: cambiar este hardcoding
 
         if (externalpath.contains(hardcoding)) {
             externalpath = externalpath.substring(0, externalpath.indexOf(hardcoding));
         }
-
 
         VariablesGlobales.directorioactual = externalpath;
 
@@ -914,7 +878,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (!getParamsWs()) {
             String g = "NO hay IP configurada! Realice ajustes";
             mensajeT(g, msgLargo);
-            // txtInformeEscrito.setText(g);
         }
 
         File ffile = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/" + "F" + Ciclo + Municipio + Seccion + Division);
@@ -927,29 +890,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         }
 //        if (!crearvaloresImp())
-//            mensajeT("No se creo archivo de valoresImpresion...", msgLargo);
 
         menuDeLiquidacionLoad();
-
-        // imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
 
 //        btnActivaScanner.setOnClickListener(new OnClickListener() {
 //
 //            @Override
 //            public void onClick(View v) {1117786031
 //
-//                startBarCodeReader(true, "");
-//            }
-//        });
 //
 //        btnFotografia.setOnClickListener(new OnClickListener() {
 //
 //            @Override
-//            public void onClick(View v) {
 //
-//                capturaImagenFotografica();
-//            }
-//        });
         Delete.setOnLongClickListener(v -> {
             // Lectura v2: Borrar sostenido limpia toda la lectura.
             txtElectura.setText("");
@@ -963,7 +916,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (posCursor > 0) {
                     txtElectura.setText(txtElectura.getText().delete(posCursor - 1, posCursor));
                     code.setLength(txtElectura.length());
-//                    txtLecturaActual.setSelection(posCursor - 1);
                 }
             }
         });
@@ -973,24 +925,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             public void onClick(View v) {
                 txtLecturaActualKeyPress(5);
 
-                /*if (conttryall < 3) {
-                    conttryall++;
-                    tryAll();//activar codigo
-                }*/
                 code.setLength(0);
             }
         });
         btnBuscar.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
-
                 opcionMenu(6);
             }
         });
 
         btnAnomalia.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 code.setLength(0);
@@ -999,7 +944,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
 
         btnTomarFoto.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 code.setLength(0);
@@ -1007,77 +951,30 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         });
 
-
 //
 //        txtLecturaActual.addTextChangedListener(new TextWatcher() {
 //
-//            public void afterTextChanged(Editable s) {
 //                //se comenta para usar el unitech  el laser lector de codigo de barras
-//                //MenuDeLiquidacion.this.txtLecturaActual.requestFocus();
-//            }
 //
-//            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-//                if (controlEdit && indicadorManual == 0) {
-//                    txtLecturaActual.requestFocus();
-//                }
-//            }
 //
-//            public void onTextChanged(CharSequence xs, int start, int before, int count) {
 //
-//                if (indicadorManual == 0) {
-//                    if (xs.length() < 1) return;
 //
-//                    String s = xs.toString();
 //
-//                    if (s.trim().contains("-") || s.contains(" ") || s.trim().contains(".") || s.trim().contains("N")) { //Ax: caracteres de teclado usados como alternativa para menus y demás
-//                        txtLecturaActualKeyDown(s);
-//                        txtLecturaActual.setText("");
-//                        return;
-//                    } else {
-//                        if (s.trim().length() == 1) { //Ax: aqui evita entrar a el loop una y otra vez solo entra cuando >0
-//                            txtLecturaActualKeyPress(9999);
-//                        }
-//                    }
 //
 //                    if (s.length() > VariablesGlobales.intcontroltexto)//intcontroltexto se llena en otro lado y depende de lo que se va a liquidar
-//                        txtLecturaActual.setText(s.substring(0, VariablesGlobales.intcontroltexto));//Ax ojo cambiar esto, posible error
 //
-//                    EditText etext = (EditText) findViewById(R.id.txtLecturaActual);//Ax: Coloca el cursor al final
-//                    etext.setSelection(etext.getText().length());
-//                }
-//            }
-//        });
 //
 //        txtLecturaActual.setOnEditorActionListener(new OnEditorActionListener() {
 //
 //            @Override
-//            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
 //
-//                if (indicadorManual == 0) {
-//                    if (actionId == 6 || actionId == 5) { //Ax "tecla ENTER" telefono chino ax = 5 otro = 6
-//                        txtLecturaActualKeyDown("");//Estos dos metodos estan tambien mas arriba debido a que en c# se captura evento de teclado, aqui se captura evento de teclado por separado
-//                        txtLecturaActualKeyPress(actionId);
 //
-//                        if (conttryall < 3) {
-//                            conttryall++;
-//                            tryAll();//activar codigo
-//                        }
-//                    }
-//                }
-//                return false;
-//            }
-//        });
 
 //        txtInformeEscrito.setOnKeyListener(new OnKeyListener() {
 //
 //            @Override
-//            public boolean onKey(View v, int keyCode, KeyEvent event) {
 //
 //                if (event.getAction() == KeyEvent.ACTION_DOWN)
-//                    mensajeKeyPress(keyCode, event);
-//                return false;
-//            }
-//        });
 
         imagenChat.setOnClickListener(new OnClickListener() {
             @Override
@@ -1090,7 +987,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         });
         btnAdelante.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View arg0) {
                 if (indicadorManual == 0)
@@ -1107,7 +1003,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
 
         btnAtras.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 if (indicadorManual == 0)
@@ -1124,7 +1019,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
 
         btnPrimero.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 if (indicadorManual == 0)
@@ -1138,7 +1032,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
 
         btnUltimo.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 if (indicadorManual == 0)
@@ -1156,31 +1049,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 //        //Ax: detecta si el teclado virtual(softkey) esta presente y aumenta el Scrollview.
 //        activityRootView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
 //            @Override
-//            public void onGlobalLayout() {
-//                int heightview = activityRootView.getHeight();
 //
-//                if (heightview < 250) {
-//                    scroll.getLayoutParams().height = 60;//Para Telefonos pequeños
-//                    scroll.requestLayout();
-//                } else if (heightview < 400) {
-//                    scroll.getLayoutParams().height = 200;//Para Telefonos pequeños
-//                    scroll.requestLayout();
-//                } else if (heightview < 650) {
-//                    scroll.getLayoutParams().height = 340;
-//                    scroll.requestLayout();
 //
-//                } else if (heightview > 700) {
-//                    scroll.getLayoutParams().height = 700;
-//                    scroll.requestLayout();
-//                } else if (heightview > 651) {
-//                    scroll.getLayoutParams().height = 420;//Para Telefonos pequeños
-//                    scroll.requestLayout();
-//                }
-//            }
-//        });
 
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            // mensajeT("GPS No esta activo", msgLargo);
         }
         // ===== ENVÍO POR API v1 (cola + SincronizacionService) =====
         iniciarSincronizacion();
@@ -1231,11 +1103,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             inm.hideSoftInputFromWindow(thisview.getWindowToken(), 0);
         }
 
-
         getInfoCel();
         ObtenerDirectorioBackup();
         pintarRed(R.drawable.redactiva);
-        // imagenChat.setImageResource(R.drawable.chat_msg_no);  //COMENTADO CHAT 0991
 
         imagenPrinter.setOnClickListener(new OnClickListener() {
             @Override
@@ -1245,7 +1115,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 abrirArchivosDeFacturacion(); //Ax:?
 
                 if (!VariablesGlobales.bDiscoveryStarted) {
-
                     String conectadoa = "";
 
                     if (VariablesGlobales.btPrintService.getState() != btPrintFile.STATE_DISCONNECTED && VariablesGlobales.btPrintService.getState() != btPrintFile.STATE_IDLE) {
@@ -1268,12 +1137,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         });
 
-        //tryAll();
         apagarWifi();
         // Respaldo en la tarjeta SD de lo trabajado (.SDA y fotos), cada 10 min en segundo plano.
         com.gselectroCaqueta.sync.RespaldoSd.iniciar(this);
-//        closeKeyboard();
-        // lecturaActual();
     }// end_onCreate
 
     // Menu lateral (reemplaza el Spinner "MENU..."), como en la app de Lecturas.
@@ -1547,7 +1413,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             return;
         }
         if (bloqueadoPorFotoPendiente()) return;
-        // Log.e("error", "hace el back 1");
         try {
             if (myThread.isAlive()) {
                 myThread.interrupt();
@@ -1555,10 +1420,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } catch (Exception ex) {
             salirse = true;
         }
-        // Log.e("error", "hace el back 2");
         finish();
     }
-
 
     private boolean MensajeriaCliente() {//Ax: MENSAJERIA ESPECIAL
         String Mensaje = infoClienteEntrada.gettablaEntradaClientes_Informacionadicional().trim();
@@ -1575,24 +1438,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return true;
     }
 //    @Override
-//    public void onResume() {
-//        super.onResume();
 //
-//        View view = this.getCurrentFocus();
-//        if (view != null) {
-//            view.clearFocus();
-//            openKeyboard(view);
-//        }
 //
-//    }
-//    public void closeKeyboard(){
-//        View view = this.getCurrentFocus();
-//        if (view != null){
-//            view.clearFocus();
-//            InputMethodManager inm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
-//            inm.hideSoftInputFromWindow(view.getWindowToken(),0);
-//        }
-//    }
 
     public void openKeyboard(View v) {
         mKeyboardView.setVisibility(View.VISIBLE);
@@ -1602,7 +1449,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private KeyboardView.OnKeyboardActionListener mOnKeyboardActionListener = new KeyboardView.OnKeyboardActionListener() {
-
         @Override
         public void onKey(int primaryCode, int[] keyCodes) {
         }
@@ -1613,10 +1459,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         @Override
         public void onRelease(int primaryCode) {
-
             playSound(primaryCode);
             switch (primaryCode) {
-
                 case -1:
                     int posCursor = txtElectura.getSelectionStart();
                     if (posCursor > 0) {
@@ -1627,10 +1471,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 case 100: //Ax: Enter
                     txtLecturaActualKeyPress(5);
 
-                    /*if (conttryall < 3) {
-                        conttryall++;
-                        tryAll();//activar codigo
-                    }*/
                     break;
                 default:
                     if (medidorCero) {
@@ -1671,11 +1511,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     };
 
     private void playSound(int keyCode) {
-
         audiom = (AudioManager) getSystemService(AUDIO_SERVICE);
 
         switch (keyCode) {
-
             case -1:
                 audiom.playSoundEffect(AudioManager.FX_FOCUS_NAVIGATION_UP, 1f);
                 break;
@@ -1712,14 +1550,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("TAG ESNULO", "impresora " + impresora);
             Log.e("TAG ESNULO", "path " + VariablesGlobales.directorioactual);
             Log.e("TAG ESNULO", "nivelOperador " + nivelOperador);
-
-
         } catch (Exception e) {
             Log.e("TAG ESNULO", String.valueOf(e));
         }
-
-        //finish();
-
     }
 
     private boolean verificarConfSistema(String fechasis) {//96330325
@@ -1754,7 +1587,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public static String getPhoneHour() {
-
         Date dt = new Date();
         SimpleDateFormat df = new SimpleDateFormat("HH:mm:ss");
         String formatteHour = df.format(dt.getTime());
@@ -1784,7 +1616,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     private void scannerTechData(boolean delMeenu, String contador) { //Usar el scaneer de td
 
         try {
-
             switch (usarScannerHardware) {
                 case "PA700":
                     Bundle bundle = new Bundle();
@@ -1805,7 +1636,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void verificaBarrasRural(String barras) {
-
         try {
             verificaBarras = false;
 
@@ -1817,7 +1647,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             } else {
                 mensajeT("LECTURA DE SCANER NO VALIDO O\n NO CORRESPONDE A LA ESTRUCTURA", msgLargo);
             }
-
         } catch (Exception ex) {
             utils.Log(logfile, "[MenuDeLiquidacion]verificaBarrasRural(); " + ex.getMessage());
         }
@@ -1855,9 +1684,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-
     private void menuDeLiquidacionLoad() {
-
         tiempoInactivolaImpresora = 0;
 
         try {
@@ -1880,8 +1707,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             rFile.close();
 
             VariablesGlobales.setActivarcamarafotografica(1);
-            // txtInformeEscrito.setText("");
-            // variables.registroactual = 1;
             abrirArchivosPrincipales();
             if (errorFormatoRuta != null) {
                 // Un plano con otra longitud de registro: ya se aviso (avisarFormatoRuta) y no se liquida nada.
@@ -1901,7 +1726,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             //nombre del archivo backup
             nombreBackup = String.format("%1$4s", infoClienteEntrada.gettablaEntradaClientes_Ciclo().trim()).replace(" ", "0") + String.format("%1$3s", infoClienteEntrada.gettablaEntradaClientes_Municipio().trim()).replace(" ", "0")
                     + String.format("%1$4s", infoClienteEntrada.gettablaEntradaClientes_anio().trim()).replace(" ", "0") + String.format("%1$2s", infoClienteEntrada.gettablaEntradaClientes_mes().trim()).replace(" ", "0");
-            // Log.e("error", " nombreBackup " + nombreBackup);
 
             if (infoClienteEntrada.gettablaEntradaClientes_Actividad().trim().equals("99")) {
                 pintarChat(R.drawable.chat_msg_si);
@@ -1911,7 +1735,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             e.printStackTrace();
             mensajeT("Error en menuDeLiquidacionLoad " + e.getMessage(), msgLargo);
             utils.Log(logfile, "[menuDeLiquidacionLoad()]: Error: " + e);
-
         } catch (IOException e) {
             e.printStackTrace();
             mensajeT("Error en menuDeLiquidacionLoad " + e.getMessage(), msgLargo);
@@ -1920,7 +1743,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         File file = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/VALIDADORIMPRESION.SDA");
         if (file.exists()) {
-
             try {
                 RandomAccessFile rFile = new RandomAccessFile(file, "r");
                 byte[] byteArray;
@@ -1944,12 +1766,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     file.delete();
                 }
-
             } catch (FileNotFoundException e) {
                 e.printStackTrace();
                 mensajeT("Error en menuDeLiquidacionLoad " + e.getMessage(), msgLargo);
                 utils.Log(logfile, "[menuDeLiquidacionLoad()]: Error: " + e);
-
             } catch (IOException e) {
                 e.printStackTrace();
                 mensajeT("Error en menuDeLiquidacionLoad " + e.getMessage(), msgLargo);
@@ -2000,7 +1820,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("N")
                         && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")) {
                     procesoDeLiquidacionEImpresion(1);
-
                 }
                 break;
             }
@@ -2008,7 +1827,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("L")
                     && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("N")
                     && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")) {
-
                 if (infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio().trim().equals("IC")) {
                     leerInformacionUsuario(3);
 
@@ -2039,10 +1857,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 } else {
                     procesoDeLiquidacionEImpresion(0);
                 }
-
             } else {
                 if (infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio().trim().equals("IC")) {
-
                     leerInformacionUsuario(3);
                     nroContador1 = infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador();//.gettablaRegistroDeEntrada_NROCONTADOR();
                     TipoEnergia1 = infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia();
@@ -2095,12 +1911,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             File file = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/VALIDADORIMPRESION.SDA");
             file.delete();
-
         } catch (Exception ex) {
             mensajeT("Error en proseguirLiquidacion " + ex.getMessage(), msgLargo);
             utils.Log(logfile, "proseguirLiquidacion(): Error: " + ex);
         }
-
     }
 
     private void envioFacturacionHilos() {
@@ -2113,7 +1927,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         String nuevoEnviosGprsda = VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA";
         String EnviosGprsda = VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOSGPRS.SDA";
-        // Log.e("error", "existe estearchivo " + nuevoEnviosGprsda);
         File file_nuevoEnviosGprsda = new File(nuevoEnviosGprsda);
         File file_EnviosGprsda = new File(EnviosGprsda);
         Log.e("errorse", "entra a envioFacturacionHilos " + procesandoenvioenHilos);
@@ -2131,20 +1944,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
 
                 try {
-                    // Log.e("error", "existe estearchivo 2 " + nuevoEnviosGprsda);
                     if (procesandoenvioenHilos_chat) {
-
                         contadorChat = 0;
                         taskChat.cancel(true);
                         //matar
                     }
                     Log.e("errorse", "ENVIARFACTURACIONCOLECCION ");
                     metodo = "ENVIARFACTURACIONCOLECCION"; //Ax: esta parte de la facturacion en hilos es manejeda en una tarea paralela
-//                    AsyncCallWS task = new AsyncCallWS();
-//                    task.execute("");//Ax: continua aqui, en AsyncCallWS.doinback...
                     TaskHelper.execute(new AsyncCallWS(), metodo);
-
-                    //HiloEnvioFacturacion = new Thread(new ThreadStart(EnviarFacturacionColeccion));//Thread HiloEnvioFacturacion; //HiloEnvioFacturacion.Start();
                 } catch (Exception exc) {
                     Log.e("errorse", "error hilos " + exc.getMessage());
                     utils.Log(logfile, "[MenuDeLiquidacion]envioFacturacionHilos, Facturacion " + infoClienteEntrada.gettablaEntradaClientes_Cuenta() + " / " + exc.toString());
@@ -2250,16 +2057,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             osw1.close();
             reader.close();
 
-//            File RenameOri = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/COPIAGPRS" + serialPDA + ".SDA");
             if (Archivo.exists()) {
                 Archivo.delete();
                 File Original = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA");
                 ArchivoEnv.renameTo(Original);
-//                File Original = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA");
-//                RenameOri.renameTo(Original);
             }
-
-
         } catch (Exception e) {
             Log.e("Tag", "CrearArchivoEnvio|Error: " + e);
             utils.Log(logfile, "CrearArchivoEnvio()| Error:" + e);
@@ -2300,9 +2102,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
 
             //se comenta porq se pega el envio
-            //if (conexionGPRSActiva == 1 || EnviarXMaximo == 1) {
-
-            //utils.Log(logfile, "[MenuDeLiquidacion]EnviarAlServidorFacturacion();;;" + "primer proceso");
 
             // Lectura directa de CO_COBRO.SDA en solo lectura (antes, de una copia completa por factura).
             // Registros de 113 bytes en posicion fija: los que ENVIOGPRS referencia ya estan escritos.
@@ -2320,11 +2119,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
             }
 
-
             if (MisEnviosHilos.abrir_EnvioGPS(MisEnviosHilos.archivo_EnvioGPS)) {
                 abrioarchivo = 1;
                 if (MisEnviosHilos.total_EnvioGPS > 0) {
-
                     try {
                         if (InfoCobrosHilos.abrirSoloLectura_TablaCobrosRealizados(InfoCobrosHilos.getArchivo_TablaCobrosRealizados())) {
                             abrioarchivo = 2;
@@ -2332,7 +2129,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             RandomAccessFile rFile;
 
                             while (TotalEnviados < MisEnviosHilos.total_EnvioGPS) {
-
                                 TotalEnviados++;
                                 MisEnviosHilos.lectura_EnvioGPS(TotalEnviados);
 
@@ -2353,22 +2149,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                             int cont = 1;
 
                                             if (nroconceptos > 0) {
-
-                            /*FileInputStream fstream = new FileInputStream(InfoCobrosHilos.getArchivo_TablaCobrosRealizados());
-                            BufferedReader br = new BufferedReader(new InputStreamReader(fstream));
-                            rFile = new RandomAccessFile(file_cobroHilosSerial, "rw");
-
-                            while ((strLine = br.readLine()) != null) {
-                                if (cont >= concact) {
-                                    if (concact >= nrocon) break;
-                                    strLine = strLine + "\r\n";
-                                    rFile.writeBytes(strLine);
-                                    concact++;
-                                }
-                                cont++;
-                            }
-                            rFile.close();*/
-
                                                 rFile = new RandomAccessFile(file_cobroHilosSerial, "rw");
                                                 for (int z = concact; z < nrocon; z++) {
                                                     Log.e("INFO", "Cobro Nro: " + z);
@@ -2390,11 +2170,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                                             InfoCobrosHilos.gettablaCobrosRealizados_PERIODOFACTURADO() + ";" + "\r\n";
                                                     rFile.seek(rFile.length());
                                                     rFile.writeBytes(strLine);
-                                                    // Log.e("errorse","linea " +strLine);
-
                                                 }
                                                 rFile.close();
-
                                             }
                                         }
                                         ultimomedidordb = MisEnviosHilos.getEnvioGPS_CUENTA().trim();
@@ -2422,17 +2199,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     filestoZip.add(new File(MisEnviosHilos.archivo_EnvioGPS));
                                     filestoZip.add(new File(file_cobroHilosSerial.getAbsolutePath()));
 
-                                    /*if (variables.tipoDeRuta.equals("L")) { //Archivos de facturacion, si --> comprimir cobros
-
-                                        filestoZip.add(new File(MisEnviosHilos.archivo_EnvioGPS));
-                                    } else {
-                                        filestoZip.add(new File(MisEnviosHilos.archivo_EnvioGPS));
-                                        filestoZip.add(new File(file_cobroHilosSerial.getAbsolutePath()));
-                                    }*/
-
                                     String msgTemp = "";
-
-                                    //  for (int i = 0; i < 4; i++) {// 4 intentos de envio
 
                                     //Ax: rutaAGrabarTraer = Esta ruta se saca del archivo ArchivosCarga.cfi o ArchivosDesCarga.cfi  son iguales +  + @"CIC" + ciclo
                                     String msg = EnviarArchivo((rutaAdministrador + "CIC" + ciclo0), nombreZipPorCrear, filestoZip, trama, true);//to do: traer la trama desde inicio
@@ -2463,7 +2230,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                             utils.Log(logfile, "[MenuDeLiquidacion]EnviarArchivo() msg :" + msg);
                                         }
                                         msgTemp = msg;
-
                                     } else { //Envio Exitoso!
 
                                         GuardarBackupEnvio();
@@ -2474,11 +2240,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                             File Original = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA");
                                             RenameOri.renameTo(Original);
                                         }
-
-                                        // estadoRespuesta("envio ok " + infoClienteEntrada.gettablaEntradaClientes_Cuenta() + " / " + "En." + (MisEnviosHilos.total_EnvioGPS + "") + "\n" + msg);
-
                                     }
-                                    //  }
 
                                     if (nombreZipPorCrear.exists()) {
                                         nombreZipPorCrear.delete();
@@ -2492,7 +2254,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     if (vecesRea <= NroEnvios) {
                                         EnviarAlServidorFacturacion();
                                     }
-
                                 } catch (Exception ex) {
                                     utils.Log(logfile, "[MenuDeLiquidacion]EnviarAlServidorFacturacion();" + "_" + infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "/" + ex.getMessage());
                                 }
@@ -2502,14 +2263,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         utils.Log(logfile, "[MenuDeLiquidacion]EnviarAlServidorFacturacion();" + infoClienteEntrada.gettablaEntradaClientes_Cuenta() + " / " + ex.getMessage());
                     }
                 }//Fin ...hay registros para enviar al servidor
-
             } //Fin ...si pudo abrir el archivo y realizo el envio de registros
 
             //  }//esta activa la coleccion para enviar datos
             if (abrioarchivo == 2) {
                 MisEnviosHilos.Cerrar_EnvioGPS();
                 InfoCobrosHilos.Cerrar_TablaCobrosRealizados();
-
             } else if (abrioarchivo == 1) {
                 MisEnviosHilos.Cerrar_EnvioGPS();
             }
@@ -2517,7 +2276,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             vecesRea = 0;
             NroEnvios = 0;
             return;
-
         } catch (Exception ex) {
             Log.e("Tag", "EnviarAlServidorFacturacion|Error: " + ex.getMessage());
             utils.Log(logfile, "EnviarAlServidorFacturacion()| Error:" + ex.getMessage());
@@ -2551,10 +2309,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             try {
                 //[!] Ax: verifica Si existe Directorio Archivo en server ------------------------------------------------
                 respuestaWeb = wsoaps.VerificarSiexisteDirectorioArchivo("VerificarSiexiste_Directorio_Archivo", rutaAGrabarTraer, nombreZipPorCrear.getName());
-                // Log.e("respu", rutaAGrabarTraer + " " + nombreZipPorCrear);
                 if (!respuestaWeb.equals("true"))
                     return "Sin Conexion o Sin directorio de trabajo:\n Ruta a traer| " + rutaAGrabarTraer + " " + respuestaWeb;
-
             } catch (Exception ex) {
                 return "Sin Conexion o Sin directorio de trabajo.:\n Ruta a traer| " + rutaAGrabarTraer + " " + respuestaWeb;
             }
@@ -2569,7 +2325,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             //[!] Ax: envia orden de descomprimir en el server
             metodo = "Descomprime";
             respuestaWeb = wsoaps.Descomprimir(metodo, rutaAGrabarTraer + "\\" + "DESCARGASENVIOGPRS", rutaAGrabarTraer + "\\" + nombreZipPorCrear.getName(), hash, serialPDA);
-            //Log.e("error"," descomprime "+respuestaWeb);
 
             if (!respuestaWeb.equals("true")) {
                 return "Error Directorio Donde Descomprimir: " + respuestaWeb;
@@ -2585,7 +2340,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (!resp.trim().equals("OK")) {
                 return resp;
             }
-
         } catch (Exception ex) {
             utils.Log(logfile, "[MenuDeLiquidacion]EnviarArchivo().;" + ex.getMessage());
             return "Problemas EnviarArchivo()" + ex.getMessage();
@@ -2595,19 +2349,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private String respuestaWS(String response, String cadena) {
-
         try {
             if (!response.contains("|")) {
                 utils.Log(logfile, "[MenuDeLiquidacion]respuestaWS().;" + response + " |cadena:" + cadena);
                 return response;
-                //mensajeT("Error al insertar: \n" + response, msgLargo);
             }
             //response = ENVIOGPRS:1,errores:0|COBROSSALIDA:0,errores:0|NOVEDADES:0,errores:0|AFOROS:0,errores:0|AUDITORIASUPERVISOR:0,errores:0|CERTIFICADOS:0,errores:0|CUENTASGPS:0,errores:0
             String mensaje = "";
             String[] rw = response.split("\\|");
 
             for (String st : rw) {
-
                 String[] ss = st.split(",");
                 String xx = ss[1].substring(ss[1].indexOf(":") + 1);
                 if (!xx.equals("0")) {
@@ -2627,7 +2378,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     //nuevo modelo de envio por arreglos directos a la base de datos. hacer un backup del archivo enviado
     private void GuardarBackupEnvio() {
-
         String nuevoEnvioGPRS = VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA";
         String backupEnvioGPRS = VariablesGlobales.directorioactual + "/DATOSDESALIDA/BKENVIOSGPRS.SDA";
 
@@ -2641,7 +2391,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             file_backupEnvioGPRS_2.delete();
         }
 
-        // file_backupEnvioGPRS.renameTo(file_backupEnvioGPRS_2);//Ax: aqui si se desaparece el primero
         utils.CrearCopia(file_backupEnvioGPRS.getAbsolutePath(), file_backupEnvioGPRS_2.getAbsolutePath());
 
         File fco_cobro_IPSM = new File(VariablesGlobales.directorioBackUp + "CO_COBRO.SDA");
@@ -2674,10 +2423,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void procesoDeLiquidacionEImpresion(int procesoReimpresion) {
-        // Log.e("error", "entra a proceso de liq ");
         int variarConsumo = 0;
-        //String sMenAnt = txtInformeEscrito.getText().toString();
-        //txtInformeEscrito.setText("Ejecutando Liquidacion");
         tomarFechaSistema("", "");
         infoClienteSalida.settablaClienteSalida_FECHAIMPRESION(variables.amd);
         infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
@@ -2691,25 +2437,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (indicadorManual == 0)
                 mensajeT("Alerta para Usuario" + "\nEl Cliente Actual\n" + "No se le Entrega Factura en Sitio\n", msgLargo);
 
-            // txtInformeEscrito.setText("");
             return;
         }
 
         if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals(" ")) {
-
             if (indicadorManual == 0)
                 mensajeT("Alerta de Liquidacion \n" + "La cuenta Actual\n" + "No tiene Lectura para procesar\n" + infoClienteEntrada.gettablaEntradaClientes_Cuenta(), msgLargo);
 
-            // txtInformeEscrito.setText(sMenAnt);
             return;
         }
 
         imprimirFactura = true;
 
         if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("L")) {
-
             if (Integer.parseInt(infoClienteEntrada.gettablaEntradaClientes_nrocobros().trim()) == 0) {
-
                 if (indicadorManual == 0) {
                     mensajeT("Alerta en Liquidacion Cuenta\n" + "Cliente no se factura\n" + "por falta de conceptos de cobro\n", msgLargo);
                 }
@@ -2725,7 +2466,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
 
                 infoClienteSalida.lectura_TablaClienteSalida(variables.clienteactual);
-
 
                 variarConsumo = 1;
                 infoClienteSalida.settablaClienteSalida_fechavence(infoClienteEntrada.gettablaEntradaClientes_fechavence()); //[enerca] se añade
@@ -2751,7 +2491,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("F")) {
-
             if (procesoReimpresion == 3) { //Ax: 3 es porque viene del menu desplegable (reimprimir_factura) y es para que no entre a éste Alert  Dialog de abajo
 
                 tomarFechaSistema(infoClienteSalida.gettablaClienteSalida_FECHAIMPRESION(), infoClienteSalida.gettablaClienteSalida_HORAIMPRESION());
@@ -2759,26 +2498,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
 
                 if (generarArchivoTextoImpresion() > 0) {
-
-                    // txtInformeEscrito.setText("Generando la impresion");
                     infoClienteSalida.lectura_TablaClienteSalida(variables.clienteactual);
-                   /* if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) > 5000
-                            && Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) > Double
-                            .parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim()) * 3)
-                        imprimirFactura = false;*/
 
                     // NUEVO PROCESO SI DESEA IMPRIMIRLA YA QUE ES UNA POSTAL PRO DEBE DE ESTAR LIQUIDADA ASI QUE HACER AQUI LA PREGUNTA
                     if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("P")) {
                         mensajeT("Esta es una cuenta Postal Se imprimira", msgMedio);
                         imprimirFactura = true;
                     }
-                    // Log.e("error", "si imprime 1");
                     if (imprimirFactura == true) {
-                        // Log.e("errorf","factura3 "+procesoImpresionFactura(0));
-                        // Toast.makeText(getApplicationContext(), "fac 3", Toast.LENGTH_SHORT).show();
-
                         if (procesoImpresionFactura(0) > 0) {
-
                             int numeroImpresiones = 0;
                             if (!infoClienteSalida.gettablaClienteSalida_NROIMPRESIONES().trim().equals("")) {
                                 numeroImpresiones = parseStringToInteger(infoClienteSalida.gettablaClienteSalida_NROIMPRESIONES().trim());
@@ -2807,15 +2535,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     apuntadortarifaCT = 0;
                 }
             } else {
-
                 androidx.appcompat.app.AlertDialog.Builder builder = DialogosLectura.builder(this);
                 builder.setTitle("Reimprimir la factura");
                 builder.setView(cuerpoDialogoCliente(null, "Este cliente ya está facturado. ¿Imprime una copia de la factura?"));
 
                 builder.setPositiveButton("Reimprimir factura", new DialogInterface.OnClickListener() {
-
                     public void onClick(DialogInterface dialog, int which) {
-
                         tomarFechaSistema(infoClienteSalida.gettablaClienteSalida_FECHAIMPRESION(),
                                 infoClienteSalida.gettablaClienteSalida_HORAIMPRESION());
                         infoClienteSalida.settablaClienteSalida_FECHAIMPRESION(variables.amd);
@@ -2827,8 +2552,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a generarArchivoTextoImpresion()");
 
                         if (generarArchivoTextoImpresion() > 0) {
-
-                            // txtInformeEscrito.setText("Generando la impresion");
                             infoClienteSalida.lectura_TablaClienteSalida(variables.clienteactual);
                             if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) > 5000
                                     && Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) > Double
@@ -2844,10 +2567,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             }
 
                             if (imprimirFactura == true) {
-                                //  Log.e("errorf","factura4 "+procesoImpresionFactura(0));
-                                //   Toast.makeText(getApplicationContext(), "fac 4", Toast.LENGTH_SHORT).show();
                                 if (procesoImpresionFactura(0) > 0) {
-
                                     infoClienteSalida.settablaClienteSalida_INDFACTURACION("F");
                                     int numeroImpresiones = 0;
                                     if (!infoClienteSalida.gettablaClienteSalida_NROIMPRESIONES().trim().equals(""))
@@ -2875,7 +2595,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 });
 
                 builder.setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
-
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                     }
@@ -2883,11 +2602,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 builder.show();
             }
         } else if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("K")) {
-
             if (variables.impresionenlote > 0) {
                 return;
             }
-
 
             //Ax: nuevo 'if' tomado de enerca
             String temp = infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim();
@@ -2899,11 +2616,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
 
             if ((temp1) - parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente()) > 30 && parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente()) > 0 && infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("") && apuntadortarifareactiva == 0) {
-
                 double consumoPromedio = parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente()) * 8;
 
                 if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) > consumoPromedio) {
-
                     if (indicadorManual == 0) {
                         temp1 = 0;
                         temp = infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior().trim();
@@ -2928,14 +2643,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     String.format("%1$-10s", resta)
                                     + "\n Liquidara promedio de:" + infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO();
                         }
-                        // Log.e("error", "foto y novedad 1");
                         //se comenta   fotoynovedad = true; //indica si foto y novedad se deben hacer en  procesarLectura3();
                     }
                     apuntadortarifaactiva = 0;
                     apuntadortarifareactiva = 0;
 
                     if (indicadorManual == 0 && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().equals("L")) {
-
                         MostrarAlertDialog("Imprimir la factura", "¿Imprime la factura de este cliente?", "procesoDeLiquidacionEImpresion20",
                                 "No imprimir", "Imprimir factura", cuerpoDialogoCliente(motivoAlerta(MensajeAlerta), "¿Imprime la factura de este cliente?"));
                         ventanaConsumo = true;// Ax: indica que debo esperar respuesta para ir a procesarLecuras3
@@ -2945,19 +2658,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
 
             if (parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente()) == 0) {
-
                 if (parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo1()) > 0 ||
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo2()) > 0 ||
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo3()) > 0 ||
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo4()) > 0 ||
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo5()) > 0 ||
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo6()) > 0) {
-
                     if (infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim().equals(""))
                         infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("0");
 
                     if ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) - parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente())) > 500 && infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("")) {
-
                         if (indicadorManual == 0) {
                             MensajeAlerta = "Verificar Cliente por Promedios en cero\n" + "Evaluacion de Anomalia " + medidorSalida.gettablaContadorSalida_ESTADOCRITICA() + "\n"
                                     + infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior() + "--" + infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA()
@@ -2965,15 +2675,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                             mensajeT(MensajeAlerta, msgLargo);
 
-
-                            // Log.e("error", "foto y novedad 2");
                             //secomenta fotoynoeda  fotoynovedad = true;
                         }
                         apuntadortarifaactiva = 0;
                         apuntadortarifareactiva = 0;
 
                         if (indicadorManual == 0 && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().equals("L")) {
-
                             MostrarAlertDialog("Imprimir la factura", "¿Imprime la factura de este cliente?", "procesoDeLiquidacionEImpresion20",
                                 "No imprimir", "Imprimir factura", cuerpoDialogoCliente(motivoAlerta(MensajeAlerta), "¿Imprime la factura de este cliente?"));
                             ventanaConsumo = true;// Ax: indica que debo esperar respuesta para ir a procesarLecuras3
@@ -2986,7 +2693,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     if (indicadorManual == 0) {
                         if ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) - parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente())) > 250 && infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("")) {
-
                             if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().equals("L")) {
                                 MensajeAlerta = "Verificar Factura por \ncliente con Historial \nde consumos en Cero\n" + medidorSalida.gettablaContadorSalida_ESTADOCRITICA() + "\n"
                                         + infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior() + "--" + infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA()
@@ -2994,8 +2700,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 mensajeT(MensajeAlerta, msgLargo);
                             }
 
-
-                            // Log.e("error", "foto y novedad 3");
                             //secomenta fotoynoeda fotoynovedad = true; // ejecutarProcesoDeFoto();    adicionarNovedad(1);
                         }
                     }
@@ -3005,25 +2709,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             tomarFechaSistema(infoClienteSalida.gettablaClienteSalida_FECHAIMPRESION(), infoClienteSalida.gettablaClienteSalida_HORAIMPRESION());
             infoClienteSalida.settablaClienteSalida_FECHAIMPRESION(variables.amd);
             infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
-            //  txtInformeEscrito.setText("Imprimiendo Factura...");
 
             if (generarArchivoTextoImpresion() > 0) {
                 if (indicadorManual == 0)
                     ProcesoEnviaAImpresion(imprimirFactura);
                 infoClienteSalida.settablaClienteSalida_INDFACTURACION("F");
-                //infoClienteSalida.escribir_TablaClienteSalida(variables.clienteactual);
             }
             infoClienteSalida.escribir_TablaClienteSalida(variables.clienteactual);
         }
-        // txtInformeEscrito.setText("");
     }
 
     private void procesoDeLiquidacionEImpresion2() {
-
         tomarFechaSistema(infoClienteSalida.gettablaClienteSalida_FECHAIMPRESION(), infoClienteSalida.gettablaClienteSalida_HORAIMPRESION());
         infoClienteSalida.settablaClienteSalida_FECHAIMPRESION(variables.amd);
         infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
-        // txtInformeEscrito.setText("Imprimiendo Factura...");
         //tal vez enerca doble medidor escribirTablasSalida();
 
         variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";generarArchivoTextoImpresion ;" + getPhoneDate() + "-" + getPhoneHour();
@@ -3040,7 +2739,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         tomarFechaSistema(infoClienteSalida.gettablaClienteSalida_FECHAIMPRESION(), infoClienteSalida.gettablaClienteSalida_HORAIMPRESION());
         infoClienteSalida.settablaClienteSalida_FECHAIMPRESION(variables.amd);
         infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
-        //  txtInformeEscrito.setText("Imprimiendo Factura...");
 
         if (generarArchivoTextoImpresion() > 0) {
             ProcesoEnviaAImpresion(imprimirFactura);
@@ -3066,16 +2764,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     //crear por aparte el proceso de imprimir realmente la factura
 
     private void ProcesoEnviaAImpresion(boolean Imprimir) {
-        // Log.e("error2", imprimirFactura + " entra a proceso enviar a impre " + Imprimir);
-
         // if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) > 5000 && Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) > Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim()) * 3)
-        //     Imprimir = false;
-        // Log.e("error", "si imprime 2");
         if (imprimirFactura == Imprimir) {
-            //  Log.e("errorf","factura5 "+procesoImpresionFactura(0));
-            //  Toast.makeText(getApplicationContext(), "fac 5", Toast.LENGTH_SHORT).show();
             if (procesoImpresionFactura(0) == 1) {
-                // Log.e("error", "ind fact 6");
                 infoClienteSalida.settablaClienteSalida_INDFACTURACION("F");
                 Integer NroImpresiones = 0;
                 if (infoClienteSalida.gettablaClienteSalida_NROIMPRESIONES().trim().length() == 0) {
@@ -3089,7 +2780,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 {
                     NroImpresiones++;
                     infoClienteSalida.settablaClienteSalida_NROIMPRESIONES(("" + NroImpresiones).trim());//"" + parseStringToInteger(infoClienteSalida.gettablaClienteSalida_NROIMPRESIONES()) + 1).trim());
-
                 }
                 tomarFechaSistema(infoClienteSalida.gettablaClienteSalida_FECHAIMPRESION(),
                         infoClienteSalida.gettablaClienteSalida_HORAIMPRESION());
@@ -3098,8 +2788,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         } else {
             mensajeT("No Se imprime factura por consumo excesivo: " + parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()), msgLargo);
-            // Toast.makeText(getApplicationContext(), "No Se imprime factura por consumo excesivo: " + parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()), Toast.LENGTH_LONG).show();
-
         }
         apuntadortarifaactiva = 0;
         apuntadortarifareactiva = 0;
@@ -3168,7 +2856,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     "retencion " + cuenta, (ok, detalle) -> {
                         if (!ok) utils.Log(logfile, "[MenuDeLiquidacion]imprimirLabelRetencion(): " + detalle);
                     });
-
         } catch (Exception e) {
             yaimprimioRetiene = false;
             utils.Log(logfile, "[MenuDeLiquidacion]imprimirLabelRetencion(): " + e.getMessage());
@@ -3200,7 +2887,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return codigo;
     }
 
-    /** Plantilla de carta que corresponde a la analitica de la lectura actual; null si ninguna instalada la pide. */
     /** La cuenta en pantalla lleva carta/acta por la analitica (la misma regla al liquidar y al reimprimir). */
     private boolean debeEntregarCarta() {
         return infoRegistroSalida.gettablaRegistroSalida_COMENTARIO2().equals("003")
@@ -3373,20 +3059,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int procesoImpresionFactura(int dato) {
-        // Log.e("error2", "procesoImpresionFactura");
-
         infoClienteSalida.lectura_TablaClienteSalida(variables.clienteactual);
 
         double promedio = parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente());
-        // Log.e("error", "si imprime 3");
-        /*if (((Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) + Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) > 35000)) && (Double.parseDouble(PromedioCliente1) + Double.parseDouble(PromedioCliente2) + Double.parseDouble(PromedioCliente3)) * 3 < Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) + Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3())) {
-            if (!MODO.equals("AUTO"))
-                mensajeOk("NO SE IMPRIME POR: Consumo Medidores muy alto favor verificar cuenta..!!" + parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) + parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) + " \nde un Promedio " + parseStringToDouble(PromedioCliente1) + parseStringToDouble(PromedioCliente2) + Double.parseDouble(PromedioCliente3), "");
-           // imprimirLabelRetencion();
-           // return (0);
-        } else*/
         if (MODO.equals("")) {
-            // Log.e("error2", "critica1 " + TieneCausal40);
             //nuevo proceso que retiene la facturacion si es criticado como 40
             if (TieneCausal40 != 0) {
                 mensajeOk("Factura no se Imprime por Critica 18\n" +
@@ -3396,11 +3072,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         "\nConsumo Calc.: " + (parseStringToDouble(infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA()) - parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior())) +
                         "\nLiqui.Factura: " + infoClienteSalida.gettablaClienteSalida_VALORFACTURADO() +
                         "\nVersion App  : " + VariablesGlobales.versionApp, "");
-            //    imprimirLabelRetencion();
-             //   return (0);
             }//retener factura cuando es rutal y el consumo es exagerado de la siguiente manera
             else {
-                // Log.e("error2", infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO() + "critica2 " + variables.EvaluarCritica40 + "-" + (Double.parseDouble(PromedioCliente1) + Double.parseDouble(PromedioCliente2) + Double.parseDouble(PromedioCliente3)));
                 if (!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("F")) {
                     if (variables.EvaluarCritica40 == 0 || (variables.EvaluarCritica40 == 1 && (Double.parseDouble(PromedioCliente1) + Double.parseDouble(PromedioCliente2) + Double.parseDouble(PromedioCliente3)) == 0)
                             || (variables.EvaluarCritica40 == 1 && parseStringToDouble(infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO().trim()) > (Double.parseDouble(PromedioCliente1) + Double.parseDouble(PromedioCliente2) + Double.parseDouble(PromedioCliente3)) * 5)) {
@@ -3409,15 +3082,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 ConsumoFacturadoAlto > (Double.parseDouble(PromedioCliente1) + Double.parseDouble(PromedioCliente2) + Double.parseDouble(PromedioCliente3)) * 5) {//&& !infoRegistroEntrada.gettablaRegistroDeEntrada_TIPOENERGIA().trim().equals("R")
                             mensajeOk("Factura  se Imprime\nCON CONSUMO EXCESIVO\n" +
                                     "Lectura Ant: " + infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior() + "\nLect.Tomada: " + infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA() + "\nConsumo Calc. " + (Double.parseDouble(infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA()) - Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior())) + "\nLiqui.Factura " + infoClienteSalida.gettablaClienteSalida_VALORFACTURADO(), "");
-                          //  imprimirLabelRetencion();
-                         //   return (0);
-
                         }
                     }
                 }
-
             }
-            // Log.e("error", "entra a imp");
             if (formatoEbsaActivo()) {
                 if (generarFacturaConPlantilla() == 0) {
                     mensajeT("No se pudo generar la factura\ncon la plantilla EBSA.\nRevise LOGEVENTOS.LOG", msgMedio);
@@ -3433,29 +3101,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     return 0;//descomentar
                 } else
                     procedimientoDeImpresionPagina(0);//descomentar
-            // Log.e("errror", "procedimientoDeImpresionPagina1");
             return (0);
-//            }
-
-
-         /*   procedimientoUnionArchivos();
-           if (procedimientoDeImpresionPagina(0) == 0) {
-                mensajeOk("LA IMPRESORA ESTA APAGADA.. PRENDALA PARA ENVIAR DE NUEVO");
-                tiempoInactivolaImpresora = 0;*/
-
-              /*  if (procedimientoDeImpresionPagina(0) == 0) {
-
-                    return (0);
-                }*/
-            //  }
         } else {
-//            File dir = new File("c:/Facturacion");
-//            if (!dir.exists()) {
-            //  procedimientoUnionArchivos();
-            // reimprimirxerror = 0;
             //if (indicadorManual == 0)
-            // procedimientoDeImpresionPagina(0);
-//            }
         }
         return (1);
     }
@@ -3527,7 +3175,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int procedimientoDeImpresionPagina(int dato) {
-        // Log.e("errror", "entra a imprimir");
         String imprimira;
         String enviara2;
         String enviara3 = "";
@@ -3539,7 +3186,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         int tamanno = 59;
         int limiteBarras = 60;//84
         int tamanoBloque = 20;//60
-
 
         File file = new File(VariablesGlobales.directorioactual + "/LBLS/" +
                 infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_anio().trim() + "_" +
@@ -3561,7 +3207,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 fileName = VariablesGlobales.directorioactual + "/LBLS/" +
                         infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_anio().trim() + "_" +
                         infoClienteEntrada.gettablaEntradaClientes_mes().trim() + ".LOG";
-                //antes+ "/DatosDeEntrada/imprimir.log";
 
                 FileReader leerImp = new FileReader(fileName);
                 BufferedReader reader = new BufferedReader(leerImp);
@@ -3572,13 +3217,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 int contar2 = 0;
 
                 while ((linea = reader.readLine()) != null) {
-
                     if (contar == limiteBarras) {
                         enviara2 = linea;
                         codigobarras1 = enviara2.substring(0, tamanno);
                         codigobarras2 = enviara2.substring(tamanno, enviara2.length()) + "\r\n";
-//                        codigobarras3 = enviara2.substring(0, tamanno);
-//                        codigobarras4 = enviara2.substring(tamanno, enviara2.length()  ) + "\r\n";
                     } else if (contar == limiteBarras + 1 && tamanno == 59) {
                         enviara2 = linea;
                         codigobarras3 = enviara2.substring(0, tamanno);
@@ -3587,7 +3229,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         imprimira += linea + "\r\n";
                     else
                         enviara3 += linea + "\r\n";
-
 
                     ++contar2;
                     if (contar2 >= tamanoBloque) {
@@ -3607,7 +3248,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 reader.close();
 
                 if (imprimira.length() > 0 || enviara3.length() > 0 || codigobarras1.length() > 0 || codigobarras3.length() > 0) {
-                    // Log.e("error", "puerto 1");
                     enviar_al_puerto(imprimira, enviara3, codigobarras1, codigobarras2, codigobarras3, codigobarras4);
                     Thread.sleep(50);
                     imprimira = "";
@@ -3621,7 +3261,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 fileName = VariablesGlobales.directorioactual + "/LBLS/" +
                         infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_anio().trim() + "_" +
                         infoClienteEntrada.gettablaEntradaClientes_mes().trim() + ".LOG";
-                //antes+ "/DATOSDEENTRADA/IMPRIMIR.LOG";
                 RandomAccessFile reader = new RandomAccessFile(fileName, "rw");
 
                 int contar = 0;
@@ -3637,7 +3276,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     imprimira += reader.readLine() + "\r\n";
                     ++contar;
                     if (contar >= 60) {
-                        // Log.e("error", "puerto 2");
                         enviar_al_puerto(imprimira, enviara3, codigobarras1, codigobarras2, codigobarras3, codigobarras4);
                         Thread.sleep(50);
                         contar = 0;
@@ -3668,9 +3306,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             tiempoInactivolaImpresora = (calendar2.get(Calendar.HOUR_OF_DAY) * 3600) + (calendar2.get(Calendar.MINUTE) * 60)
                     + (calendar2.get(Calendar.SECOND));
-
         } catch (Exception e) {
-            // Log.e("error", "no imprime " + e.getMessage());
             utils.Log(logfile, "procedimientoDeImpresionPagina " + e.getMessage());
             mensajeT("Error en envio de Impresion de la Factura", msgLargo);
         }
@@ -3678,7 +3314,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void enviar_al_puerto(String imprime, String imprime2, String barras1, String barras2, String barras3, String barras4) {
-
         int i;
         try {
             byte[] outputData;
@@ -3686,25 +3321,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             outputData2[0] = (byte) 134;
 
             int tamano = imprime.length();
-            /*String trozo;
-
-            for (i = 0; i <= imprime.length(); ) {
-                if (tamano >= 35) {
-                    trozo = imprime.substring(i, (i + 35));
-                }else {
-                    trozo = imprime.substring(i, (i + tamano));
-                }
-                outputData = trozo.getBytes();
-
-                tamano -= 35;
-                i = i + 35;
-                VariablesGlobales.btPrintService.write(outputData);
-            }
-            if (tamano > 0) {
-                i = i - 35;
-                outputData = imprime.substring(i, (i + tamano)).getBytes();
-                VariablesGlobales.btPrintService.write(outputData);
-            }*/
             if (tamano > 0) {
                 outputData = imprime.getBytes();
                 VariablesGlobales.btPrintService.write(outputData);
@@ -3733,27 +3349,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             tamano = imprime2.length();
 
-            /*for (i = 0; i <= imprime2.length(); ) {
-                if (tamano >= 35)
-                    trozo = imprime2.substring(i, (i + 35));
-                else
-                    trozo = imprime2.substring(i, (i + tamano));
-
-                outputData3 = trozo.getBytes();
-                tamano -= 35;
-                i = i + 35;
-
-                VariablesGlobales.btPrintService.write(outputData3);
-            }
-
-            if (tamano > 0) {
-                i = i - 35;
-
-                outputData3 = imprime2.substring(i, (i + tamano)).getBytes();
-
-                VariablesGlobales.btPrintService.write(outputData3);
-            }*/
-
             if (tamano > 0) {
                 outputData3 = imprime2.getBytes();
                 VariablesGlobales.btPrintService.write(outputData3);
@@ -3780,11 +3375,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         File archivoProcesado = new File(nombreArchivoProcesado);
 
         if (archivoImp.exists() && archivoProcesado.exists()) {
-
             String archivoLog = VariablesGlobales.directorioactual + "/LBLS/" +
                     infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_anio().trim() + "_" +
                     infoClienteEntrada.gettablaEntradaClientes_mes().trim() + ".LOG";
-            //antes + "/DATOSDEENTRADA/IMPRIMIR.LOG";
             // Log.e("errora", " archivlo name " + infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_anio().trim() + "_" +
             //   infoClienteEntrada.gettablaEntradaClientes_mes().trim() + ".LOG");
 
@@ -3817,29 +3410,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         if ((contar > 9 && contar <= 80)) {//79
                             valortextoLog = leerLog.readLine();
-
-                          /*  if (contar == 61) {
-                                escribirLog.writeBytes(valortextoImp + " " + valortextoLog.trim() + "\r\n");
-                                contar++;
-                                valortextoImp = br.readLine();//reader.ReadLine();
-                            }*/
                         }
-                        //if (contar <= 80) {//79
-                        //  escribirLog.writeBytes(valortextoImp  + valortextoLog + "\r\n");
 
-                        //} else {
-                        //   escribirLog.writeBytes(valortextoImp.trim()+ "\r\n");
-                        //}
-
-                       /* if (contar > 99) {
-                            escribirLog.writeBytes(valortextoImp + "\r\n");
-                        } else {*/
-                        //   Log.e("error", "union " + contar + valortextoImp + "-" + valortextoLog);
-                        //if (contar == 82 || contar == 83) {
-                        //    escribirLog.writeBytes(valortextoImp + valortextoLog + "\r\n");
-                        //} else {
-                        //    escribirLog.writeBytes(valortextoImp + " " + valortextoLog + "\r\n");
-                        //}
                         if (contar < 84) {
                             if (contar == 81 || contar == 82 || contar < 10) {
                                 Log.e("INFO", "Print: " + valortextoImp + "\r\n");
@@ -3849,7 +3421,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 escribirLog.writeBytes(valortextoImp + " " + valortextoLog + "\r\n");
                             }
                         }
-                        //  }
 
                         contar++;
                     }
@@ -3857,7 +3428,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     // Escritura del archivo L para el Envio de los LBLS
                     File impresiones = new File(VariablesGlobales.directorioactual + "/LBLS/" + "L" + Ciclo + Municipio + Seccion + Division);
-                    // Log.e("errora", fileArchivoLog.getName() + " archivlo name " + archivoLog);
                     if (!impresiones.exists()) {
                         impresiones.createNewFile();
                     }
@@ -3881,25 +3451,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         utils.EscribirLinea(impresiones, String.format("%1$-50s", archivoLog.substring(archivoLog.lastIndexOf("/") + 1, archivoLog.length())) + ";X\r\n");
                     }
                     encolarArchivoRest(ColaEnvio.LBL, new File(archivoLog));
-
                 } catch (Exception e) {
                     utils.Log(logfile, "[MenuDeLiquidacion]procedimientoUnionArchivos(); " + e.getMessage());
-                    // Log.e("error", "no crea archivo2 " + e.getMessage());
                     System.out.println("Excepcion leyendo fichero " + archivoImp + ": " + e);
                 }
 
                 leerLog.close();
                 escribirLog.close();
-
             } catch (FileNotFoundException e) {
                 utils.Log(logfile, "[MenuDeLiquidacion]procedimientoUnionArchivos(); " + e.getMessage());
 
-                // Log.e("error", "no crea archivo1 " + e.getMessage());
                 e.printStackTrace();
-
             } catch (IOException e) {
                 utils.Log(logfile, "[MenuDeLiquidacion]procedimientoUnionArchivos(); " + e.getMessage());
-                // Log.e("error", "no crea archivo " + e.getMessage());
                 e.printStackTrace();
             }
         } else
@@ -3947,7 +3511,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int generarArchivoTextoImpresionEnBuffer() {
-
         String comando;
         variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";generarArchivoTextoImpresion ;" + getPhoneDate() + "-" + getPhoneHour();
         escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a generarArchivoTextoImpresion()");
@@ -3968,17 +3531,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         generarArchivoCabecera(comando);
         generarTextoInformacionBasica();
 
-
         if (variables.evaluarConServicio(infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim()) == 1) {
-
             if (!generarTextosMedidor())
                 return 0;
 
             //    if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) != 3)//== 1
             generarTextosHistoricoConsumos();
             //    else
-            //        generarTextosHistoricoConsumostrimestral();
-
         } else {
             int espacios2 = (int) 7 - (infoClienteSalida.gettablaClienteSalida_VALORFACTURADO().trim().length() / 2);
             String sp2 = "";
@@ -3995,19 +3554,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         convertirFormatoDeFecha("26/08/2026", fechaanteriorenformato, mesenformato, "D/M/A");
         fechaanteriorenformato = variables.fechahoy;
 
-        //   generarTextosInformacionAdicional(fechaanteriorenformato);
-
         convertirFormatoDeFecha(variables.amd, fechaanteriorenformato, mesenformato, "AMD");
         generarTextosColillaFactura();
         variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";generarArchivoTextoImpresion ;" + getPhoneDate() + "-" + getPhoneHour();
         escribeResumenTiempo(variableResumenLiquidacion + " " + " FIM a generarArchivoTextoImpresion()");
 
-        // generarTextosVarios();
         return 1;
     }
 
     void generarTextosVarios() {
-
         String comando = String.format("%-18s", infoClienteEntrada.gettablaEntradaClientes_Ruta().trim()).replace(' ', ' ') + infoClienteEntrada.gettablaEntradaClientes_Estrato().trim() + "\r\n" +
                 infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim();
         escribaTextoDeImpresion(comando);
@@ -4030,7 +3585,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
         comando = cadenanivel.substring(0, 15) + "   " + infoClienteEntrada.gettablaEntradaClientes_cargainstalada().trim();
         escribaTextoDeImpresion(comando);
-        // Log.e("error", variables.desencapsular(infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA()) + " lectura t " + infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA());
         comando = String.format("%1$-10s", parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA().trim())) + " " + infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior().substring(0, 8) + "    " +
                 infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().substring(0, 5) + "   "; //.PadRight(10, ' ')...
         if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("R"))
@@ -4042,7 +3596,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         comando = String.valueOf(infoClienteEntrada.gettablaEntradaClientes_nombrecircuito()).substring(0, 16);// infoClienteEntrada.E_CLIENT_NODO_CIRCUITO;
         escribaTextoDeImpresion(comando);
-        // generarTextosBarras();
         comando =  infoRegistroEntrada.gettablaRegistroDeEntrada_ano1() + infoRegistroEntrada.gettablaRegistroDeEntrada_periodo1() + "\r\n" +
                      infoRegistroEntrada.gettablaRegistroDeEntrada_ano2() + infoRegistroEntrada.gettablaRegistroDeEntrada_periodo2() + "\r\n" +
                      infoRegistroEntrada.gettablaRegistroDeEntrada_ano3() + infoRegistroEntrada.gettablaRegistroDeEntrada_periodo3() + "\r\n" +
@@ -4066,52 +3619,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         escribaTextoDeImpresion(comando);
     }
-
-    private void generarTextosBarras() {
-
-        leerArchivoFormato();
-        String consumo;
-        String comando;
-        int i, numlineas = 7;
-        int topegraficaconsumo = 790 + moverGrafico;
-        double consmax = 0;
-        int X;
-        double valorincremento;
-
-        consumo = infoRegistroEntrada.gettablaRegistroDeEntrada_consumo1() + infoRegistroEntrada.gettablaRegistroDeEntrada_consumo2() +
-                infoRegistroEntrada.gettablaRegistroDeEntrada_consumo3() + infoRegistroEntrada.gettablaRegistroDeEntrada_consumo4() +
-                infoRegistroEntrada.gettablaRegistroDeEntrada_consumo5() + infoRegistroEntrada.gettablaRegistroDeEntrada_consumo6();
-
-        if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) < 99999)
-            consumo = consumo + String.format("%1$5s", parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim())); //.ToString().Trim().PadLeft(5, ' ')
-        else
-            consumo = consumo + "99999";
-
-        for (i = 0; i <= 6; i++) {
-            int x = i * 5;
-            if (parseStringToDouble(consumo.substring(x, x + 5)) > consmax)
-                consmax = parseStringToDouble(consumo.substring(x, x + 5));
-        }
-
-        if (consmax > 0)
-            valorincremento = 120 / consmax;
-        else
-            valorincremento = 1;
-
-        for (i = 0; i <= numlineas - 1; i++) {
-            int y = i * 5;
-            X = (int) (topegraficaconsumo - (parseStringToDouble(consumo.substring(y, y + 5)) * valorincremento));
-
-            if (i < 6)
-                comando = String.valueOf(15 + 15 + (37 * i)) + " " + String.valueOf(X) + " " + String.valueOf(32 + 15 + (37 * i)) + " " + String.valueOf(topegraficaconsumo) + " 2";
-            else
-                comando = String.valueOf(15 + 15 + (37 * i) + 26) + " " + String.valueOf(X) + " " + String.valueOf(32 + 15 + (37 * i) + 26) + " " + String.valueOf(topegraficaconsumo) + " 2";
-
-            escribaTextoDeImpresion(comando);
-        }
-    }
-
-
 
     int generarTextosConceptos(int segundapagina) {
         int cantidadconceptos;
@@ -4159,7 +3666,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         while (cantidadconceptos > 0) {
             --cantidadconceptos;
 
-
             ++contarconceptos;
             descripcionConcepto.encontro_TablaDescripcionConceptos = 0;
             infoCobrosLiquidados.lectura_TablaCobrosRealizados(punteroconceptos++);
@@ -4186,29 +3692,22 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 descripcionConcepto.settablaDescripcionConceptos_DESCRIPCION("COBRO RELIQUIDADO"); // Esto es porque no esta encontrando la desc concepto
             }
 
-
             if (infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().trim().equals("X")) {
-
                 //METODO DE ESCRIBIR LA FINANCIACION AL ARCHIVO
                 variables.formatofinanciero = "$ " + String.format("%1$8s", parseStringToInteger(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim())) + "  $ " + String.format("%1$8s", infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMINIMO().trim()) + "  "
                         + " $  " + infoCobrosLiquidados.gettablaCobrosRealizados_SALDOPENDIENTE() + "    $  " + infoCobrosLiquidados.gettablaCobrosRealizados_CUOTASPENDIENTES() + "    $ " + infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO();
 
                 comandocartera = variables.formatofinanciero;
-                //EscribaTextoDeImpresion(Variables.Formatofinanciero);
 
                 valorfinanciacion = valor;
 
                 fpesos = "$" + String.format("%1$14s", formateo(valorfinanciacion));
                 fpesos1 = "$" + String.format("%1$14s", formateo(valorfinanciacion));
-
             }
 
-
             if (infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().trim().equals("F")) {
-
                 //METODO DE ESCRIBIR LA FINANCIACION AL ARCHIVO
                 //   if (cantidadconceptos + 1 == Convert.ToInt32(InfoClienteEntrada.ECLIENTNRODECONCEPTOS) || cantidadconceptos + 1 == Convert.ToInt32(InfoClienteEntrada.ECLIENTNRODECONCEPTOS) - 1)
-                //    {
                 if (infoCobrosLiquidados.gettablaCobrosRealizados_SALDOPENDIENTE().trim().equals(""))
                     infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente("0");
 
@@ -4218,12 +3717,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim().equals(""))
                     infoCobrosLiquidados.settablaCobrosRealizados_Valor("0");
 
-
                 variables.formatofinanciero = "  $  " + infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMINIMO().trim() + "    " + infoCobrosLiquidados.gettablaCobrosRealizados_PORCENTAJE()
                         + "     $  " + infoCobrosLiquidados.gettablaCobrosRealizados_VALOR() + "   " + infoCobrosLiquidados.gettablaCobrosRealizados_CUOTASPENDIENTES() + "          $ "
                         + (parseStringToInteger(infoCobrosLiquidados.gettablaCobrosRealizados_SALDOPENDIENTE().trim().replace(",", ".")));
                 comandofinanciacion = variables.formatofinanciero;
-
 
                 if (parseStringToDouble(infoCobrosLiquidados.gettablaCobrosRealizados_SALDOPENDIENTE()) > 0)
                     valorfinanciacion = Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_SALDOPENDIENTE().trim()) - Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim());
@@ -4232,23 +3729,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 fpesos = "$" + String.format("%1$14s", formateo(valorfinanciacion));
                 fpesos1 = "$" + String.format("%1$14s", formateo(valor));
-
             }
 
-
             fpesos = "$" + String.format("%1$12s", formateo(valor));
-
 
             //se cambia la condicion porque ya llega dos veces
             //aqui seria comparar con los conceptos que estan en los camvenios
             //se quita el hecho de ejecutar la impresion por aparte del alumbrado publico
-           /* if (infoCobrosLiquidados.gettablaCobrosRealizados_IDCONVENIO().trim().equals("1")) {
-                //es energia alumbrado
-                sumaAlumbrado = sumaAlumbrado + valor;
-                fpesos = "$" + String.format("%1$12s", formateo(sumaAlumbrado));
-                alumbrado = fpesos;
-                TieneConcepto51 = 1;
-            } else {*/
                     if (Integer.parseInt(descripcionConcepto.gettablaDescripcionConceptos_CODIGO().trim()) == 21 || Integer.parseInt(descripcionConcepto.gettablaDescripcionConceptos_CODIGO().trim()) == 31) {
                         variables.valorfacturadoenergia = fpesos;
                     }
@@ -4265,7 +3752,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             comando = "Ajuste al Peso              <" + fpesos + ">";//+"\r\n";
                         else
                             comando = "Ajuste al Peso               " + fpesos;//+"\r\n";
-
                     } else if (Integer.parseInt(infoCobrosLiquidados.gettablaCobrosRealizados_IDCONCEPTO().trim()) > 0) {
                         if ((Integer.parseInt(infoCobrosLiquidados.gettablaCobrosRealizados_CONCEPTODECOBRO().trim()) == 110) && (valor == 0))
                             comando = "";//+"\r\n";
@@ -4274,7 +3760,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             {
                                 comando = descripcionConcepto.gettablaDescripcionConceptos_DESCRIPCION().substring(0,25) + "     <" + fpesos + ">";//+"\r\n";
                             } else {
-
                                 if (valor >= 0) {
                                         comando = descripcionConcepto.gettablaDescripcionConceptos_DESCRIPCION().substring(0,25) + "      " + fpesos;//+"\r\n" ;
                                 } else {
@@ -4287,20 +3772,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             comando = "CREDITO SIN DESCRIP.     <" + fpesos + ">";//+"\r\n";
                         else
                             comando = "CREDITO SIN DESCRIP.     " + fpesos;//+"\r\n";
-
                     }
 
                     //nuevo para sumar los registros de aseo
                     if (infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().trim().equals("A") ||
                           infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().trim().equals("Y")){
-
                         if (infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().trim().equals("A") ) {
                             TotalAseo = TotalAseo + Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().replace("-", "0"));
                         }else
                         {
                             TotalAseo = TotalAseo - Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         }
-
                     }
 
                     if (!infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().trim().equals("F")
@@ -4332,35 +3814,23 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             } else {
                                 acumuladootrosAseo = acumuladootrosAseo + valor;
                             }
-
-
                         }
-
                     }
-
                 }
 
             //}//se quita el cierre del bloque que independizaba solo el alumbrado publico
 
-
-
-
-        // Log.e("error", "comandocartera " + comandocartera);
         escribaTextoDeImpresion(comandocartera);
-        // Log.e("error", "comandofinanciacion " + comandofinanciacion);
         escribaTextoDeImpresion(comandofinanciacion);
         int sub = 0;
         if (comandoconceptos.length() > 0) {
             sub = comandoconceptos.length() - 2;
-            //  // Log.e("error","comandoconceptos "+comandoconceptos);
             escribaTextoDeImpresion(comandoconceptos.substring(0, sub));
-
         }
 
         if (acumuladootros > 0) {
             fpesos = "$" + String.format("%1$12s", formateo(acumuladootros));
             comando = "Otros Conceptos                        " + fpesos;//+"\r\n";
-            //    // Log.e("error",comando+" conce1 ");
             escribaTextoDeImpresion(comando);
             totalconceptosvalidos++;
         }
@@ -4368,138 +3838,40 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (acumuladootrosAseo > 0) {
             fpesos = "$" + String.format("%1$12s", formateo(acumuladootros));
             comandoconceptosAseo += "Otros Conceptos Aseo     " + fpesos;//+"\r\n";
-            //    // Log.e("error",comando+" conce1 ");
             totalconceptosvalidosAseo++;
         }
 
         while (totalconceptosvalidosAseo < 6) {//eran 7 con arreglo son 9
             totalconceptosvalidosAseo++;
             comandoconceptosAseo += "este aseo .." +totalconceptosvalidosAseo+ "\r\n";
-
         }
 
         while (totalconceptosvalidos < 7) {//eran 7 con arreglo son 9
             totalconceptosvalidos++;
             escribirLineaEnBlanco(1);
-
         }
         //se incluyen las dos lineas que ya no se imprimen por presentadion
         comando = ". . . \r\n .";
-        //  // Log.e("error",comando+" conce2 ");
         escribaTextoDeImpresion(comando);
 
         if (sumarbloqueenergia < 0)
-            //fpesos = "<" + String.format("%1$13s", formateo(sumarbloqueenergia * (-1))) + ">";
             fpesos = String.format("%1$13s", "0");
         else
             fpesos = String.format("%1$14s", formateo(sumarbloqueenergia));
 
         comando = fpesos;//+"\r\n";
-        //  // Log.e("error",comando+" conce2 ");
         escribaTextoDeImpresion(comando);
         escribeResumenTiempo(  "Finaliza Impresion de conceptos cobrados |" + VariablesGlobales.registroactual);
-        // // Log.e("error","comandoc "+comando);
 
         return (1);
     }
 
     int generarTextosHistoricoConsumostrimestral() {
         //CAMBIAR PARA EBSA
-        /*
-        noavanzalinea = 0;
-        String fpesos;
-        String comando;
-        variables.valorconsumo = 0;
-        valorrango1 = 0;
-        double consumo = 0;
-
-        variables.valorconsumo2 = 0;
-        cadenaconceptosimpresos = "";
-        int consumo_promedio = (int) (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) / 3);
-
-        int numerorango = 2;
-        int contarlineas = 0;
-
-        for (int y = 1; y <= 3; y++) {
-            if (y == 1)
-                consumo = parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) - (consumo_promedio * 2);
-            else
-                consumo = consumo_promedio;
-
-            tablaTarifa.lectura_TablaTarifas(parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA()) - numerorango);
-            --numerorango;
-
-            if (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) == 0) {
-                //tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA() = reemplazarDatos(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                double temp = consumo * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                temp = variables.ejecutarAjusteUnidades(temp);//Ax nuevo
-                fpesos = "$" + String.format("%1$12s", formateo(temp)); // "$" + String.Format("{0:#,###,###;###,###;0.##}", temp).ToString().PadLeft(12, ' ');
-                valorrango1 += consumo * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-
-
-                comando = String.format("%1$-7s", (int) consumo) + "    " + String.format("%1$-10s", tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim()).substring(0, 7) + "= " + fpesos;
-
-                if (contarlineas < 3)
-                    escribaTextoDeImpresion(comando + "\r\n");
-                else
-                    cadenaconceptosimpresos += comando + "\r\n";
-
-                variables.valorconsumo2 += consumo * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                ++contarlineas;
-            } else if (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2()) == 0) {
-                if (consumo > parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) {
-
-                    valorrango1 += parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-                    double temp2 = parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                    fpesos = String.format("%1$12s", formateo(temp2));//String.Format("{0:#,###,###;###,###;0.##}", temp2).ToString().PadLeft(12, ' ');
-
-                    comando = String.format("%1$-7s", tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim()) + "    " + tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().substring(0, 8) + "= " + fpesos; //.PadRight(7, ' ')..
-
-                    temp2 = (consumo - parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                    fpesos = String.format("%1$12s", formateo(temp2));//String.Format("{0:#,###,###;###,###;0.##}", TEMP2).ToString().PadLeft(12, ' ');
-
-                    temp2 = consumo - parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1());
-                    comando += "\r\n" + String.format("%1$-7s", (int) temp2) + "    " + String.format("%1$-10s", tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim()).substring(0, 8) + "= " + fpesos; //Convert.ToString(temp2).PadRight(7, ' ')....PadRight(10, ' ')
-
-                    if (contarlineas < 3)
-                        escribaTextoDeImpresion(comando);
-                    else
-                        cadenaconceptosimpresos += comando + "\r\n" + "\r\n";
-
-                    variables.valorconsumo2 += (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())) + (consumo -
-                            parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                    ++contarlineas;
-                } else {
-                    valorrango1 += consumo * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-                    double temp3 = (consumo * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));
-                    fpesos = String.format("%1$12s", formateo(temp3));//String.Format("{0:#,###,###;###,###;0.##}", temp3).ToString().PadLeft(12, ' ');
-                    comando = String.format("%1$-7s", (int) consumo) + "    " + String.format("%1$-10s", tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim()).substring(0, 7) + "= " + fpesos;//PadRight(7, ' ').....PadRight(10, ' ')
-
-                    if (contarlineas < 3)
-                        escribaTextoDeImpresion(comando + "\r\n");
-                    else
-                        cadenaconceptosimpresos += comando + "\r\n" + "\r\n";
-
-                    variables.valorconsumo2 += consumo * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                    ++contarlineas;
-                }
-            }
-        }
-
-        if (contarlineas >= 3) {
-            if (contarlineas == 3)
-                cadenaconceptosimpresos += " \r\n \r\n";
-            else if (contarlineas == 4)
-                cadenaconceptosimpresos += " \r\n";
-
-            noavanzalinea = 1;
-        }
-          */
         return (1);
     }
 
     private void generarTextosSubsidioContribuciones() {
-
         String formatocenergia;
         double contribucionenergia;
         double porcentaje;
@@ -4515,84 +3887,53 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         buscarPrecioFacturado();
         valorconsumo = (float) (variables.totalconsumoperiodo);
 
-        /*
-        se apaga para ebsa
-        if (apuntadortarifaactiva > 0)
-            tablaTarifa.lectura_TablaTarifas(apuntadortarifaactiva);
-        else
-            tablaTarifa.lectura_TablaTarifas(1);
-*/
         if (noavanzalinea == 0) {
-            // escribaTextoDeImpresion("-");
         }
         noavanzalinea = 0;
         if (valorconsumo == 0) {
-
             variables.valorfacturadoenergia = "$" + String.format("%1$10s", formateo(variables.valorconsumo2));//String.Format("{0:#,###,###;###,###;0.##}", parseStringToDouble(variables.valorconsumo2)).ToString().PadLeft(20, ' ');
-            // comando = "                  " + variables.valorfacturadoenergia;
-            //escribaTextoDeImpresion(comando);
-            //formatopesos3 = String.format("%1$20s",formateo(variables.valorconsumo2));//String.Format("{0:$###.##0;($###.##0);Zero}", parseStringToDouble(variables.valorconsumo2));
             formatopesos3 = "$" + String.format("%1$10s", formateo(variables.valorconsumo2));//String.Format("{0:#,###,###;###,###;0.##}", parseStringToDouble(variables.valorconsumo2)).ToString().PadLeft(20, ' ');
             comando = "          " + formatopesos3;
-            // Log.e("error",comando+" subsidio 1");
             escribaTextoDeImpresion(comando);
-            // comando = "                                      " + formatopesos3;
-            // escribaTextoDeImpresion(comando);
             totalreal = valorconsumo;
             formatopesos3 = "$" + String.format("%1$10s", formateo(totalreal));
             comando = formatopesos3;
-            //  Log.e("error",comando+" subsidio 2");
             escribaTextoDeImpresion(comando);
             return;
         }
         comando = "                  " + variables.valorfacturadoenergia;
         if (contribucionenergia == 0) {
-
             variables.valorfacturadoenergia = String.format("%1$10s", formateo(variables.valorconsumo2));//String.Format("{0:#,###,###;###,###;0.##}", parseStringToDouble(variables.valorconsumo2)).ToString().PadLeft(20, ' ');
             formatocenergia = "            ";
             comando = " 00";
 
-            // escribaTextoDeImpresion(comando);
-            // comando = " ";
             totalreal = variables.valorconsumo2;
         } else if (contribucionenergia < 0) {
             contribucionenergia = -1 * contribucionenergia;
             totalreal = valorrango1 + contribucionenergia;
             formatocenergia = "$" + String.format("%1$10s", formateo(contribucionenergia));//String.Format("{0:#,###,###;###,###;0.##}", contribucionenergia).ToString().PadLeft(9, ' ');
 
-            //porcentaje = contribucionenergia * 100 / totalreal;
-            // Log.e("error", porcentaje + "-" + valorrango1 + "-" + contribucionenergia + " subsidio 1");
-
             variables.valorfacturadoenergia = "$" + String.format("%1$10s", formateo(variables.valorconsumo2));//String.Format("{0:#,###,###;###,###;0.##}", parseStringToDouble(variables.valorconsumo2)).ToString().PadLeft(20, ' ');
 
             comando = "" + infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION().substring(0,6) + " " + "  <" + formatocenergia + ">";//+"\r\n";
             totalreal = (variables.valorconsumo2) - contribucionenergia;
-
         } else {
-
             totalreal = valorrango1 - contribucionenergia;
             variables.valorfacturadoenergia = String.format("%1$10s", formateo(variables.valorconsumo2));//String.Format("{0:#,###,###;###,###;0.##}", parseStringToDouble(variables.valorconsumo2)).ToString().PadLeft(20, ' ');
             formatocenergia = String.format("%1$10s", formateo(contribucionenergia));//String.Format("{0:#,###,###;###,###;0.##}", contribucionenergia).ToString().PadLeft(9, ' ');
-
-            //porcentaje = contribucionenergia * 100 / totalreal;
-
-            // Log.e("error", porcentaje + "-" + formateo(valorrango1) + "-" + contribucionenergia + " subsidio 2");
 
             comando = "  " + infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION() + "    " + formatocenergia;// porcentaje.ToString("#,##0.00;(#,##0.00);Zero").Trim().PadLeft(46, ' ')
             totalreal = variables.valorconsumo2 + contribucionenergia;
         }
 
         escribaTextoDeImpresion(comando);
-        //totalreal = variables.ejecutarAjusteUnidades(valorconsumo);//ejecutarAjusteEntero
         formatopesos3 = String.format("%1$10s", formateo(totalreal));//String.Format("{0:#,###,###;###,###;0.##}", totalreal).ToString().PadLeft(20, ' ');
         comando = "$" + formatopesos3;
-        // Log.e("error", comando + " subsidio 4");
         escribaTextoDeImpresion(comando);
         escribeResumenTiempo(  "Finaliza Inicia proceso de Impresion de subsidio contribucion|" + VariablesGlobales.registroactual);
     }
 
     private int buscarPrecioFacturado() {
-
         int cantidadconceptos;
         int punteroconceptos;
         infoCobrosLiquidados.abrir_TablaCobrosRealizados(infoCobrosLiquidados.getArchivo_TablaCobrosRealizados());//ax nuevo
@@ -4618,7 +3959,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     int generarTextosHistoricoConsumos() {
-
         String fpesos = "";
         String fpesos1 = "";
         String comando = "";
@@ -4631,245 +3971,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         LiquidacionConsumo4 = "     .."; //reactiva linea 2
         variables.valorconsumo2 = 0;
 //CAMBIAR PARA EBSA
-        /*
-        valorrango1 = 0;
-        noavanzalinea = 0;
-        variables.valorconsumo = 0;
-        valorrango1 = 0;
-
-        if (parseStringToDouble(infoClienteEntrada.gettablaEntradaClientes_NRODEMEDIDORES().trim()) > 1 || parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_Nroregistros().trim()) > 1) {
-
-
-            infoMedidorEntrada.lectura_TablaMedidorEntrada(parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_PRIMERMEDIDOR()));
-
-
-            VariablesGlobales.registroactual = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro());
-            infoRegistroEntrada.lectura_TablaRegistroDeEntrada(VariablesGlobales.registroactual);
-            apuntartarifa1 = parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA());
-            if (infoRegistroEntrada.gettablaRegistroDeEntrada_TIPOENERGIA().trim().equals("R")) {
-                apuntartarifa2 = apuntartarifa1;
-
-            }
-
-            infoRegistroEntrada.lectura_TablaRegistroDeEntrada(VariablesGlobales.registroactual + 1);
-            if (apuntartarifa2 == 0) {
-                apuntartarifa2 = parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA());
-
-            } else
-                apuntartarifa1 = parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA());
-
-
-
-        } else {
-            VariablesGlobales.registroactual = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro());
-            infoRegistroEntrada.lectura_TablaRegistroDeEntrada(VariablesGlobales.registroactual);
-            apuntartarifa1 = parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA());
-
-        }
-
-        tablaTarifa.lectura_TablaTarifas(apuntartarifa1);
-
-        if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim().length() == 0)
-            tablaTarifa.settablaTarifas_Consumomaximo1("0");
-        if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2().trim().length() == 0)
-            tablaTarifa.settablaTarifas_Consumomaximo2("0");
-
-
-        if (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) == 0) {
-            tablaTarifa.settablaTarifas_Valorunidadreferencia(reemplazarDatos(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));
-
-
-            double temp = (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));// + ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) - parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2())) * valorreferenciareactiva);
-            temp = variables.ejecutarAjusteUnidades(temp);
-            fpesos = String.format("%1$12s", formateo(temp));
-
-            valorrango1 = (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2())
-                    * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1()));
-
-
-            comando = tablaTarifa.gettablaTarifas_COSTO1().replace(".", ",") + "\r\n"
-                    + tablaTarifa.gettablaTarifas_COSTO2().replace(".", ",") + "\r\n" +
-                    tablaTarifa.gettablaTarifas_COSTO3().replace(".", ",")
-                    + "\r\n" + tablaTarifa.gettablaTarifas_COSTO4().replace(".", ",")
-                    + "\r\n" + tablaTarifa.gettablaTarifas_COSTO5().replace(".", ",") + " " + tablaTarifa.gettablaTarifas_COSTO6().replace(".", ",") + "  " + tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim().replace(".", ",");
-
-            escribaTextoDeImpresion(comando);
-
-            variables.valorconsumo2 += Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) * Double.parseDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-
-
-            VariableLiquidacionConsumo = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) * Double.parseDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-
-            fpesos = String.format("%1$10s", formateo(variables.ejecutarAjusteUnidades(VariableLiquidacionConsumo)));
-
-
-            LiquidacionConsumo1 = String.format("%1$6s", parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim())) + " * " +
-                    tablaTarifa.gettablaTarifas_VALORUNIDAD1().replace(".", ",") + " = " + fpesos;
-
-
-            if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) > 0) {
-                tablaTarifa.lectura_TablaTarifas(apuntartarifa2);
-
-                if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim().length() == 0)
-                    tablaTarifa.settablaTarifas_Consumomaximo1("0");
-
-                if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2().trim().length() == 0)
-                    tablaTarifa.settablaTarifas_Consumomaximo2("0");
-
-                variables.valorconsumo2 += Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) * Double.parseDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-
-                double liquidaReactiva = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) * Double.parseDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-
-                fpesos = String.format("%1$10s", formateo(variables.ejecutarAjusteUnidades(liquidaReactiva)));
-
-                LiquidacionConsumo2 = String.format("%1$6s", parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONSUMO3())).replace(".", ",") + " * " +
-                        tablaTarifa.gettablaTarifas_VALORUNIDAD1().replace(".", ",") + " = " + fpesos;
-            }
-
-        } else if (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2()) == 0) {
-
-            if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) > parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) {
-
-
-                valorrango1 = parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-
-                double temp4 = parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-
-                fpesos = String.format("%1$12s", formateo(valorrango1));// String.Format("{0:#,###,###;###,###;0.##}", ....PadLeft(12, ' ')
-                comando = String.format("%1$-7s", tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim()) + "    " + String.format("%1$7s", tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim()) + " = " + fpesos;//.PadRight(7, ' ') ....PadLeft(7, ' ')
-
-
-                temp4 = (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) - parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-                fpesos = String.format("%1$12s", formateo(valorrango1));//String.Format("{0:#,###,###;###,###;0.##}", .ToString().PadLeft(12, ' ');
-
-                LiquidacionConsumo1 = String.format("%1$6s", parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim())).replace(".", ",") + " * " +
-                        tablaTarifa.gettablaTarifas_VALORUNIDAD1().replace(".", ",") + " = " + fpesos;
-
-                if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) > parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) {
-                    tablaTarifa.lectura_TablaTarifas(apuntartarifa2);
-
-
-                    if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim().length() == 0)
-                        tablaTarifa.settablaTarifas_Consumomaximo1("0");
-                    if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2().trim().length() == 0)
-                        tablaTarifa.settablaTarifas_Consumomaximo2("0");
-
-                    fpesos1 = String.format("%1$10s", (variables.ejecutarAjusteUnidades(valorrango1)));
-
-
-                    LiquidacionConsumo2 = String.format("%1$10s", parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim())).replace(".", ",") + " * " +
-                            tablaTarifa.gettablaTarifas_VALORUNIDAD1().replace(".", ",") + " = " + fpesos1;
-                }
-                fpesos1 = "$" + String.format("%1$10s", formateo((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) - parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())));
-                comando = tablaTarifa.gettablaTarifas_COSTO1().replace(".", ",") + "\r\n"
-                        + tablaTarifa.gettablaTarifas_COSTO2().replace(".", ",") + "\r\n" +
-                        tablaTarifa.gettablaTarifas_COSTO3().replace(".", ",")
-                        + "\r\n" + tablaTarifa.gettablaTarifas_COSTO4().replace(".", ",")
-                        + "\r\n" + tablaTarifa.gettablaTarifas_COSTO5().replace(".", ",") + " " + tablaTarifa.gettablaTarifas_COSTO6().replace(".", ",") + "  " + tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim().replace(".", ",");
-                escribaTextoDeImpresion(comando);
-                variables.valorconsumo2 += (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())) +
-                        ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) -
-                                parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) *
-                                parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));
-
-                double liquidaactiva = ((Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) -
-                        Double.parseDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) *
-                        Double.parseDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD2()));
-
-                fpesos1 = String.format("%1$10s", formateo(liquidaactiva));
-
-                LiquidacionConsumo3 = String.format("%1$10s", parseStringToDouble(infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO()) -
-                        parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())).replace(".", ",") + " * " +
-                        tablaTarifa.gettablaTarifas_VALORUNIDAD2().replace(".", ",") + " = " + fpesos1;
-
-                if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) > parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) {
-                    tablaTarifa.lectura_TablaTarifas(apuntartarifa2);
-
-                    if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) > parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) {
-                        if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim().length() == 0)
-                            tablaTarifa.settablaTarifas_Consumomaximo1("0");
-                        if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2().trim().length() == 0)
-                            tablaTarifa.settablaTarifas_Consumomaximo2("0");
-
-
-                        variables.valorconsumo2 += (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())) +
-                                ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) -
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) *
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));
-
-
-                        double liquidaRactiva2 = (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())) +
-                                ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) -
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) *
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD2()));
-
-                        fpesos1 = String.format("%1$10s", formateo(liquidaRactiva2));
-                        LiquidacionConsumo4 = String.format("%1$6s", (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) -
-                                parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()))).replace(".", ",") + " * " +
-                                tablaTarifa.gettablaTarifas_VALORUNIDAD2().replace(".", ",") + " = " + fpesos1;
-                    } else {
-                        if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1().trim().length() == 0)
-                            tablaTarifa.settablaTarifas_Consumomaximo1("0");
-                        if (tablaTarifa.gettablaTarifas_CONSUMOMAXIMO2().trim().length() == 0)
-                            tablaTarifa.settablaTarifas_Consumomaximo2("0");
-
-
-                        variables.valorconsumo2 += (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())) +
-                                ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) -
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) *
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));
-
-
-                        double liquidaRactiva2 = (parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA())) +
-                                ((parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3()) -
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_CONSUMOMAXIMO1())) *
-                                        parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1()));
-
-
-                    }
-
-                }
-
-
-            } else {
-
-
-                valorrango1 = parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-
-                double temp6 = (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA()));
-                fpesos = String.format("%1$18s", formateo(temp6));
-
-                comando = tablaTarifa.gettablaTarifas_COSTO1().replace(".", ",") + "\r\n"
-                        + tablaTarifa.gettablaTarifas_COSTO2().replace(".", ",") + "\r\n" +
-                        tablaTarifa.gettablaTarifas_COSTO3().replace(".", ",")
-                        + "\r\n" + tablaTarifa.gettablaTarifas_COSTO4().replace(".", ",")
-                        + "\r\n" + tablaTarifa.gettablaTarifas_COSTO5().replace(".", ",") + " " + tablaTarifa.gettablaTarifas_COSTO6().replace(".", ",") + " " + tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim().replace(".", ",");
-
-                escribaTextoDeImpresion(comando);
-
-                variables.valorconsumo2 = parseStringToDouble(infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA());
-
-
-                double liquidaConsumo = parseStringToDouble(infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO()) * parseStringToDouble(tablaTarifa.gettablaTarifas_VALORUNIDAD1());
-
-                fpesos1 = String.format("%1$10s", formateo(variables.ejecutarAjusteUnidades(liquidaConsumo)));
-
-
-                LiquidacionConsumo1 = String.format("%1$6s", (int) Double.parseDouble(infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO().trim())).replace(".", ",") + " * " +
-                        tablaTarifa.gettablaTarifas_VALORUNIDAD1().replace(".", ",") + " = " + fpesos1;
-
-            }
-        }
-*/
         //aqui debemos mirar la reorganizacion de la impresion
-
-
-
-
-
-
-
-
 
         comando = infoClienteEntrada.gettablaEntradaClientes_CSTOG().substring(0,6) +" "+ "\r\n"+
                 infoClienteEntrada.gettablaEntradaClientes_CSTOT().substring(0,6) +" " + "\r\n" +
@@ -4889,7 +3991,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * @return ejemplo  12456089.13 --> 12.456.089
      */
     private String formateo(double d) {
-
         NumberFormat n = NumberFormat.getNumberInstance(Locale.GERMAN);
         n.setMaximumFractionDigits(0);
         return n.format(d);
@@ -4924,7 +4025,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private boolean generarTextosMedidor() {
-
         int contador, apuntador, procesos;
         String causadesc;
         String comando = "";
@@ -4933,7 +4033,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         escribeResumenTiempo(  "Inicia generar textos medidor|" + VariablesGlobales.registroactual);
         contador = parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores().trim());
         apuntador = parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_primermedidor().trim());
-        // Log.e("error2", "critica 9");
         medidorSalida.lectura_TablaContadorSalida(apuntador);
         infoMedidorEntrada.lectura_TablaMedidorEntrada(apuntador);
         procesos = 0;
@@ -4954,7 +4053,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoRegistroSalida.gettablaRegistroSalida_COMENTARIO2().equals("010"))
             causadesc = " 0: Toma Exitosa BAJO";
 
-
         if (contador > 1)
             TieneMasDeUnMedidor = contador;
 
@@ -4962,7 +4060,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             procesos++;
             medidorSalida.lectura_TablaContadorSalida(apuntador);
             infoMedidorEntrada.lectura_TablaMedidorEntrada(apuntador);
-
 
             if (parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()) == 1) {
                 if (parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_obsercorte()) > 0) {
@@ -4976,7 +4073,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             causadesc = anomaliaDeLectura.getanomaliaDeNoLectura_CODIGO() + "  " + anomaliaDeLectura.getanomaliaDeNoLectura_DESCRIPCION().substring(0, 25);
                         else
                             causadesc2 = anomaliaDeLectura.getanomaliaDeNoLectura_CODIGO() + "  " + anomaliaDeLectura.getanomaliaDeNoLectura_DESCRIPCION().substring(0, 25);
-
                     } else {
                         if (!infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("0")) {
                             causadesc = infoMedidorEntrada.gettablaMedidorEntrada_obsercorte() + " Verificar tabla Causas";
@@ -4984,7 +4080,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                 }
             } else {
-                // Log.e("error2", "critica " + infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim());
                 if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().length() > 0) {
                     if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("40"))
                         TieneCausal40 = 1;
@@ -5021,7 +4116,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 TieneMasDeDosMedidores = 2;
             } else {
                 infoRegistroSalida.lectura_TablaRegistroSalida(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()));
-                // Log.e("error3", "medidor 1 " + infoMedidorEntrada.gettablaMedidorEntrada_primerregistro());
                 infoRegistroEntrada.lectura_TablaRegistroDeEntrada(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()));
                 numeroregistros = Integer.parseInt(infoMedidorEntrada.gettablaMedidorEntrada_Nroregistros().trim());
             }
@@ -5031,7 +4125,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             String ConsumoPromedioAImprimir = "";
 
             while (numeroregistros > 0) {
-
                 if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoDesviacion().trim().equals("N")) {
                     ConsumoPromedioAImprimir = infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim();
                 } else {
@@ -5040,19 +4133,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (TieneMasDeDosMedidores > 1) {
                     infoMedidorEntrada.lectura_TablaMedidorEntrada(Integer.parseInt(infoClienteEntrada.gettablaEntradaClientes_primermedidor()) + registrosverificados);
                     infoRegistroSalida.lectura_TablaRegistroSalida(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()));
-                    // Log.e("error3", "medidor 2 " + infoMedidorEntrada.gettablaMedidorEntrada_primerregistro());
                     infoRegistroEntrada.lectura_TablaRegistroDeEntrada(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()));
-
                 } else {
                     infoRegistroSalida.lectura_TablaRegistroSalida(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()) + registrosverificados);
-                    // Log.e("error3", "medidor 3 " + infoMedidorEntrada.gettablaMedidorEntrada_primerregistro() + registrosverificados);
                     infoRegistroEntrada.lectura_TablaRegistroDeEntrada(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()) + registrosverificados);
                 }
                 if (numeroregistros <= 2) {
                     if (Integer.parseInt(infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()) == 0) {
                         if (infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA().trim().equals("")) {
                             if (!infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim().equals("")) {
-                                // Log.e("error",infoClienteSalida.gettablaClienteSalida_CONSUMO2()+" datos "+infoRegistroEntrada.gettablaRegistroDeEntrada_LECTURAANTERIOR());
                                 infoRegistroSalida.settablaRegistroSalida_lecturatomada(String.valueOf(parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior()) + parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim())));
                                 variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";DOS REGISTRADORES ;" + getPhoneDate() + "-" + getPhoneHour();
                                 escribeResumenTiempo(variableResumenLiquidacion + " " + " DOS REGISTRADORES: Posicion Actual|" + VariablesGlobales.registroactual + " |" + (Integer.parseInt(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()) + registrosverificados));
@@ -5079,9 +4168,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                         String.format("%1$-5s", ConsumoPromedioAImprimir.trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().substring(0, 3) + "    " +
                                         String.format("%.0f", Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3().trim()));
-                                // Log.e("error", "comando rea0 " + comando);
                             } else {
-
                                 comando = String.format("%1$-12s", infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador().trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_MARCA().substring(0, 3) + "    " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia() + "   " +
@@ -5090,18 +4177,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                         String.format("%1$-5s", ConsumoPromedioAImprimir.trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().substring(0, 3) + "    " +
                                         String.format("%.0f", Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3().trim()));
-                                // Log.e("error", "comando rea1 " + comando);
-
                             }
                         } else {
-
                                 comando = "TIENE    MEDIDOR    RETIRADO                         " + String.format("%1$7s", "" + Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumoreal()));//+"\r\n";
-
                         }
                         //Validar nuevo para cuenta de hospital
                         if (contador < 2) {
                             infoRegistroSalida.lectura_TablaRegistroSalida(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()) + 1);
-                            // Log.e("error3", "medidor 4 " + infoMedidorEntrada.gettablaMedidorEntrada_primerregistro() + 1);
                             infoRegistroEntrada.lectura_TablaRegistroDeEntrada(parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro()) + 1);
                         }
 
@@ -5109,17 +4191,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             lecturaTomada1 = infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA();
                         else
                             lecturaTomada1 = infoMedidorEntrada.gettablaMedidorEntrada_lecturacorte();
-
                     } else {
                         //proceso para imprimir la activa antes de la reactiva
-                        //										MessageBox.Show("Prueba4");
                         if (!infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("X")) {
                             //hacer la forzada para ingresar las medidas de la reactiva en su posicion
                             if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().length() == 0 || infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("7"))//90
                             {
-                                //									MessageBox.Show("Prueba5 "+InfoClienteSalida.SREGISTCONSUMOTOMADO+"..."+lecttomada);
                                 //cambio para incluir la lectura anterior=   MedidorSalida.marca,MedidorSalida.numero,Convert.ToDouble(eregistr.lecturaanterior),Convert.ToDouble(sregistr.lecturatomada),
-
 
                                 comando = String.format("%1$-12s", infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador().trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_MARCA().substring(0, 3) + "    " +
@@ -5129,11 +4207,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                         String.format("%1$-5s", ConsumoPromedioAImprimir.trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().substring(0, 3) + "    " +
                                         String.format("%.0f", Double.parseDouble(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO().trim()));
-                                // Log.e("error", "comando rea2 " + comando);
-
-                                //									MessageBox.Show("Prueba5.1");
                             } else {
-                                //									MessageBox.Show("Prueba6");
                                 comando = String.format("%1$-12s", infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador().trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_MARCA().substring(0, 3) + "    " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia() + "   " +
@@ -5142,29 +4216,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                         String.format("%1$-5s", ConsumoPromedioAImprimir.trim()) + "  " +
                                         infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().substring(0, 3) + "    " +
                                         String.format("%.0f", Double.parseDouble(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO().trim()));
-                                // Log.e("error", "comando rea3 " + comando);
-
                             }
-
-
                         } else {
                                 comando = "TIENE    MEDIDOR    RETIRADO                         " + String.format("%1$8s", "" + Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumoreal().trim()));//+"\r\n";
                         }
-
                     }
-
                 }
-                //	MessageBox.Show("Prueba8");
 
                 if (MEDIDORESIMPRESOS < 2) {
-                    // Log.e("error",comando+" med 1");
                     escribaTextoDeImpresion(comando);
                     MEDIDORESIMPRESOS++;
                 }
                 ++registrosverificados;
                 --numeroregistros;
                 imprimicontadores++;
-
             }
 
             if (MEDIDORESIMPRESOS < 2) {
@@ -5175,10 +4240,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     contador = 0;
             } else
                 contador = 0;
-
-
-            //  --contador;
-            //  ++apuntador;
         }
 
         //imprime la activa
@@ -5192,23 +4253,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         contador = Integer.parseInt(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores());
         apuntador = Integer.parseInt(infoClienteEntrada.gettablaEntradaClientes_primermedidor());
         procesos = 0;
-        //MessageBox.Show("prueba 1");
         //descomentar
         escribeResumenTiempo(  "Fin cabecera y arranca los historiales|" + VariablesGlobales.registroactual);
         consumos_historicos();
         comando = mesesperiodos + "    " + causadesc;
-        // Log.e("error",comando+" med 2");
         escribaTextoDeImpresion(comando);
         //nueva linea para los años del periodo
         comando = anosperiodos;
-        // Log.e("error",comando+" med 3");
         escribaTextoDeImpresion(comando);
         if (Integer.parseInt(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores()) > 1)
             comando = consumosperiodos.replace(".", ",");//+ "    " + causadesc2
         else
             comando = consumosperiodos.replace(".", ",");
 
-        // Log.e("error",comando+" med 4");
         escribaTextoDeImpresion(comando);
         escribeResumenTiempo(  "Termina los Historiales|" + VariablesGlobales.registroactual);
 
@@ -5216,7 +4273,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void escribirLineaEnBlanco(int cnt) {
-
         String comando;
         while (cnt > 0) {
             cnt--;
@@ -5226,7 +4282,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void escribaTextoDeImpresion(String textoImpresion) {
-
         textoImpresion += "\r\n";
         if (bufferImpresion != null) {
             bufferImpresion.append(textoImpresion);
@@ -5235,18 +4290,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         String nombreDeArchivoImpresion = VariablesGlobales.directorioactual + "/DATOSDEENTRADA/IMPRIMIR.TXT";
 
-//        File directory = new File("c:/facturacion");
 //
 //        if (directory.exists())
 //            nombreDeArchivoImpresion = VariablesGlobales.directorioactual + "/DatosDeEntrada/"
-//                    + infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ".txt";
 
         try {
             RandomAccessFile escribirImpresion = new RandomAccessFile(nombreDeArchivoImpresion, "rw");
             escribirImpresion.seek(escribirImpresion.length());
             escribirImpresion.writeBytes(textoImpresion);
             escribirImpresion.close();
-
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
@@ -5270,16 +4322,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Calendar calendar = new GregorianCalendar();
             Date today = calendar.getTime();
             Log.e("error", "entra 1. ");
-            //  dias_ahora = parseStringToInteger(infoClienteEntrada.getTablaEntradaClientes_diasvencimiento().trim().equals("") ? "0" : infoClienteEntrada.getTablaEntradaClientes_diasvencimiento().trim());// String.format("%1$2s", (""+parseStringToInteger(infoClienteEntrada.getTablaEntradaClientes_diasvencimiento().trim())));
             dias_ahora = dias;
             Log.e("error", "entra 1.1 " + dias);
 
-         /*   if (dias_ahora == 0) {
-                if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) == 1)
-                    dias_ahora = 7;
-                else
-                    dias_ahora = 20;
-            }*/
             int dias_habiles = 0;
             Date fecha_Buscar = today;//sumarRestarDiasFecha(today, dias_ahora);
             while (salir == 0) {
@@ -5304,16 +4349,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 fecha_tomada = "" + calendar2.get(Calendar.YEAR) + mes + dia;
                 Log.e("error", "entra 1.3 " + fecha_tomada);
 
-                // Log.e("error", fecha_Buscar + " fecha tomada " + fecha_tomada);
                 if (!abrirFestivos(fecha_tomada)) {
                     dias_habiles++;
                     dias_ahora++;
                     if ((dias - 2) == dias_habiles)
                         salir = 1;
                 } else {
-                    // ++dias_ahora;
                 }
-                // }
             }
 
             Log.e("error", "entra 1.4 " + fecha_tomada);
@@ -5321,13 +4363,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             salir = 0;
             dias_ahora = dias_ahora + 1;
             Date fecha_Buscar2 = fecha_Buscar;
-            //    fecha_Buscar = sumarRestarDiasFecha(today, (dias_ahora-1));
 
             while (salir == 0) {
-
                 fecha_Buscar = sumarRestarDiasFecha(fecha_Buscar, 1);
                 Log.e("error", "entra 2.1 " + fecha_Buscar);
-                // fecha_Buscar = sumarRestarDiasFecha(fecha_Buscar2, dias_ahora);
 
                 Calendar calendar3 = Calendar.getInstance();
                 calendar3.setTime(fecha_Buscar);
@@ -5345,11 +4384,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 fecha_tomada = "" + calendar3.get(Calendar.YEAR) + mes + dia;
                 Log.e("error", "entra 2.2 " + fecha_tomada);
 
-                // Log.e("error", "fecha tomada2 " + fecha_tomada);
                 if (!abrirFestivos(fecha_tomada))
                     salir = 1;
                 //else
-                //  ++dias_ahora;
             }
 
             fecha_corte = fecha_tomada.trim();
@@ -5362,9 +4399,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("error", "entra 3 ");
             fecha_vencimiento = infoClienteSalida.gettablaClienteSalida_FECHAVENCE().substring(6, 10) + infoClienteSalida.gettablaClienteSalida_FECHAVENCE().substring(3, 5) + infoClienteSalida.gettablaClienteSalida_FECHAVENCE().substring(0, 2);
             fecha_corte = infoClienteSalida.gettablaClienteSalida_FECHACORTE().substring(6, 10) + infoClienteSalida.gettablaClienteSalida_FECHACORTE().substring(3, 5) + infoClienteSalida.gettablaClienteSalida_FECHACORTE().substring(0, 2);
-
         }
-
 
         String cadenanivel;
         String comando;
@@ -5396,23 +4431,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         convertirFormatoDeFecha(variables.amd, variables.fechahoy, mesenformato, "AMD");
 
-
-        //comando = variables.mesenformato + "                     " + formatopesos2;//+"\r\n";
         //fin de lo nuevo
 
         if (infoClienteEntrada.gettablaEntradaClientes_Nrofactura().trim().length() < 15) {
-          /*  comando = infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(0, 5) + "-" + infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(5, 15) + "\r\n" +
-                      infoClienteEntrada.gettablaEntradaClientes_Nombre().substring(0, 30) + " Tel.:";//+"\r\n";*/
             comando = "       " + infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(1, 15) + "\r\n" +
                     infoClienteEntrada.gettablaEntradaClientes_Nombre().substring(0, 30) + "             " + variables.mesenformato;//+"\r\n";
         } else {
-         /*   comando = infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(0, 6) + "-" + infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(6, 15) + "\r\n" +
-                    infoClienteEntrada.gettablaEntradaClientes_Nombre().substring(0, 30) + " Tel.:";//+"\r\n";*/
             comando = "       " + infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(1, 15) + "\r\n" +
                     infoClienteEntrada.gettablaEntradaClientes_Nombre().substring(0, 30) + "             " + variables.mesenformato;//+"\r\n";
-
         }
-        //MessageBox.Show("PRUEBA 3");
         escribaTextoDeImpresion(comando);
 
         if (variables.facturapreimpresa > 0)
@@ -5420,7 +4447,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         else
             comando = infoClienteEntrada.gettablaEntradaClientes_Direccion().substring(0, 30);//+"\r\n";
         escribaTextoDeImpresion(comando);
-
 
         switch (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Estrato().trim())) {
             case 1:
@@ -5449,37 +4475,27 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         String RutaPrincipal = infoClienteEntrada.gettablaEntradaClientes_Ruta().substring(0, 3) + "-" + infoClienteEntrada.gettablaEntradaClientes_Ruta().substring(infoClienteEntrada.gettablaEntradaClientes_Ruta().length() - 9, infoClienteEntrada.gettablaEntradaClientes_Ruta().length());
         if (infoClienteEntrada.gettablaEntradaClientes_Nrofactura().trim().length() < 15) {
             NroFactura = infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(0, 5) + "" + infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(5, 15);
-
         } else {
             NroFactura = infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(0, 6) + "" + infoClienteEntrada.gettablaEntradaClientes_Nrofactura().substring(6, 15);
-
-
         }
 
         if (variables.facturapreimpresa > 0) {
 //            comando = infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "  " + infoClienteEntrada.gettablaEntradaClientes_Ruta() + "   "
-            //                  + municipio.gettablaMunicipios_DESCRIPCION().substring(0, 15) + "  " + infoClienteEntrada.gettablaEntradaClientes_Ciclo() + "     " + cadenaestrato12;//+"\r\n";
             comando = NroFactura + " " + RutaPrincipal + " "
                     + municipio.gettablaMunicipios_DESCRIPCION().substring(0, 15) + "  " + infoClienteEntrada.gettablaEntradaClientes_Ciclo() + "   " + cadenaestrato12;//+"\r\n";
-
         } else {
             //        comando = infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "  " + infoClienteEntrada.gettablaEntradaClientes_Ruta() + "   "
-            //              + municipio.gettablaMunicipios_DESCRIPCION().substring(0, 15) + "  " + infoClienteEntrada.gettablaEntradaClientes_Ciclo() + "     " + cadenaestrato12;//+"\r\n";
             comando = NroFactura + " " + RutaPrincipal + " "
                     + municipio.gettablaMunicipios_DESCRIPCION().substring(0, 15) + "  " + infoClienteEntrada.gettablaEntradaClientes_Ciclo() + "   " + cadenaestrato12;//+"\r\n";
-
         }
         escribaTextoDeImpresion(comando);
 
         if (!infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().equals("X")) {
-
             //cambio para incluir la lectura anterior=   MedidorSalida.marca,MedidorSalida.numero,Convert.ToDouble(eregistr.lecturaanterior),Convert.ToDouble(sregistr.lecturatomada),
 
                 comando = infoClienteEntrada.gettablaEntradaClientes_Nodoconexion() + "    " + infoClienteEntrada.gettablaEntradaClientes_Nodocircuito().substring(0, 8) + "        " + infoClienteEntrada.gettablaEntradaClientes_grupo().substring(0, 7) +
                         "                " + infoClienteEntrada.gettablaEntradaClientes_cargainstalada();//+"\r\n";
-
         } else {
-
                 comando = infoClienteEntrada.gettablaEntradaClientes_Nodoconexion() + " " +
                         infoClienteEntrada.gettablaEntradaClientes_Nodocircuito().substring(0, 8) + "  " +
                         infoClienteEntrada.gettablaEntradaClientes_grupo() + "  " + //verificar
@@ -5488,27 +4504,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         "00000000"+" " +
                         "00000000"+  " " +
                         "00000000";
-
         }
 
         escribaTextoDeImpresion(comando);
         //modificado victor
-        /*CAMBIAR PARA EBSA
-        if (tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA() == null || tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().equals("null")) {
-            tablaTarifa.lectura_TablaTarifas(parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA().trim()));
-        }
-        totalprestacion = Double.parseDouble(tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim().equals("") ? "0" : tablaTarifa.gettablaTarifas_VALORUNIDADREFERENCIA().trim());
-
-        */
-        //if (infoClienteEntrada.getTablaEntradaClientes_LugarAcuerdo().trim().equals("")) {
             comando = infoClienteEntrada.gettablaEntradaClientes_Desmaximoadmisible().replace(".", ",") + "   " + infoClienteEntrada.gettablaEntradaClientes_Descalculado().substring(0, 10).replace(".", ",") + "   "
                     + infoClienteEntrada.gettablaEntradaClientes_Fescalculado().substring(0, 10).replace(".", ",") + "  " + infoClienteEntrada.gettablaEntradaClientes_Fesmaximoadmisible().replace(".", ",") + "    " +
                     infoClienteEntrada.gettablaEntradaClientes_Fesmaximoadmisible().substring(0, 6).replace(".", ",") + " " + totalprestacion;//+"\r\n";
-        /*} else {
-            comando = "Acuerdo "+ "       " +
-                    String.format("%1$8s", String.valueOf(totalprestacion));
-
-        }*/
         escribaTextoDeImpresion(comando.replace(".", ","));
 
         Log.e("INFO", "variables.amd_1: " + variables.amd + " | variables.fechahoy:" + variables.fechahoy + " | mesenformato: " + mesenformato);
@@ -5523,26 +4525,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         convertirFormatoDeFecha(infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior(), variables.fechahoy, mesenformato, "D/M/A");
         comando = variables.fechahoy.substring(0, 7) + variables.fechahoy.substring(9, 11) + " a ";
-        // Log.e("error", "fecha lec anterior " + comando);
 
         variables.amd = medidorSalida.gettablaContadorSalida_FECHALECTURA().substring(6, 8) + "/" + medidorSalida.gettablaContadorSalida_FECHALECTURA().substring(4, 6) + "/" + medidorSalida.gettablaContadorSalida_FECHALECTURA().substring(0, 4);
         convertirFormatoDeFecha(variables.amd, fechaanteriorenformato, mesenformato, "D/M/A");
         comando = comando + variables.fechahoy.substring(0, 7) + variables.fechahoy.substring(9, 11);
-        // Log.e("error", "fecha lec " + comando);
 
         int dias = (int) (variables.calcularNumerodeDias(infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior().substring(6, 10) + infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior().substring(3, 5) + infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior().substring(0, 2)));
-        // Log.e("error", "fecha dias " + variables.diashoy + "-" + dias);
         dias = variables.diashoy - dias;
-        // Log.e("error", "fecha dias " + dias);
 
         //antes dias
         comando = comando + "      " + "  " + "           " +
                 fecha_vencimiento.substring(6, 8) + "/" + fecha_vencimiento.substring(4, 6) + "/" + fecha_vencimiento.substring(0, 4) +
                 "   " + fecha_corte.substring(6, 8) + "/" + fecha_corte.substring(4, 6) + "/" + fecha_corte.substring(0, 4);//+"\r\n";
 
-
         escribaTextoDeImpresion(comando);
-
     }
 
     int convertirFormatoDeFecha(String amd, String buff, String mesenformato, String tipo) { //Ax: todo :  inseguro,   revisar
@@ -5550,9 +4546,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         variables.mesenformato = "";
 
         try {
-
             if (tipo.equals("AMD") && amd.length() == 8) {
-                //buff = variables.amd.substring(4, 6);
                 mes = variables.amd.substring(4, 6);
             } else if (tipo.equals("AMD") && amd.length() > 8) {
                 mes = amd.substring(3, 5);
@@ -5614,7 +4608,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     variables.mesenformato = "DICIEMBRE /";
                     break;
                 default:
-                    // buff = variables.amd.substring(4, 2);
 
                     return 0;
             }
@@ -5624,18 +4617,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         if (tipo.equals("AMD")) {
             if (amd.length() == 2) {
-                //variables.fechahoy = variables.amd.substring(6, 8) + buff + variables.amd.substring(0, 4); // Se extraen los campos de annio, mes y dia de la variable amd
                 variables.mesenformato = variables.mesenformato + "   " + infoClienteEntrada.gettablaEntradaClientes_anio(); // Se extraen los campos de annio, mes y dia de la variable amd
             } else {
                 variables.fechahoy = variables.amd.substring(6, 8) + buff + variables.amd.substring(0, 4); // Se extraen los campos de annio, mes y dia de la variable amd
                 variables.mesenformato = variables.mesenformato + "   " + variables.amd.substring(4, 6); // Se extraen los campos de annio, mes y dia de la variable amd
-
             }
         } else if (tipo.equals("D/M/A")) {
             variables.fechahoy = amd.substring(0, 2) + buff + amd.substring(6, 10); // Se extraen los campos de annio, mes y dia de la variable amd
 
             variables.mesenformato = variables.mesenformato + "   " + amd.substring(8, 10); // Se extraen los campos de annio, mes y dia de la variable amd
-
         } else {
             variables.fechahoy = variables.amd.substring(6, 8) + buff + variables.amd.substring(0, 4); // Se extraen los campos de annio, mes y dia de la variable amd
 
@@ -5643,12 +4633,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
         return 1;
     }
- //  private static final java.util.concurrent.atomic.AtomicBoolean LIQUIDANDO = new java.util.concurrent.atomic.AtomicBoolean(false);
-
 
     private String IncluirDatosEnModoAutomatico() {//78000
 
-        //MODO = "AUTO";
         int contar = 1;
         int controlliquidacion = 1;
         procesandoenvioenHilos_CPCAN = 1;//evita envios
@@ -5656,24 +4643,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         conexionGPRSActiva = 1;//evita envios
         salirse = true;//evita el dowork
 
-        // Log.e("error", modoRetorna + " automatico " + MODO);
-
         try {
             File ArchivoResumen = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/RESUMEN_REGISTRO.TXT");
 
             if (!ArchivoResumen.exists()) {
-
                 File ArchivoRutaBackup = new File(VariablesGlobales.directorioactual + "/BACKUPLECTURAS" + nombreBackup + ".SDA");
 
                 if (ArchivoRutaBackup.exists()) {
-
                     utils.CrearCopia(ArchivoRutaBackup.getAbsolutePath(), ArchivoResumen.getAbsolutePath());
                 }
             }
 
-            // Log.e("error", "nombre archivo " + ArchivoResumen);
             if (ArchivoResumen.exists()) {
-
                 FileReader stream3 = new FileReader(ArchivoResumen);
                 BufferedReader reader = new BufferedReader(stream3);
                 String linea;
@@ -5683,7 +4664,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 String txt_Lectura_Actual = "";
                 String separador =";";
                 while ((linea = reader.readLine()) != null) {
-
                     indicadorManual = 1;
 
                     if (MODO == "MANU" && !modoRetorna) {
@@ -5692,31 +4672,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     if (txt_Lectura_Actual.trim().length() > 0)
                         controlliquidacion = parseStringToInteger(txt_Lectura_Actual.trim());
-                    //   Log.e("error",contar+" data automatico "+controlliquidacion);
                     if (contar >= controlliquidacion) {
-
                         if (linea.contains(";")) {
                             separador = ";";
                         } else if (linea.contains("|")) {
                             separador = "\\|";
                         } else {
                             continue;
-                            //   throw new Exception("Separador desconocido.");
                         }
                         String[] arr = linea.split(separador,-1);
-                        /*PCODIGO = arr[4];
-
-                        IDCONTADOR = arr[7];
-                        LECTURAFACTURADA = arr[8];
-                        CONSUMOLIQUIDADO = arr[17];
-                        CAUSANOLECTURA = arr[11];*/
-
-                 /*       PCODIGO = arr[4] ;//+ String.format("%1$3s", arr[7]).replace(" ", "0")
-                        NROCONTADOR = arr[6];
-                        IDCONTADOR = arr[7];
-                        LECTURAFACTURADA = arr[8];//11
-                        CONSUMOLIQUIDADO = arr[32];//31
-                        CAUSANOLECTURA = arr[10];//12*/
 
                         PCODIGO = arr[4] ;//+ String.format("%1$3s", arr[7]).replace(" ", "0")
                         NROCONTADOR = arr[5];
@@ -5725,19 +4689,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         CAUSANOLECTURA = arr[8];//12
                         CONSUMOLIQUIDADO = arr[9];//31
 
-
-
 //cambiar la busqueda por ahora
                         CuentaDiferencias = PCODIGO.trim(); //tomar la lectura y enviarla a proceso de liquidar factura
 
                         if ((!LECTURAFACTURADA.trim().equals("0") && !LECTURAFACTURADA.trim().equals("")) || !(String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00")) {
-                            // Log.e("error", PCODIGO + " encontroxxxx " + IDCONTADOR);
-                           // infoRegistroSalida.BuscarSecuencialSregistrosConConcecutivo(PCODIGO, IDCONTADOR);
                             infoRegistroSalida.BuscarSecuencialSregistrosConConcecutivo2(PCODIGO, IDCONTADOR);//NROCONTADOR
                             if (infoRegistroSalida.encontro_TablaRegistroSalida > 0) {
-                                //   Log.e("errora","encontro "+ infoRegistroSalida.encontro_TablaRegistroSalida);
-                                // Log.e("error", "encontro0 " + infoRegistroSalida.encontro_TablaRegistroSalida);
-
                                 VariablesGlobales.registroactual = infoRegistroSalida.encontro_TablaRegistroSalida;//Convert.ToInt32(InfoMedidorEntrada.ECONTADPRIMERREGISTRO);
                                 leerInformacionUsuario(1);
                                 visualizarInformacionCliente(0);
@@ -5762,22 +4719,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     variableTomarDatosLectura = false;
 
                                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "") == 0) {
-
                                         if ((String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00") ) {
-
                                             indicadorManual = 1;
                                             procesarLectura(1, 0, txt_Lectura_Actual.trim(), "XY");
-                                            //    indicadorManual = 0;
-
                                         } else {
-
                                             if (!(String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00") && !(String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("02")) {
-
                                                 indicadorManual = 1;
                                                 if (ingresarAnomaliaNoLectura(0, CAUSANOLECTURA.trim()) == 1) {
                                                     procesarLectura(0, 0, "", CAUSANOLECTURA.trim());
                                                 }
-                                                //     indicadorManual = 0;
                                             }
                                         }
                                     }
@@ -5787,26 +4737,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 }
                             }
                         }
-//                        else {
-//                            txtInformeEscrito.setText("No Existe " + PCODIGO + "-" + IDCONTADOR + "-" + contar);
-//                        }
                     }
                     ++contar;
                 }
                 reader.close();
                 cerrarArchivosFacturacion();
-
             } else {
-                //mensajeT("No Existe el Archivo: " + ArchivoResumen, msgLargo);
                 return "INFO|No existe el archivo";
             }
         } catch (IOException ex) {
-            // Log.e("error", "error automatico " + ex.getMessage());
             utils.Log(logfile, "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             MODO = ""; // tambien si la liquidacion automatica falla
             return "ERROR| Error -> " + ex.getMessage();
         }
-        //mensajeT("Proceso Automatico concluido! ", msgLargo);
         salirse = false;//evita el dowork
         indicadorManual = 0;//evita envios
         MODO = ""; // terminada la liquidacion automatica se vuelve al modo normal (si no, no vuelve a pedir foto)
@@ -5818,7 +4761,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     private String IncluirDatosEnModoAutomatico2() {//78000
 
-        //MODO = "AUTO";
         int contar = 1;
         int controlliquidacion = 1;
         procesandoenvioenHilos_CPCAN = 1;//evita envios
@@ -5832,17 +4774,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File ArchivoResumen = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/RESUMEN_ENVIOSGPRS.TXT");
 
             if (!ArchivoResumen.exists()) {
-
                 File ArchivoRutaBackup = new File(VariablesGlobales.directorioactual + "/BACKUPLECTURAS" + nombreBackup + ".SDA");
 
                 if (ArchivoRutaBackup.exists()) {
-
                     utils.CrearCopia(ArchivoRutaBackup.getAbsolutePath(), ArchivoResumen.getAbsolutePath());
                 }
             }
 
             if (ArchivoResumen.exists()) {
-
                 FileReader stream3 = new FileReader(ArchivoResumen);
                 BufferedReader reader = new BufferedReader(stream3);
                 String linea;
@@ -5855,14 +4794,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 String separador =";";
 
-
-
                 while ((linea = reader.readLine()) != null) {
-
                     indicadorManual = 1;
-                    /*if (MODO == "MANU" && !modoRetorna) {
-                        MostrarAlertDialog("ALERTA!", "¿Continuar Proceso? \n Lectura Auto", "liquidacionautomatica_2");
-                    }*/
 
                     if (linea.contains(";")) {
                         separador = ";";
@@ -5870,15 +4803,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         separador = "\\|";
                     } else {
                         continue;
-                     //   throw new Exception("Separador desconocido.");
                     }
 
                     if (txt_Lectura_Actual.trim().length() > 0)
                         controlliquidacion = parseStringToInteger(txt_Lectura_Actual.trim());
-                    //   Log.e("error",contar+" data automatico "+controlliquidacion);
                     if (contar >= controlliquidacion) {
-                        // linea = linea.replace(";", "|");
-                        //String[] arr = linea.split("[;|]");
                         String[] arr = linea.split(separador);
 
                         PCODIGO = arr[6] + String.format("%1$3s", arr[7]).replace(" ", "0");
@@ -5890,17 +4819,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         CuentaDiferencias = PCODIGO.trim(); //tomar la lectura y enviarla a proceso de liquidar factura
 
-
-
                         if ((!LECTURAFACTURADA.trim().equals("0") && !LECTURAFACTURADA.trim().equals("")) || !(String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00")) {
                             infoRegistroSalida.BuscarSecuencialSregistrosConConcecutivo(PCODIGO, IDCONTADOR);
 
                             if (infoRegistroSalida.encontro_TablaRegistroSalida > 0) {
-                                // Log.e("error", "encontro " + infoRegistroSalida.encontro_TablaRegistroSalida);
                                 VariablesGlobales.registroactual = infoRegistroSalida.encontro_TablaRegistroSalida;//Convert.ToInt32(InfoMedidorEntrada.ECONTADPRIMERREGISTRO);
-
-
-
 
                                 Log.e("INFO", "IncluirDatosEnModoAutomatico2| paso 3 punto");
                                 leerInformacionUsuario(1);
@@ -5921,22 +4844,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     variableTomarDatosLectura = false;
 
                                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "") == 0) {
-
                                         if ((String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00") || CAUSANOLECTURA.trim().equals("40")) {
-
                                             indicadorManual = 1;
                                             procesarLectura(1, 0, txt_Lectura_Actual.trim(), "XY");
-                                            //    indicadorManual = 0;
-
                                         } else {
-
                                             if (!(String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00")) {
-
                                                 indicadorManual = 1;
                                                 if (ingresarAnomaliaNoLectura(0, CAUSANOLECTURA.trim()) == 1) {
                                                     procesarLectura(0, 0, "", CAUSANOLECTURA.trim());
                                                 }
-                                                //     indicadorManual = 0;
                                             }
                                         }
                                     }
@@ -5946,28 +4862,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 }
                             }
                         }
-//                        else {
-//                            txtInformeEscrito.setText("No Existe " + PCODIGO + "-" + IDCONTADOR + "-" + contar);
-//                        }
                     }
                     ++contar;
                 }
                 reader.close();
                 cerrarArchivosFacturacion();
-
             } else {
-                //mensajeT("No Existe el Archivo: " + ArchivoResumen, msgLargo);
                 return "INFO|No Existe el Archivo";
-
             }
         } catch (Exception ex) {
             Log.e("ERROR", "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
-            // Log.e("error", "error automatico " + ex.getMessage());
             utils.Log(logfile, "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             MODO = ""; // tambien si la liquidacion automatica falla
             return "ERROR|Error -> " + ex.getMessage();
         }
-        //mensajeT("Proceso Automatico concluido! ", msgLargo);
         salirse = false;//evita el dowork
         indicadorManual = 0;//evita envios
         MODO = ""; // terminada la liquidacion automatica se vuelve al modo normal (si no, no vuelve a pedir foto)
@@ -5979,7 +4887,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     private String IncluirDatosEnModoAutomatico3() {//78000
 
-        //MODO = "AUTO";
         int contar = 1;
         int controlliquidacion = 1;
         procesandoenvioenHilos_CPCAN = 1;//evita envios
@@ -5993,17 +4900,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File ArchivoResumen = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/RESUMEN_TABLADB.TXT");
 
             if (!ArchivoResumen.exists()) {
-
                 File ArchivoRutaBackup = new File(VariablesGlobales.directorioactual + "/BACKUPLECTURAS" + nombreBackup + ".SDA");
 
                 if (ArchivoRutaBackup.exists()) {
-
                     utils.CrearCopia(ArchivoRutaBackup.getAbsolutePath(), ArchivoResumen.getAbsolutePath());
                 }
             }
 
             if (ArchivoResumen.exists()) {
-
                 FileReader stream3 = new FileReader(ArchivoResumen);
                 BufferedReader reader = new BufferedReader(stream3);
                 String linea;
@@ -6015,7 +4919,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 Log.e("INFO", "IncluirDatosEnModoAutomatico2| paso 2 punto");
                 String separador =";";
                 while ((linea = reader.readLine()) != null) {
-
                     indicadorManual = 1;
                     if (linea.contains(";")) {
                         separador = ";";
@@ -6023,13 +4926,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         separador = "\\|";
                     } else {
                         continue;
-                        //   throw new Exception("Separador desconocido.");
                     }
                     if (txt_Lectura_Actual.trim().length() > 0)
                         controlliquidacion = parseStringToInteger(txt_Lectura_Actual.trim());
-                    //   Log.e("error",contar+" data automatico "+controlliquidacion);
                     if (contar >= controlliquidacion) {
-                        // linea = linea.replace(";", "|");
                         String[] arr = linea.split(separador);
 
                         PCODIGO = arr[6] + String.format("%1$3s", arr[7]).replace(" ", "0");
@@ -6049,7 +4949,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             infoRegistroSalida.BuscarSecuencialSregistrosConConcecutivo(PCODIGO, IDCONTADOR);
 
                             if (infoRegistroSalida.encontro_TablaRegistroSalida > 0) {
-                                // Log.e("error", "encontro " + infoRegistroSalida.encontro_TablaRegistroSalida);
                                 VariablesGlobales.registroactual = infoRegistroSalida.encontro_TablaRegistroSalida;//Convert.ToInt32(InfoMedidorEntrada.ECONTADPRIMERREGISTRO);
 
                                 Log.e("INFO", "IncluirDatosEnModoAutomatico2| paso 3 punto");
@@ -6071,22 +4970,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     variableTomarDatosLectura = false;
 
                                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "") == 0) {
-
                                         if ((String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00")|| CAUSANOLECTURA.trim().equals("40")) {
-
                                             indicadorManual = 1;
                                             procesarLectura(1, 0, txt_Lectura_Actual.trim(), "XY");
-                                            //    indicadorManual = 0;
-
                                         } else {
-
                                             if (!(String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00")) {
-
                                                 indicadorManual = 1;
                                                 if (ingresarAnomaliaNoLectura(0, CAUSANOLECTURA.trim()) == 1) {
                                                     procesarLectura(0, 0, "", CAUSANOLECTURA.trim());
                                                 }
-                                                //     indicadorManual = 0;
                                             }
                                         }
                                     }
@@ -6096,28 +4988,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 }
                             }
                         }
-//                        else {
-//                            txtInformeEscrito.setText("No Existe " + PCODIGO + "-" + IDCONTADOR + "-" + contar);
-//                        }
                     }
                     ++contar;
                 }
                 reader.close();
                 cerrarArchivosFacturacion();
-
             } else {
-                //mensajeT("No Existe el Archivo: " + ArchivoResumen, msgLargo);
                 return "INFO|No Existe el Archivo";
-
             }
         } catch (Exception ex) {
             Log.e("ERROR", "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
-            // Log.e("error", "error automatico " + ex.getMessage());
             utils.Log(logfile, "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             MODO = ""; // tambien si la liquidacion automatica falla
             return "ERROR|Error -> " + ex.getMessage();
         }
-        //mensajeT("Proceso Automatico concluido! ", msgLargo);
         salirse = false;//evita el dowork
         indicadorManual = 0;//evita envios
         MODO = ""; // terminada la liquidacion automatica se vuelve al modo normal (si no, no vuelve a pedir foto)
@@ -6126,170 +5010,198 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         conexionGPRSActiva = 0;
         return "INFO|OK";
     }
+    // =====================================================================================
+    // Liquidación de energía de la cuenta (mensual / bimensual / trimestral)
+    //
+    //   - Un medidor por cliente: si tiene tarifa reactiva se liquida R y luego A; si no, solo A.
+    //   - La periodicidad se toma por cuenta del campo BIMESTRAL: 1 mensual, 2 bimensual, 3 trimestral.
+    //   - La reactiva se ejecuta antes que la activa: alimenta subsidiocontribucionreactiva.
+    // =====================================================================================
+
+    /**
+     * @return 1 si la cuenta se liquidó, -1 si hubo datos inválidos o falló la tarifa.
+     *         Con -1 la cuenta no se marca como liquidada (INDFACTURACION no pasa a "K").
+     */
     private int ejecutarLiquidacionCuenta() {
-        // Log.e("error", "entra a liquidar cuenta ");
-        String[] consumos = new String[10];
-        String[] rangos = new String[10];
-        double consumoenergia = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim());
         variables.pesosenergia = 0;
         variables.pesosenergiareactiva = 0;
         subsidiocontribucionreactiva = 0;
         valorreferenciareactiva = 0;
 
-        //liquidarConsumoConTarifas(int consumo, int consumoExtra, double valorReferenciaPorKwh,
-        //String anio, String mes, String codtarifa,
-        //double[] resultado) {
-
-        if (variables.evaluarConServicio(infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim()) == 1) {//LO CAMBIO PARA QUE EL SISTEMA REALICE SU TAREA
-            if (apuntadortarifareactiva > 0) {  //se evalua la existencia si hay tarifa reactiva y se procesa
-
-                if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim()) < Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) / 2) {
-                    consumoenergia = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim());
-
-                    if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) == 1) {
-                        //ejecutarLiquidacionMes(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                       //si el consumo no es mayor a cero no se debe hacer esta liquidacion
-                        liquidarConsumoConTarifas(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva, variables.pesosenergia) ;
-
-                    } else {
-                        liquidarConsumoTrimestralConTarifas((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva) ;
-                        //ejecutarLiquidacionTrimestral(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()); // Antes ejecutarLiquidacionBimensual
-                    }
-                } else {
-
-
-                    if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) == 1) {
-                        consumoenergia = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3().trim());
-
-                        // ejecutarLiquidacionMesReactiva(consumoenergia, "", consumos, rangos, variables.pesosenergiareactiva, apuntadortarifareactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-
-                        escribeResumenTiempo(variableResumenLiquidacion +" Hara liquidacion de la reactiva con el consumo " + consumoenergia );
-                        liquidarConsumoConTarifasReactiva(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifareactiva, variables.pesosenergia);
-
-
-                        consumoenergia = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim());
-
-                        liquidarConsumoConTarifas(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva, variables.pesosenergia) ;
-                        //ejecutarLiquidacionMes(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                    }
-                    else {
-                        consumoenergia = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO3().trim());
-
-                        // ejecutarLiquidacionMesReactiva(consumoenergia, "", consumos, rangos, variables.pesosenergiareactiva, apuntadortarifareactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                        liquidarConsumoTrimestralConTarifasReactiva((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifareactiva);
-
-
-                        consumoenergia = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim());
-
-                        liquidarConsumoTrimestralConTarifas((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva) ;
-
-                        //ejecutarLiquidacionTrimestral(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()); // Antes ejecutarLiquidacionBimensual
-                    }
+        try {
+            if (variables.evaluarConServicio(infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim()) == 1) {
+                final DatosLiquidacion datos = new DatosLiquidacion(apuntadortarifareactiva > 0);
+                final int resultado = liquidarEnergia(datos);
+                if (resultado < 0) {
+                    escribeResumenTiempo(variableResumenLiquidacion + " Liquidación de energía falló, código " + resultado);
+                    return -1; // no se reliquidan conceptos con valores de energía parciales
                 }
-            } else {
-
-                if (parseStringToDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral()) == 1 || parseStringToDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral())== 3) {
-
-                    if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) == 1) {
-
-                        liquidarConsumoConTarifas(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                        infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva, variables.pesosenergia) ;
-                    }
-                    else {
-                        liquidarConsumoTrimestralConTarifas((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva) ;
-                        //evaluar ejecutarLiquidacionTrimestral(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()); // Antes ejecutarLiquidacionBimensual
-                    }
-                }
-                else {
-                    //es aqui donde debemos realizar algo para esos clientes el nuevo proceso para liquidar los dos medidoresojo
-                    double acumulapesos = 0;
-                    double AcumulaSubscontri = 0;
-                    variables.pesosenergia = 0;
-
-                    if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR1()) > 0) {
-                        consumoenergia = parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR1());
-                        if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral()) == 1) {
-                            //ejecutarLiquidacionMes(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                            liquidarConsumoConTarifas(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                    infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva, variables.pesosenergia) ;
-
-                        }
-                        else {
-                            liquidarConsumoTrimestralConTarifas((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                    infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva) ;
-                            //ejecutarLiquidacionTrimestral(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()); // Antes ejecutarLiquidacionBimensual
-                        }
-                        acumulapesos += variables.pesosenergia;
-                        AcumulaSubscontri += parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                    }
-
-                    variables.pesosenergia = 0;
-
-                    if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR2()) > 0) {
-                        consumoenergia = parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR2());
-                        if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral()) == 1) {
-                            liquidarConsumoConTarifas(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                    infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva, variables.pesosenergia) ;
-                            //ejecutarLiquidacionMes(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                        }
-                        else {
-                            liquidarConsumoTrimestralConTarifas((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                    infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva) ;
-                        //    ejecutarLiquidacionTrimestral(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()); // Antes ejecutarLiquidacionBimensual
-                        }
-                        acumulapesos += variables.pesosenergia;
-                        AcumulaSubscontri += parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                    }
-
-                    variables.pesosenergia = 0;
-                    subsidiocontribucionreactiva = 0;
-                    if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR3()) > 0) {
-                        consumoenergia = parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR3());
-                        if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral()) == 1) {
-                            liquidarConsumoConTarifas(consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                    infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva, variables.pesosenergia) ;
-                            //ejecutarLiquidacionMes(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-                        }
-                        else {
-                            //ejecutarLiquidacionTrimestral(consumoenergia, "", consumos, rangos, variables.pesosenergia, apuntadortarifaactiva, infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()); // Antes ejecutarLiquidacionBimensual
-                           // liquidarConsumoConTarifas
-                            liquidarConsumoTrimestralConTarifas((int) consumoenergia, parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA().trim()), parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH().trim()),
-                                    infoClienteEntrada.gettablaEntradaClientes_anio().trim(), infoRegistroEntrada.gettablaRegistroDeEntrada_MES().trim(), ""+apuntadortarifaactiva) ;
-                        }
-                            acumulapesos += variables.pesosenergia;
-                        AcumulaSubscontri += parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-
-                    }
-                    variables.pesosenergia = acumulapesos;
-
-                    if (AcumulaSubscontri < 0)
-                        infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA((int) AcumulaSubscontri + "");
-                    else
-                        infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA((int) AcumulaSubscontri + "");
             }
-            }
+
+            variables.pesosenergia = variables.ejecutarAjusteUnidades(variables.pesosenergia);
+            variables.pesosenergiareactiva = variables.ejecutarAjusteUnidades(variables.pesosenergiareactiva);
+
+            variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ejecutarReliquidacionConceptos ;" + getPhoneDate() + "-" + getPhoneHour();
+            escribeResumenTiempo(variableResumenLiquidacion + "  Entra a ejecutarReliquidacionConceptos()");
+
+            aplicarMetasConsumo();
+            ejecutarReliquidacionConceptos(variables.pesosenergia);
+
+            variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ejecutarReliquidacionConceptos ;" + getPhoneDate() + "-" + getPhoneHour();
+            escribeResumenTiempo(variableResumenLiquidacion + "  FIN a ejecutarReliquidacionConceptos()");
+            return 1;
+        } catch (DatoInvalidoException e) {
+            mensajeT("Datos inválidos para liquidar: " + e.getMessage(), msgMedio);
+            registrarError("ejecutarLiquidacionCuenta", e);
+            return -1;
+        } catch (Exception e) {
+            mensajeT("Problemas liquidando la cuenta", msgMedio);
+            registrarError("ejecutarLiquidacionCuenta", e);
+            return -1;
         }
-
-        variables.pesosenergia = variables.ejecutarAjusteUnidades(variables.pesosenergia);
-        variables.pesosenergiareactiva = variables.ejecutarAjusteUnidades(variables.pesosenergiareactiva);
-        variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ejecutarReliquidacionConceptos ;" + getPhoneDate() + "-" + getPhoneHour();
-        escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a ejecutarReliquidacionConceptos()");
-
-        aplicarMetasConsumo();
-        ejecutarReliquidacionConceptos(variables.pesosenergia);
-        variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ejecutarReliquidacionConceptos ;" + getPhoneDate() + "-" + getPhoneHour();
-        escribeResumenTiempo(variableResumenLiquidacion + " " + " FIN a ejecutarReliquidacionConceptos()");
-        return 1;
     }
 
+    /** Un medidor por cliente: si tiene tarifa reactiva, se liquidan R y A; si no, solo A. */
+    private int liquidarEnergia(DatosLiquidacion datos) throws DatoInvalidoException {
+        if (apuntadortarifareactiva > 0) {
+            return liquidarConReactiva(datos);
+        }
+        return liquidarActiva(datos.consumoFacturado, datos);
+    }
 
+    private int liquidarConReactiva(DatosLiquidacion datos) throws DatoInvalidoException {
+        if (datos.consumo1 < datos.consumo2 / 2) {
+            return liquidarActiva(datos.consumo2, datos);
+        }
+        // La reactiva va primero: alimenta subsidiocontribucionreactiva, que usa la activa
+        final int rReactiva = liquidarReactiva(datos.consumo3, datos);
+        if (rReactiva < 0) {
+            return rReactiva;
+        }
+        final int rActiva = liquidarActiva(datos.consumo2, datos);
+        return Math.min(rReactiva, rActiva);
+    }
+
+    private int liquidarActiva(double consumo, DatosLiquidacion datos) throws DatoInvalidoException {
+        if (datos.esMensual()) {
+            return liquidarConsumoConTarifas(consumo, datos.valorSubsistencia, datos.valorKwhActiva,
+                    datos.anio, datos.mes, datos.tarifaActiva, variables.pesosenergia);
+        }
+        return liquidarConsumoPorPeriodosConTarifas(aKwEntero(consumo), datos.periodicidad, datos.valorSubsistencia,
+                datos.valorKwhActiva, datos.anio, datos.mes, datos.tarifaActiva);
+    }
+
+    private int liquidarReactiva(double consumo, DatosLiquidacion datos) throws DatoInvalidoException {
+        escribeResumenTiempo(variableResumenLiquidacion + " Hara liquidacion de la reactiva con el consumo " + consumo);
+        if (datos.esMensual()) {
+            return liquidarConsumoConTarifasReactiva(consumo, datos.valorSubsistencia, datos.valorKwhReactiva,
+                    datos.anio, datos.mes, datos.tarifaReactiva, variables.pesosenergia);
+        }
+        return liquidarConsumoPorPeriodosConTarifasReactiva(aKwEntero(consumo), datos.periodicidad, datos.valorSubsistencia,
+                datos.valorKwhReactiva, datos.anio, datos.mes, datos.tarifaReactiva);
+    }
+
+    /** Datos de entrada de la cuenta, convertidos y validados una sola vez. */
+    private final class DatosLiquidacion {
+        final int periodicidad;
+        final int valorSubsistencia;
+        final double consumoFacturado;
+        final double consumo1;
+        final double consumo2;
+        final double consumo3;
+        final double valorKwhActiva;
+        final double valorKwhReactiva;
+        final String anio;
+        final String mes;
+        final String tarifaActiva;
+        final String tarifaReactiva;
+
+        /** @param conReactiva si la cuenta tiene tarifa reactiva, sus campos se vuelven obligatorios */
+        DatosLiquidacion(boolean conReactiva) throws DatoInvalidoException {
+            periodicidad = leerEntero(infoClienteEntrada.gettablaEntradaClientes_Bimestral(), "BIMESTRAL", true);
+            if (periodicidad < 1 || periodicidad > 3) {
+                throw new DatoInvalidoException("BIMESTRAL no soportado: " + periodicidad + " (se espera 1, 2 o 3)");
+            }
+            // Trunca decimales igual que parseStringToInteger, que es como se leía antes
+            valorSubsistencia = (int) leerDecimal(infoRegistroEntrada.gettablaRegistroDeEntrada_VALORSUBSISTENCIA(), "VALORSUBSISTENCIA", true);
+            valorKwhActiva    = leerDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH(), "MDDOR1VLORKWH", true);
+            valorKwhReactiva  = leerDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2VLORKWH(), "MDDOR2VLORKWH", conReactiva);
+
+            consumoFacturado  = leerConsumo(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO(), "CONSUMOFACTURADO", true);
+            consumo1          = leerConsumo(infoClienteSalida.gettablaClienteSalida_CONSUMO1(), "CONSUMO1", conReactiva);
+            consumo2          = leerConsumo(infoClienteSalida.gettablaClienteSalida_CONSUMO2(), "CONSUMO2", conReactiva);
+            consumo3          = leerConsumo(infoClienteSalida.gettablaClienteSalida_CONSUMO3(), "CONSUMO3", conReactiva);
+
+            anio = requerirTexto(infoClienteEntrada.gettablaEntradaClientes_anio(), "ANIO");
+            mes  = requerirTexto(infoRegistroEntrada.gettablaRegistroDeEntrada_MES(), "MES");
+            tarifaActiva   = String.valueOf(apuntadortarifaactiva);
+            tarifaReactiva = String.valueOf(apuntadortarifareactiva);
+        }
+
+        boolean esMensual() {
+            return periodicidad == 1;
+        }
+    }
+
+    private static final class DatoInvalidoException extends Exception {
+        private static final long serialVersionUID = 1L;
+
+        DatoInvalidoException(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+    private static double leerDecimal(String valor, String campo, boolean requerido) throws DatoInvalidoException {
+        final String limpio = valor == null ? "" : valor.trim();
+        if (limpio.isEmpty()) {
+            if (requerido) {
+                throw new DatoInvalidoException(campo + " vacío");
+            }
+            return 0d;
+        }
+        final double numero;
+        try {
+            numero = Double.parseDouble(limpio.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new DatoInvalidoException(campo + " no numérico: '" + limpio + "'");
+        }
+        if (Double.isNaN(numero) || Double.isInfinite(numero)) {
+            throw new DatoInvalidoException(campo + " fuera de rango: '" + limpio + "'");
+        }
+        return numero;
+    }
+
+    private static double leerConsumo(String valor, String campo, boolean requerido) throws DatoInvalidoException {
+        final double consumo = leerDecimal(valor, campo, requerido);
+        if (consumo < 0) {
+            throw new DatoInvalidoException(campo + " negativo: " + consumo);
+        }
+        return consumo;
+    }
+
+    private static int leerEntero(String valor, String campo, boolean requerido) throws DatoInvalidoException {
+        final double numero = leerDecimal(valor, campo, requerido);
+        if (numero != Math.rint(numero) || numero > Integer.MAX_VALUE || numero < Integer.MIN_VALUE) {
+            throw new DatoInvalidoException(campo + " no es entero: " + numero);
+        }
+        return (int) numero;
+    }
+
+    private static String requerirTexto(String valor, String campo) throws DatoInvalidoException {
+        final String limpio = valor == null ? "" : valor.trim();
+        if (limpio.isEmpty()) {
+            throw new DatoInvalidoException(campo + " vacío");
+        }
+        return limpio;
+    }
+
+    /** Conserva el comportamiento actual: trunca decimales. Si negocio define redondeo, se cambia solo aquí. */
+    private static int aKwEntero(double consumo) throws DatoInvalidoException {
+        if (consumo > Integer.MAX_VALUE) {
+            throw new DatoInvalidoException("Consumo excede el rango permitido: " + consumo);
+        }
+        return (int) consumo;
+    }
 
     /**
      * NUCLEO de la busqueda/calculo de tarifa, SIN aplicar el ajuste al peso
@@ -6297,13 +5209,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * decimales) en 'resultado', para que el llamador decida CUANDO redondear:
      *   - liquidarConsumoConTarifas (mensual) redondea de inmediato, porque
      *     solo hay un valor.
-     *   - liquidarConsumoTrimestralConTarifas ACUMULA los 3 valores RAW de los
-     *     3 meses primero, y redondea una sola vez al final -- asi no se
-     *     pierden 1-2 pesos por redondear 3 veces por separado.
+     *   - liquidarConsumoPorPeriodosConTarifas(Reactiva) ACUMULA los valores RAW
+     *     de cada periodo y ajusta el subsidio una sola vez al final.
      *
      * IMPORTANTE: asume que la tabla de tarifas YA esta abierta (no abre ni
      * cierra el archivo) -- eso es responsabilidad de quien llama, para poder
-     * abrir una sola vez en el caso trimestral en vez de 3.
+     * abrir una sola vez en la liquidacion por periodos.
      *
      * @param resultado arreglo de salida, tamano 2:
      *                    resultado[0] = valor de consumo RAW (sin redondear)
@@ -6311,14 +5222,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * @return 1 si encontro el consumo en la tabla; 0 si tuvo que usar el
      *         fallback (no encontrado)
      */
+
     private int calcularValorTarifaRaw(double consumo, double consumoSubsistencia, double valorReferenciaPorKwh,
                                        String anio, String mes, String codtarifa,
                                        double[] resultado, String Tipo) {
-
         resultado[0] = 0;
         resultado[1] = 0;
 
         if (consumoSubsistencia < 0) consumoSubsistencia = 0;
+
+        //se encontro que los trimestrales de consumos superiores de la subsistencia estan analizados mal porque el consumo representa tres meses y el lo tomaba como un solo periodo de ahi que toca mirar  si haciendo el movimiento indicado queda bien
+        //y es al recibir el consumo de subsitencia dividirlo en lor periodos
+        consumoSubsistencia = consumoSubsistencia/parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim());
 
         long consumoParaTabla;
         long consumoExcedente;
@@ -6359,18 +5274,32 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             tablaTarifa.buscarbinario_TablaTarifas(idMaximo);
 
             double subsidioRaw;
+            //nuevo antes de ir a constatar en las tarifas
             if (tablaTarifa.encontro_TablaTarifas > 0) {
                 double diferencia = parsearDecimal(tablaTarifa.gettablaTarifas_VLORKWH().trim())
                         - parsearDecimal(tablaTarifa.gettablaTarifas_VLORRKWH().trim());
                 subsidioRaw = consumo * diferencia;
             } else {
                 if (Tipo.equals("A"))
-                subsidioRaw = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION())
-                        * consumo * valorReferenciaPorKwh / 100;
+                    subsidioRaw = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION())
+                            * consumo * valorReferenciaPorKwh / 100;
                 else
                     subsidioRaw = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2SBSDIOCNTRBCION())
                             * consumo * valorReferenciaPorKwh / 100;
+            }
 
+            if (consumoParaTabla > 0 && subsidioRaw == 0 && consumoSubsistencia>0) {
+                if (Tipo.equals("A"))
+                {
+                    subsidioRaw = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION())
+                            * consumoParaTabla * valorReferenciaPorKwh / 100;
+                }
+                else
+
+                {
+                    subsidioRaw = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2SBSDIOCNTRBCION())
+                            * consumoParaTabla * valorReferenciaPorKwh / 100;
+                }
             }
 
             resultado[0] = valorConsumoRaw;
@@ -6389,7 +5318,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return 1;
     }
 
-
     /**
      * Liquidacion MENSUAL (la que ya tenias funcionando) -- ahora implementada
      * sobre calcularValorTarifaRaw, aplicando el ajuste al peso UNA vez, igual
@@ -6398,7 +5326,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     private int liquidarConsumoConTarifas(double consumo, double consumoSubsistencia, double valorReferenciaPorKwh,
                                           String anio, String mes, String codtarifa,
                                           double resultadoNoUsado) {
-
         Pesos_energia_trimestra = 0;
         variables.pesosenergia = 0;
         int abriotarifas = 0;
@@ -6422,6 +5349,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 return r;
             } else {
                 mensajeT("No se puede abrir tabla de tarifas", msgMedio);
+                return -1;
             }
         } catch (Exception e) {
             mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
@@ -6435,27 +5363,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             return -1;
         }
 
-        return 1;
+    //    return 1;
     }
-
-
-    /**
-     * Reparte un consumo trimestral total en 3 valores enteros por mes que
-     * suman exactamente el total, repartiendo el residuo de la division entre
-     * 3 de forma pareja.
-     *   158 / 3 = 52 residuo 2  -> [53, 53, 52]
-     *    91 / 3 = 30 residuo 1  -> [31, 30, 30]
-     */
-    private int[] repartirConsumoTrimestral(int consumoTotal) {
-        int base = consumoTotal / 3;
-        int residuo = consumoTotal % 3;
-        int[] meses = new int[3];
-        for (int i = 0; i < 3; i++) {
-            meses[i] = base + (i < residuo ? 1 : 0);
-        }
-        return meses;
-    }
-
 
     /**
      * Liquidacion TRIMESTRAL sobre calcularValorTarifaRaw: abre la tabla de
@@ -6472,176 +5381,173 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * @return 1 si los 3 meses encontraron tarifa en tabla; 0 si alguno uso
      *         fallback; -1 si hubo una excepcion real
      */
-    private int liquidarConsumoTrimestralConTarifas(int consumoTotal, double consumoSubsistencia,
-                                                    double valorReferenciaPorKwh,
-                                                    String anios, String meses, String codtarifa) {//String[] anios, String[] meses, String codtarifa
 
-        int abriotarifas = 0;
-        PesosEnergiaConvenio=0;
-        PesosEnergiaContrConvenio=0;
+    private int liquidarConsumoPorPeriodosConTarifas(int consumoTotal, int numeroPeriodos,
+                                                     double consumoSubsistencia, double valorReferenciaPorKwh,
+                                                     String anios, String meses, String codtarifa) {
+        PesosEnergiaConvenio = 0;
+        PesosEnergiaContrConvenio = 0;
 
-        int NumeroConvenios=0;
+        if (consumoTotal == 0) {
+            return 1;
+        }
+        if (numeroPeriodos != 2 && numeroPeriodos != 3) {
+            mensajeT("Periodicidad no soportada: " + numeroPeriodos, msgMedio);
+            return -1;
+        }
+        if (!tablaTarifa.abrir_TablaTarifas(tablaTarifa.getArchivo_TablaTarifas())) {
+            mensajeT("No se puede abrir tabla de tarifas", msgMedio);
+            return -1;
+        }
+
         try {
-            if (consumoTotal==0)
-                return 1;
-
-            if (!tablaTarifa.abrir_TablaTarifas(tablaTarifa.getArchivo_TablaTarifas())) {
-                mensajeT("No se puede abrir tabla de tarifas", msgMedio);
-                return -1;
-            }
-
-            if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1CNCPTO().trim().equals(""))
-            {
-                NumeroConvenios++;
-            }
-            if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2CNCPTO().trim().equals(""))
-            {
-                NumeroConvenios++;
-            }
-            if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO3CNCPTO().trim().equals(""))
-            {
-                NumeroConvenios++;
-            }
-
-            abriotarifas = 1;
-            if (NumeroConvenios==3 && consumoTotal<3)
-            {
-                NumeroConvenios = consumoTotal;
-            }
-
-            int[] consumoPorMes = repartirConsumoTrimestral(consumoTotal);
-            double[] raw = new double[2];
+            // Nunca más convenios que kW: con consumo 1 solo el primer periodo lleva convenio
+            final int numeroConvenios = Math.min(contarConvenios(), consumoTotal);
+            final int[] consumoPorPeriodo = repartirConsumoPorPeriodos(consumoTotal, numeroPeriodos);
+            final double[] raw = new double[2];
 
             double totalRawValor = 0;
             double totalRawSubsidio = 0;
             int peorResultado = 1;
 
-            for (int i = 0; i < 3; i++) {
-                int r = calcularValorTarifaRaw(consumoPorMes[i], consumoSubsistencia, valorReferenciaPorKwh,
-                        anios, meses, codtarifa, raw,"A");
-                if (r < peorResultado)
-                {
-                    peorResultado = r;
-                }
-                totalRawValor += variables.ejecutarAjusteUnidades(raw[0]);
-                totalRawSubsidio += raw[1];//variables.ejecutarAjusteUnidades() para igualar no ajustan el subs
+            for (int i = 0; i < numeroPeriodos; i++) {
+                Arrays.fill(raw, 0d); // un periodo en 0 nunca hereda el valor del anterior
 
-                if (NumeroConvenios>0)
-                {
-                    if (i < NumeroConvenios)
-                    {
-                        PesosEnergiaConvenio = totalRawValor;
-                        PesosEnergiaContrConvenio = totalRawSubsidio;
-                    }
+                if (consumoPorPeriodo[i] > 0) {
+                    int r = calcularValorTarifaRaw(consumoPorPeriodo[i], consumoSubsistencia, valorReferenciaPorKwh,
+                            anios, meses, codtarifa, raw, "A");
+                    peorResultado = Math.min(peorResultado, r);
+
+                    totalRawValor += variables.ejecutarAjusteUnidades(raw[0]);
+                    totalRawSubsidio += raw[1]; // el subsidio se ajusta al final, no por periodo
                 }
 
+                if (i < numeroConvenios) {
+                    PesosEnergiaConvenio = totalRawValor;
+                    PesosEnergiaContrConvenio = totalRawSubsidio;
+                }
             }
 
-            PesosEnergiaContrConvenio= variables.ejecutarAjusteUnidades(PesosEnergiaContrConvenio);
-
+            PesosEnergiaContrConvenio = variables.ejecutarAjusteUnidades(PesosEnergiaContrConvenio);
             variables.pesosenergia = variables.ejecutarAjusteUnidades(totalRawValor);
             infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA(
                     Integer.toString((int) variables.ejecutarAjusteUnidades(totalRawSubsidio + subsidiocontribucionreactiva)));
 
-            tablaTarifa.Cerrar_TablaTarifas();
             return peorResultado;
-
         } catch (Exception e) {
             mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
-            String[] time = getTimeError().split("\\|");
-            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|" +
-                    infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
-                    serialPDA + "|" + "[MenuDeLiquidacion]liquidarConsumoTrimestralConTarifas()|" + e.getMessage() + "|" + time[0] + "|" + time[1] + "|");
-            if (abriotarifas == 1) {
-                tablaTarifa.Cerrar_TablaTarifas();
-            }
+            registrarError("liquidarConsumoPorPeriodosConTarifas", e);
             return -1;
+        } finally {
+            tablaTarifa.Cerrar_TablaTarifas();
         }
     }
 
-    private int liquidarConsumoTrimestralConTarifasReactiva(int consumoTotal, double consumoSubsistencia,
-                                                    double valorReferenciaPorKwh,
-                                                    String anios, String meses, String codtarifa) {//String[] anios, String[] meses, String codtarifa
+    /**
+     * Reparte el consumo en partes enteras, descendente: el residuo va a los primeros periodos.
+     * 3 periodos: 1->[1,0,0], 2->[1,1,0], 5->[2,2,1], 91->[31,30,30], 92->[31,31,30]
+     * 2 periodos: 1->[1,0], 5->[3,2]
+     */
+    private int[] repartirConsumoPorPeriodos(int consumoTotal, int numeroPeriodos) {
+        if (consumoTotal < 0) {
+            throw new IllegalArgumentException("Consumo negativo: " + consumoTotal);
+        }
+        if (numeroPeriodos <= 0) {
+            throw new IllegalArgumentException("Número de periodos inválido: " + numeroPeriodos);
+        }
 
-        int abriotarifas = 0;
-        PesosEnergiaReactConvenio=0;
-        PesosEnergiaReactContrConvenio=0;
+        final int base = consumoTotal / numeroPeriodos;
+        final int residuo = consumoTotal % numeroPeriodos;
+        final int[] consumoPorPeriodo = new int[numeroPeriodos];
 
-        int NumeroConvenios=0;
+        for (int i = 0; i < numeroPeriodos; i++) {
+            consumoPorPeriodo[i] = base + (i < residuo ? 1 : 0);
+        }
+        return consumoPorPeriodo;
+    }
+    private int contarConvenios() {
+        int total = 0;
+        if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1CNCPTO().trim().isEmpty()) total++;
+        if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2CNCPTO().trim().isEmpty()) total++;
+        if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO3CNCPTO().trim().isEmpty()) total++;
+        return total;
+    }
+    private void registrarError(String metodo, Exception e) {
         try {
-            if (!tablaTarifa.abrir_TablaTarifas(tablaTarifa.getArchivo_TablaTarifas())) {
-                mensajeT("No se puede abrir tabla de tarifas", msgMedio);
-                return -1;
-            }
-
-            if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1CNCPTO().trim().equals(""))
-            {
-                NumeroConvenios++;
-            }
-            if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2CNCPTO().trim().equals(""))
-            {
-                NumeroConvenios++;
-            }
-            if (!infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO3CNCPTO().trim().equals(""))
-            {
-                NumeroConvenios++;
-            }
-
-            abriotarifas = 1;
-            if (NumeroConvenios>1 && consumoTotal<3)
-            {
-                NumeroConvenios = 1;
-            }
-
-            int[] consumoPorMes = repartirConsumoTrimestral(consumoTotal);
-            double[] raw = new double[2];
-            double totalRawValor = 0;
-            double totalRawSubsidio = 0;
-            int peorResultado = 1;
-            for (int i = 0; i < 3; i++) {
-                int r = calcularValorTarifaRaw(consumoPorMes[i], consumoSubsistencia, valorReferenciaPorKwh,
-                        anios, meses, codtarifa, raw,"R");
-                if (r < peorResultado) peorResultado = r;
-                totalRawValor += variables.ejecutarAjusteUnidades(raw[0]);
-                totalRawSubsidio += raw[1];//variables.ejecutarAjusteUnidades() para igualar no ajustan el subs
-
-                if (NumeroConvenios>0)
-                {
-                    if (i < NumeroConvenios)
-                    {
-                        PesosEnergiaReactConvenio = totalRawValor;
-                        PesosEnergiaReactContrConvenio = totalRawSubsidio;
-                    }
-                }
-
-            }
-            PesosEnergiaReactContrConvenio  = variables.ejecutarAjusteUnidades(PesosEnergiaReactContrConvenio);
-            variables.pesosenergiareactiva = variables.ejecutarAjusteUnidades(totalRawValor);
-            subsidiocontribucionreactiva = variables.ejecutarAjusteUnidades(totalRawSubsidio);
-            tablaTarifa.Cerrar_TablaTarifas();
-            return peorResultado;
-        } catch (Exception e) {
-            mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
             String[] time = getTimeError().split("\\|");
-            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|" +
-                    infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
-                    serialPDA + "|" + "[MenuDeLiquidacion]liquidarConsumoTrimestralConTarifas()Reactiva|" + e.getMessage() + "|" + time[0] + "|" + time[1] + "|");
-            if (abriotarifas == 1) {
-                tablaTarifa.Cerrar_TablaTarifas();
-            }
-            return -1;
+            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|"
+                    + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|"
+                    + serialPDA + "|[MenuDeLiquidacion]" + metodo + "()|" + e + "|" + time[0] + "|" + time[1] + "|");
+        } catch (Exception ignored) {
+            // el log nunca debe tumbar la liquidación
         }
     }
+  private int liquidarConsumoPorPeriodosConTarifasReactiva(int consumoTotal, int numeroPeriodos,
+                                                           double consumoSubsistencia, double valorReferenciaPorKwh,
+                                                           String anios, String meses, String codtarifa) {
+      PesosEnergiaReactConvenio = 0;
+      PesosEnergiaReactContrConvenio = 0;
+      // Se reinician siempre: la activa usa subsidiocontribucionreactiva y no debe heredar el valor de la cuenta anterior
+      variables.pesosenergiareactiva = 0;
+      subsidiocontribucionreactiva = 0;
 
+      if (consumoTotal == 0) {
+          return 1;
+      }
+      if (numeroPeriodos != 2 && numeroPeriodos != 3) {
+          mensajeT("Periodicidad no soportada: " + numeroPeriodos, msgMedio);
+          return -1;
+      }
+      if (!tablaTarifa.abrir_TablaTarifas(tablaTarifa.getArchivo_TablaTarifas())) {
+          mensajeT("No se puede abrir tabla de tarifas", msgMedio);
+          return -1;
+      }
 
+      try {
+          // Regla original de la reactiva: con consumo menor a 3 solo aplica 1 convenio
+          int numeroConvenios = contarConvenios();
+          if (numeroConvenios > 1 && consumoTotal < 3) {
+              numeroConvenios = 1;
+          }
 
+          final int[] consumoPorPeriodo = repartirConsumoPorPeriodos(consumoTotal, numeroPeriodos);
+          final double[] raw = new double[2];
 
+          double totalRawValor = 0;
+          double totalRawSubsidio = 0;
+          int peorResultado = 1;
 
+          for (int i = 0; i < numeroPeriodos; i++) {
+              Arrays.fill(raw, 0d); // un periodo en 0 nunca hereda el valor del anterior
 
+              if (consumoPorPeriodo[i] > 0) {
+                  int r = calcularValorTarifaRaw(consumoPorPeriodo[i], consumoSubsistencia, valorReferenciaPorKwh,
+                          anios, meses, codtarifa, raw, "R");
+                  peorResultado = Math.min(peorResultado, r);
 
+                  totalRawValor += variables.ejecutarAjusteUnidades(raw[0]);
+                  totalRawSubsidio += raw[1]; // el subsidio se ajusta al final, no por periodo
+              }
 
+              if (i < numeroConvenios) {
+                  PesosEnergiaReactConvenio = totalRawValor;
+                  PesosEnergiaReactContrConvenio = totalRawSubsidio;
+              }
+          }
 
+          PesosEnergiaReactContrConvenio = variables.ejecutarAjusteUnidades(PesosEnergiaReactContrConvenio);
+          variables.pesosenergiareactiva = variables.ejecutarAjusteUnidades(totalRawValor);
+          subsidiocontribucionreactiva = variables.ejecutarAjusteUnidades(totalRawSubsidio);
 
+          return peorResultado;
+      } catch (Exception e) {
+          mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
+          registrarError("liquidarConsumoPorPeriodosConTarifasReactiva", e);
+          return -1;
+      } finally {
+          tablaTarifa.Cerrar_TablaTarifas();
+      }
+  }
 
     /**
      * Liquida el consumo de energia contra la nueva estructura de TablaTarifas
@@ -6685,139 +5591,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      *         en la tabla (revisar LOGEVENTOS.LOG)
      */
 
-    /*
-
-   private int liquidarConsumoConTarifasanterior(double consumo, double consumoSubsistencia, double valorReferenciaPorKwh,
-
-                                          String anio, String mes, String codtarifa,
-                                          double resultado) {
-
-        Pesos_energia_trimestra = 0;
-        variables.pesosenergia = 0;//valor_total
-        double subsidioContribucion = 0;
-        int abriotarifas=0;
-
-        try {
-            if (tablaTarifa.abrir_TablaTarifas(tablaTarifa.getArchivo_TablaTarifas())) {
-                abriotarifas=1;
-
-                if (consumoSubsistencia < 0)
-                    consumoSubsistencia = 0;
-
-                // 'consumoSubsistencia' es el LIMITE de subsistencia (el tope), NO el excedente.
-                // 'consumo' es el consumo real del cliente.
-                //
-                //  - Si consumo <= subsistencia: se busca en la tabla el consumo REAL,
-                //    tal cual (ejemplo: real=100, subsistencia=130 -> se busca 100).
-                //  - Si consumo  > subsistencia: se busca en la tabla el TOPE de
-                //    subsistencia (no el consumo real), y lo que sobra por encima del
-                //    tope (consumoExcedente) se liquida aparte, a la tarifa de
-                //    referencia (ejemplo: real=200, subsistencia=130 -> se busca 130,
-                //    y 70 de excedente se suma multiplicado por valorReferenciaPorKwh).
-                    long consumoParaTabla;
-                    long consumoExcedente;
-                    if (consumo > consumoSubsistencia) {
-                        consumoParaTabla = Math.round(consumoSubsistencia);
-                        consumoExcedente = Math.round(consumo - consumoSubsistencia);
-                    } else {
-                        consumoParaTabla = Math.round(consumo);
-                        consumoExcedente = 0;
-                    }
-
-                    if (consumoSubsistencia==0)
-                    {
-
-                        if (infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION().trim().equals("")) {
-                            infoClienteEntrada.settablaEntradaClientes_MDDOR1SBSDIOCNTRBCION("0");
-                            infoClienteEntrada.settablaEntradaClientes_MDDOR2SBSDIOCNTRBCION("0");
-                        }
-                        variables.pesosenergia = variables.ejecutarAjusteUnidades(valorReferenciaPorKwh * consumo);
-                        subsidioContribucion = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION()) * variables.pesosenergia/100;
-                        infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA(Integer.toString((int) variables.ejecutarAjusteUnidades(subsidioContribucion)));
-                        tablaTarifa.Cerrar_TablaTarifas();
-                        return 1;
-
-                    }
-
-
-                    String idBuscar = construirIdTarifa(anio, mes, codtarifa, consumoParaTabla);
-                    tablaTarifa.buscarbinario_TablaTarifas(idBuscar);
-
-                    if (tablaTarifa.encontro_TablaTarifas == 0) {
-                        Log.e("liquidacion", "No se encontro el consumo en TablaTarifas: " + idBuscar);
-                        if (infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION().trim().equals("")) {
-                            infoClienteEntrada.settablaEntradaClientes_MDDOR1SBSDIOCNTRBCION("0");
-                            infoClienteEntrada.settablaEntradaClientes_MDDOR2SBSDIOCNTRBCION("0");
-                        }
-                        // Fallback: si no aparece en la tabla, se liquida todo el consumo
-                        // real a la tarifa de referencia, para no dejar al cliente en $0.
-                        variables.pesosenergia = variables.ejecutarAjusteUnidades(valorReferenciaPorKwh * consumo);
-
-                        //EL VALOR REAL DE LIQUIDACION DEL SUBSIDIO SON LAS QUE VIENEN EN LA TABLA AQUI PERO CREO QUE LAS DEMAS SON LAS QUE CONTRIBUYEN Y ESAS SE DEBEN DE BUSCAR O NO TOMAR LA
-                        idBuscar = construirIdTarifa(anio, mes, codtarifa, 99999999);
-                        tablaTarifa.buscarbinario_TablaTarifas(idBuscar);
-
-                        if (tablaTarifa.encontro_TablaTarifas > 0) {
-                            //aqui ceria restando una de la otra sacaria la diferencia y de ahi multiplicar para el la contribucion o la otra es multiplicar por el valor real
-                            double diferencia = parsearDecimal(tablaTarifa.gettablaTarifas_VLORKWH().trim())-parsearDecimal(tablaTarifa.gettablaTarifas_VLORRKWH().trim());
-                            subsidioContribucion = consumo * diferencia;
-
-                        }
-                        else
-                        {
-                            subsidioContribucion = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION()) * consumo * valorReferenciaPorKwh/100;
-                        }
-                        //la otra es multiplicar por el multiplicar el valor directamente por ese valor de subcontri
-                        //subsidioContribucion = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION()) * consumo;
-
-                        infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA(Integer.toString((int) variables.ejecutarAjusteUnidades(subsidioContribucion)));
-
-                        tablaTarifa.Cerrar_TablaTarifas();
-                        return 0;
-
-                    }
-                    // VLORKWH  = valor NOMINAL / pleno, sin ajuste de subsidio/contribucion.
-                    // VLORRKWH = valor REAL, el que el cliente realmente paga (ya con el
-                    //            ajuste de subsidio/contribucion aplicado por EBSA).
-                    double valorNominal = parsearDecimal(tablaTarifa.gettablaTarifas_VLORKWH().trim());
-                    double valorReal = parsearDecimal(tablaTarifa.gettablaTarifas_VLORRKWH().trim());
-                    // negativo = subsidiado, positivo = contribuyente
-                    subsidioContribucion = variables.ejecutarAjusteUnidades(valorNominal - valorReal);
-                    // Total a cobrar: el valor real (VLORRKWH) de la parte topada en
-                    // subsistencia, mas el excedente (si lo hay) liquidado a la tarifa de
-                    // referencia. Confirmado: VLORRKWH es el total real a cobrar; VLORKWH
-                    // es el valor con el subsidio aplicado, usado solo para sacar la
-                    // diferencia de subsidio/contribucion.
-                    double valorConsumoTotal = valorReal + (valorReferenciaPorKwh * consumoExcedente);
-                    variables.pesosenergia = variables.ejecutarAjusteUnidades(valorConsumoTotal);//resultado[0]
-                    subsidiocontribucion = subsidiocontribucion + subsidiocontribucionreactiva;
-                    infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA(Integer.toString((int) variables.ejecutarAjusteUnidades(subsidioContribucion)));
-
-                tablaTarifa.Cerrar_TablaTarifas();
-            } else {
-                mensajeT("No se puede abrir tabla de tarifas", msgMedio);
-            }
-            } catch (Exception e) {
-                mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
-                String[] time = getTimeError().split("\\|");
-                utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|" + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
-                        serialPDA + "|" + "[MenuDeLiquidacion]AbrirLeeryCerrarTarifas()|" + e.getMessage() + "|" + time[0] + "|" + time[1] + "|");
-            if (abriotarifas==1)
-            {    tablaTarifa.Cerrar_TablaTarifas();}
-
-                return -1;
-        }
-
-        return 1;
-
-    }
-*/
-
     private int liquidarConsumoConTarifasReactiva(double consumo, double consumoSubsistencia, double valorReferenciaPorKwh,
                                           String anio, String mes, String codtarifa,
                                           double resultado) {
-
-
         variables.pesosenergiareactiva = 0;
         subsidiocontribucionreactiva =0;
         Pesos_energia_trimestra = 0;
@@ -6846,13 +5622,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoClienteEntrada.settablaEntradaClientes_MDDOR2SBSDIOCNTRBCION("0");
                     }
                     variables.pesosenergiareactiva = variables.ejecutarAjusteUnidades(valorReferenciaPorKwh * consumo);
-                    subsidiocontribucionreactiva = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2SBSDIOCNTRBCION()) * variables.pesosenergia/100;
+                    subsidiocontribucionreactiva = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR2SBSDIOCNTRBCION()) * variables.pesosenergiareactiva/100;
 
                     tablaTarifa.Cerrar_TablaTarifas();
                     return 1;
-
                 }
-
 
                 String idBuscar = construirIdTarifa(anio, mes, codtarifa, consumoParaTabla);
                 tablaTarifa.buscarbinario_TablaTarifas(idBuscar);
@@ -6874,7 +5648,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         //aqui ceria restando una de la otra sacaria la diferencia y de ahi multiplicar para el la contribucion o la otra es multiplicar por el valor real
                         double diferencia = parsearDecimal(tablaTarifa.gettablaTarifas_VLORKWH().trim())-parsearDecimal(tablaTarifa.gettablaTarifas_VLORRKWH().trim());
                         subsidiocontribucionreactiva = consumo * diferencia;
-
                     }
                     else
                     {
@@ -6882,7 +5655,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     tablaTarifa.Cerrar_TablaTarifas();
                     return 1;
-
                 }
                 escribeResumenTiempo(variableResumenLiquidacion +" Hara liquidacion de la reactiva con el consumo " + tablaTarifa.gettablaTarifas_VLORKWH().trim());
                 double valorNominal = parsearDecimal(tablaTarifa.gettablaTarifas_VLORKWH().trim());
@@ -6894,6 +5666,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 tablaTarifa.Cerrar_TablaTarifas();
             } else {
                 mensajeT("No se puede abrir tabla de tarifas", msgMedio);
+                return -1;
             }
         } catch (Exception e) {
             mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
@@ -6907,9 +5680,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         return 1;
-
     }
-
 
     /**
      * Convierte a double un valor que puede venir como texto con coma decimal
@@ -6940,9 +5711,59 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * de exceso y el valor del exceso, que ejecutarReliquidacionConceptos cobra en MetasConsumo.CONCEPTO_EXCESO.
      * Siempre los reinicia: una cuenta que se vuelve a liquidar no arrastra el calculo anterior.
      */
+    /** Ahorrar Paga: dias reales entre lecturas de la ultima cuenta liquidada, para el JSON y la respuesta
+     *  a EBSA (DIAS_CICLO; -1 si la cuenta no es Ahorrar Paga). La meta puede usar 30, esto no. */
+    private int diasCicloAhorrarPaga = -1;
+
+    /** Dias desde la lectura anterior (dd/MM/yyyy del medidor) hasta hoy; 0 si la fecha no sirve. */
+    private int diasDesdeLecturaAnterior() {
+        try {
+            String f = infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior().trim();
+            if (f.length() < 10) return 0;
+            SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US);
+            df.setLenient(false);
+            Date anterior = df.parse(f.substring(0, 10));
+            Calendar hoy = Calendar.getInstance();
+            hoy.set(Calendar.HOUR_OF_DAY, 0); hoy.set(Calendar.MINUTE, 0); hoy.set(Calendar.SECOND, 0); hoy.set(Calendar.MILLISECOND, 0);
+            long dias = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(hoy.getTimeInMillis() - anterior.getTime() + 43200000L);
+            return dias > 0 && dias < 400 ? (int) dias : 0;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     private void aplicarMetasConsumo() {
         MetasConsumo m = MetasConsumo.NINGUNA;
         String cuenta = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim();
+        diasCicloAhorrarPaga = -1;
+        if (MetasConsumo.esAhorrarPaga(infoClienteEntrada.getTablaEntradaClientes_APLICAMETA())) {
+            // Ahorrar Paga (EBSA, concepto 530): formula de EBSA, ver MetasConsumo.calcularAhorrarPaga.
+            int diasCiclo = diasDesdeLecturaAnterior();
+            diasCicloAhorrarPaga = diasCiclo;
+            try {
+                int hoy = Integer.parseInt(new SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new Date()));
+                m = MetasConsumo.calcularAhorrarPaga(
+                        MetasConsumo.numero(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()),
+                        infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA(),
+                        infoClienteEntrada.getTablaEntradaClientes_METADIARIA(),
+                        infoClienteEntrada.getTablaEntradaClientes_FACTORMETA(),
+                        infoClienteEntrada.getTablaEntradaClientes_CRO_META(),
+                        infoClienteEntrada.getTablaEntradaClientes_META30(),
+                        infoClienteEntrada.getTablaEntradaClientes_METAMES(),
+                        diasCiclo, hoy);
+            } catch (Exception e) {
+                utils.Log(logfile, "[MenuDeLiquidacion]aplicarMetasConsumo Ahorrar Paga: " + e.getMessage());
+            }
+            infoClienteSalida.settablaClienteSalida_ConsumoAhorro("0");
+            infoClienteSalida.settablaClienteSalida_ConsumoExcedente("" + m.excedenteKwh);
+            infoClienteSalida.settablaClienteSalida_ValorConsumoAdicional("" + m.valorAdicional);
+            if (m.diasMeta >= 0) {
+                escribeResumenTiempo(cuenta + ";ahorrar paga; dias " + m.diasCiclo + " (meta con " + m.diasMeta + "), meta " + m.metaKwh
+                        + " kWh, limite " + m.limiteKwh + " kWh, excedente " + m.excedenteKwh + " kWh, cobro "
+                        + m.valorAdicional + (m.pedagogico ? " (pedagogico, no se cobra)" : ""));
+            }
+            return;
+        }
         try {
             // Posibles errores de datos: solo se avisan en el log, el calculo sigue igual que en el Caqueta.
             for (String aviso : MetasConsumo.revisar(
@@ -6980,7 +5801,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int ejecutarReliquidacionConceptos(double pesosenergia) {
-
         double valorconcepto, pesosajuste;
         char[] actividad;
         int conceptoactual;
@@ -7007,23 +5827,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         int codconcepto;
 
         int SeidentificaDeuda = 0;//nuevo
-        // int liquidounafinanciacionSayco = 0;
-
-        // int existe820 = 0;
 
         conceptoactual = parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_primercobro().trim());
         nroconceptos = parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_nrocobros().trim());
         variables.cuentamalajustada = 0;
         infoCobrosLiquidados.abrir_TablaCobrosRealizados(infoCobrosLiquidados.getArchivo_TablaCobrosRealizados());
 
-        // Log.e("errora", " data nroC " + nroconceptos);
         while (nroconceptos > 0) {
             infoCobrosLiquidados.lectura_TablaCobrosRealizados(conceptoactual);
 
             //nuevo
             if (infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim().contains("-")) {
                 infoCobrosLiquidados.settablaCobrosRealizados_Valor(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim().replace("-", ""));
-
             }
 
             if (!infoCobrosLiquidados.gettablaCobrosRealizados_NROCUENTACLIENTE().equals(infoClienteEntrada.gettablaEntradaClientes_Cuenta())) {
@@ -7042,10 +5857,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             else
                 valorconcepto = parseStringToDouble(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim());
 
-
             if (infoCobrosLiquidados.gettablaCobrosRealizados_INDICADORACTIVIDAD().equals("X")) //nuevo
                 SeidentificaDeuda = 1;//nuevo
-
 
             valorconcepto = Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim());
 
@@ -7056,21 +5869,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoCobrosLiquidados.settablaCobrosRealizados_Conceptodecobro("0");
 
             codconcepto = parseStringToInteger(infoCobrosLiquidados.gettablaCobrosRealizados_CONCEPTODECOBRO().trim());
-            // Log.e("errora", "concepto " + codconcepto);
-
 
             switch (codconcepto) {
-
-
-
-
                 case 21:
                     valorconcepto = variables.pesosenergia;
                     valor_energia = variables.pesosenergia + "";
                     valor21 += valorconcepto;
-                    // Log.e("error", valor_energia + " ***************concepto1-" + valorconcepto);
                     break;
 
+                case MetasConsumo.CONCEPTO_AHORRAR_PAGA:
+                    // Ahorrar Paga (530): lo calcula aplicarMetasConsumo; en pedagogico el valor llega en 0.
+                    if (!MetasConsumo.esAhorrarPaga(infoClienteEntrada.getTablaEntradaClientes_APLICAMETA())) {
+                        break; // un 530 que venga de EBSA sin la cuenta en el programa queda como vino
+                    }
+                    // fall through: se cobra igual que el exceso de meta
                 case MetasConsumo.CONCEPTO_EXCESO:
                     // Exceso sobre la meta (en el Caqueta, el 275): lo calcula aplicarMetasConsumo. El ahorro no
                     // descuenta, como alla: solo se informa en CLIENTE.SDA y en el JSON.
@@ -7095,7 +5907,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     else
                     {
-
                         valorconcepto = Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA().trim().replace("-",""));
                         if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA().trim())>0 ) {
                              actividad[0] = 'C';
@@ -7122,7 +5933,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
                         infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
-                        //MessageBox.Show("Paso por aqui 1 "+valor21.ToString()+" <= "+valor_concepto.ToString());
                         valorconcepto = valor21;
                         valor21 = 0;
                         valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
@@ -7144,7 +5954,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
                         infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
-                        //MessageBox.Show("Paso por aqui 1 "+valor21.ToString()+" <= "+valor_concepto.ToString());
                         valorconcepto = valor21;
                         valor21 = 0;
                         valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
@@ -7165,7 +5974,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
                         infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
-                        //MessageBox.Show("Paso por aqui 1 "+valor21.ToString()+" <= "+valor_concepto.ToString());
                         valorconcepto = valor21;
                         valor21 = 0;
                         valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
@@ -7186,7 +5994,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
                         infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
-                        //MessageBox.Show("Paso por aqui 1 "+valor21.ToString()+" <= "+valor_concepto.ToString());
                         valorconcepto = valor21;
                         valor21 = 0;
                         valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
@@ -7207,7 +6014,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
                         infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
-                        //MessageBox.Show("Paso por aqui 1 "+valor21.ToString()+" <= "+valor_concepto.ToString());
                         valorconcepto = valor21;
                         valor21 = 0;
                         valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
@@ -7228,7 +6034,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
                         infoCobrosLiquidados.settablaCobrosRealizados_saldopendiente(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR());
                         infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
-                        //MessageBox.Show("Paso por aqui 1 "+valor21.ToString()+" <= "+valor_concepto.ToString());
                         valorconcepto = valor21;
                         valor21 = 0;
                         valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
@@ -7248,14 +6053,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         acobrar = 0;
                         valorconcepto = 0;
                     } else {
-                       /* if ((acobrarsindeuda < 10) && (tienenI == (int) 1) && (acobrarsindeuda > 0)) {
-
-                            String ac = Integer.toString((int) acobrarsindeuda); // Ax: (int) explicacion abajo
-                            pesosajuste = parseStringToInteger(ac.substring(ac.length() - 1, ac.length()));// pesosajuste = parseStringToInteger(Double.toString(acobrarsindeuda).trim().substring(Double.toString(acobrarsindeuda).trim().length() - 1, 1));
-                            valorconcepto = (double) 10 - pesosajuste;
-                            infoCobrosLiquidados.settablaCobrosRealizados_Conceptodecobro("607  ");
-                            actividad[0] = 'C';
-                        } else {*/
                             acobrar = variables.ejecutarAjusteUnidades(acobrar);//EjecutarAjusteEntero Ax:  ejecutarAjusteUnidades ajuste quita los decimales, pero puede dejar un cero 234.00256 -->  234.0
                             String ac = Integer.toString((int) acobrar); // se quita en cero que dejo la anterior funcion
                             pesosajuste = parseStringToInteger(ac.substring(ac.length() - 1, ac.length()));
@@ -7271,9 +6068,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 infoCobrosLiquidados.settablaCobrosRealizados_Indicadoractividad("D");
                                 actividad[0] = 'D';
                             }
-                        //}
                     }
-                    // Log.e("error", acobrar + "***************concepto3-" + valorconcepto);
                     break;
 
                 case 613:
@@ -7289,32 +6084,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 case 710:
                     valor710 += valorconcepto;
-                    // Log.e("error", "***************concepto2-" + valorconcepto);
                     break;
 
                 default:
-                    // Log.e("error", "reliquida no entra1 " + apuntadortarifaactiva);
-                    // Log.e("error5", infoCobrosLiquidados.gettablaCobrosRealizados_VALOR() + "-" + infoCobrosLiquidados.gettablaCobrosRealizados_PORCENTAJE() + "concepto " + codconcepto);
                     if (infoCobrosLiquidados.gettablaCobrosRealizados_IDCONVENIO().equals("1")) {
-                        // Log.e("error", "reliquida entra1 " + apuntadortarifaactiva);
-                      //  if (apuntadortarifaactiva > 0) {
                             //mirar para ebsa
-                           // tablaTarifa.lectura_TablaTarifas(apuntadortarifaactiva);
-                       // }
 
                      //  cambiar para ebsa
-
-
-                       // Double pesosenergiaConSubContri = pesosenergia + Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA());
-
 
                         //validar este vlor y esta liquidacion
                         // alerta esto es lo que indica diego que si el cliente es una cuenta tipo
                         //Variables.Pesosenergia
-                        // Log.e("error1", pesosenergia + " ejecutar liquidacion1 " + infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA() + "-" + codconcepto);
-
-                        //valorconcepto = EjecutarLiquidacionConvenio(pesosenergia, pesosenergia + (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()) * (-1)));
-                        //valorconcepto = EjecutarLiquidacionConvenio(pesosenergia, variables.pesosenergia);
 
                         //toca mirar como es el cobro valorizado versus cobro de la liquidacion en pllemo, no si si el valorizado implica sumarle cuando es contribucion
 
@@ -7329,7 +6109,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         }
                         else
                         {
-
                             //esto era lo que esperaba observar de la regla del convenio cuando estan en P-V.. se aplica el convenio sobre la liquidacion del consumo menos el suncidio si es negativo toca mirar si se da para el que contribuye y mirar los reactivos como se comportarian en ese caso
                             double SubsidioRestado=0;
                             if(parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA().trim())<0) {
@@ -7343,33 +6122,21 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     {
                                         valorconcepto = valorconcepto  * 2;
                                     }
-
                                 }
                                     PesosEnergiaReactConvenio=0;
                                     PesosEnergiaReactContrConvenio=0;
                                     PesosEnergiaConvenio=0;
                                     PesosEnergiaContrConvenio=0;
-
                                 }
                                     //verificar si el consumo menor a los periodos a liquidar
 
-
-                        // Log.e("error5", "concepto 51 calculado " + valorconcepto);
-
                         valor_alumbradopublico = variables.ejecutarAjusteUnidades(valorconcepto) + "";
                         //ojo con este valor de conceptosolo si se toma el valor del alumbrado
-                        //  valor51 = Variables.EjecutarAjusteUnidades(valorconcepto);
-
                     } else {
                         if (infoCobrosLiquidados.gettablaCobrosRealizados_IDCONVENIO().equals("4")) {
                             valorconcepto = ejecutarLiquidacionOtros(variables.pesosenergia);
-
                         }//nuevo para sobre tasa energia
                         else {
-                           /* if (codconcepto == 51 && (parseStringToInteger(infoCobrosLiquidados.gettablaCobrosRealizados_PORCENTAJE().trim()) == 98) && (parseStringToInteger(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim()) > 0)) {
-                            valorconcepto = parseStringToDouble(infoCobrosLiquidados.gettablaCobrosRealizados_VALOR().trim());
-                            // Log.e("error5", "concepto 51 sobre tasa " + valorconcepto);
-                        } else*/
                             escriba = 0;
                         }
                     }
@@ -7381,7 +6148,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
 
             if (escriba > 0) {
-
                 if (valorconcepto >= 0) {
                     valorconcepto = variables.ejecutarAjusteUnidades(valorconcepto);
                     infoCobrosLiquidados.settablaCobrosRealizados_Valor(("" + (int) valorconcepto).trim());
@@ -7390,26 +6156,21 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 infoCobrosLiquidados.escribir_TablaCobrosRealizados(conceptoactual);
             }
-            // Log.e("error1", "codConcepto1 " + codconcepto + "-" + valorconcepto);
             switch (actividad[0]) {
                 default:
                     break;
                 case 'C':
                     // case 'F':
-                    // Log.e("error1", acobrar + " codConcepto ***************" + codconcepto);
                     if ((codconcepto != 0) && (codconcepto != 1) && (codconcepto != 2) && (codconcepto != 3) && (codconcepto != 4) && (codconcepto != 9) && (codconcepto != 8) && (codconcepto != 5))
                         SumatoriaDifADeuda += valorconcepto;
 
                     //if ((codconcepto != 8))
                         acobrar += valorconcepto;
 
-                    // Log.e("error1", acobrar + " 0codConcepto ***************" + codconcepto);
-
                     if ((codconcepto != 0) && (codconcepto != 1) && (codconcepto != 2) && (codconcepto != 3) && (codconcepto != 4) && (codconcepto != 9) && (codconcepto != 8) && (codconcepto != 5))
                         acobrarsindeuda += variables.ejecutarAjusteUnidades(valorconcepto);
                     else
                         tienenI = 1;
-                    // Log.e("error1", acobrar + "***************concepto5-" + valorconcepto);
 
                     break;
                 case 'A':
@@ -7425,40 +6186,25 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         acobrarsindeuda -= variables.ejecutarAjusteUnidades(valorconcepto);
                     else
                         tienenI = 1;
-                    // Log.e("error1", acobrar + "***************concepto0-" + valorconcepto);
 
                     break;
                 case 'Y':
                     acobrarAseo -= valorconcepto;
                     break;
-
             }
             --nroconceptos;
             ++conceptoactual;
         }
         infoCobrosLiquidados.Cerrar_TablaCobrosRealizados();
 
-        // Log.e("error1", "***********conceptos " + acobrar + "-" + infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO().trim());
         if (acobrar >= 0) {//ax?
-          /*  if (liquidounafinanciacion == 1) {
-                infoClienteSalida.settablaClienteSalida_VALORFACTURADO(("" + (int) variables.ejecutarAjusteUnidades(acobrar + Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO().trim()))));
-            } else {*/
                 infoClienteSalida.settablaClienteSalida_VALORFACTURADO(("" + (int) variables.ejecutarAjusteUnidades(acobrar)).trim());
-          //  }
         } else {
-         /*   if (liquidounafinanciacion == 1) {
-                infoClienteSalida.settablaClienteSalida_VALORFACTURADO(("" + (int) variables.ejecutarAjusteUnidades(acobrar + Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO().trim()))));
-            } else {*/
-                //infoClienteSalida.settablaClienteSalida_VALORFACTURADO(("" + (int) variables.ejecutarAjusteUnidades(acobrar)).trim());
             infoClienteSalida.settablaClienteSalida_VALORFACTURADO("0");
-           // }
         }
         //necesito que me modifiquen la estructura de esta tabla cliente salida
         infoClienteSalida.settablaClienteSalida_VALORFACTURADOASEO(("" + (int) variables.ejecutarAjusteUnidades(acobrarAseo)).trim());
         //if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_VALORFACTURADO()) < 0)
-        //    infoClienteSalida.settablaClienteSalida_VALORFACTURADO("0");
-
-
 
         return 1;
     }
@@ -7487,9 +6233,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      *         convenio con ese concepto, o si su consumo no cae en el rango de ese convenio
      */
     double ejecutarLiquidacionConvenio(double pesosEnergia, double pesosEnergiaValorizado, String codConcepto) {
-
         variables.pesosenergia = pesosEnergia;
-
 
         String concepto1 = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1CNCPTO().trim();
         String concepto2 = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2CNCPTO().trim();
@@ -7517,7 +6261,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * sumando topes de varios convenios ni reparto por bimestral/trimestral.
      */
     private double calcularUnConvenio(int numeroConvenio, double pesosEnergia, double pesosEnergiaValorizado) {
-
         String tpovlor, tpoprcntje, vlorTxt, rngomnmoTxt, rngomxmoTxt, tpemnmoTxt, tpemxmoTxt;
         double SumavlorTxt=0.0;
 
@@ -7538,11 +6281,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             case 2:
                 tpovlor = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2TPOVLOR().trim();
                 tpoprcntje = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2TPOPRCNTJE().trim();
-/*                if (infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1VLOR().trim().equals(""))
-                    vlorTxt ="0";
-                else
-                    vlorTxt = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1VLOR().trim().replace(",",".");
-                SumavlorTxt = parsearDecimal(vlorTxt);*/
 
                 if (infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2VLOR().trim().equals(""))
                     vlorTxt ="0";
@@ -7559,17 +6297,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             case 3:
                 tpovlor = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO3TPOVLOR().trim();
                 tpoprcntje = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO3TPOPRCNTJE().trim();
-             /*   if (infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1VLOR().trim().equals(""))
-                    vlorTxt ="0";
-                else
-                    vlorTxt = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO1VLOR().trim().replace(",",".");
-                SumavlorTxt = parsearDecimal(vlorTxt);
-
-                if (infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2VLOR().trim().equals(""))
-                    vlorTxt ="0";
-                else
-                    vlorTxt = infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO2VLOR().trim().replace(",",".");
-                SumavlorTxt += parsearDecimal(vlorTxt);*/
 
                 if (infoMedidorEntrada.gettablaMedidorEntrada_CNVNIO3VLOR().trim().equals(""))
                     vlorTxt ="0";
@@ -7598,7 +6325,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         // Sin rango definido: se liquida el valor fijo del convenio, tal cual.
         if ((rangominimo == 0) && (rangomaximo == 0)) {
-
            return valor * numeroConvenio;
             //antes se hacia sumatoria para procesar trimstral
         }
@@ -7641,28 +6367,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         temporal = variables.pesosenergia * valor / (double) 100;
         return (temporal);
     }
-/*
-    double ejecutarSubsidioEmpleado(double pesosenergia) {
-        infoCobrosLiquidados.settablaCobrosRealizados_rangomaximo(reemplazarDatos(infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO()));
-        infoCobrosLiquidados.settablaCobrosRealizados_rangomaximo("" + (variables.ejecutarAjusteUnidades(Double.parseDouble(infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO().trim()))));
-
-        if (pesosenergia > (250 * parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()))) {
-            if (infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim().equals("999999998")) {
-                if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) <= 350 * Integer       .parseInt(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())) {
-                    return (pesosenergia - (250 * parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())));
-
-                } else
-                    return (valorLiquidacionEmpleado);
-            } else if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) <= 250 * Integer      .parseInt(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())) {
-                return (pesosenergia - (250 * parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())));
-
-            } else
-        return (valorLiquidacionEmpleado);
-
-        } else
-            return (pesosenergia);
-    }
-  */
 
     double calcularSubsidioEmpleado(double pesosEnergia) { //si tiene subsidio quitarlo
 
@@ -7670,7 +6374,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         //
         double periodosLiquidados = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim());
         double rangoMaximo = 600 * parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH()) * periodosLiquidados;
-        //double rangoMinimo = parsearDecimal(infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMINIMO().trim());;//variables.ejecutarAjusteUnidades( parsearDecimal(infoCobrosLiquidados.gettablaCobrosRealizados_RANGOMAXIMO().trim()));
         infoCobrosLiquidados.settablaCobrosRealizados_rangomaximo(""+variables.ejecutarAjusteUnidades(rangoMaximo));
 
         double rangoMinimo = 2 * periodosLiquidados;
@@ -7698,8 +6401,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-
-
     private long validarEstadoCliente(int clienteactual, boolean usarValidEstdRegNew, String tipovalidacion) { //Ax: usarValidEstdRegNew parametro para usar ValidarEstadoRegistroNUEVO
 
         int contadores;
@@ -7718,11 +6419,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             contadores--;
 
             //nuevo, validar para AR
-            // Log.e("error2", "-" + validarCausaAR + "-" + infoClienteEntrada.gettablaEntradaClientes_Cuenta() + " causa temporal1 " + infoRegistroEntrada.gettablaRegistroDeEntrada_TIPOENERGIA());
 
             if (validarCausaAR) {
-                // Log.e("error2", "critica40 7 ");
-
                 if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("A")) {
                     causaTem = infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA();
                 }
@@ -7732,12 +6430,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";validarEstadoCliente;" + getPhoneDate() + "-" + getPhoneHour();
                     escribeResumenTiempo(variableResumenLiquidacion + " " + "validarEstadoCliente: Posicion Actual|" + VariablesGlobales.registroactual);
                     infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
-
                 }
                 validarCausaAR = false;
             }
-
-            // Log.e("error2", validarCausaAR + " causa temporal " + causaTem);
 
             resultado = evaluarEstadoMedidor(medactual, usarValidEstdRegNew, tipovalidacion);
 
@@ -7765,7 +6460,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         reginicial = parseStringToInteger(cadregact.trim().equals("") ? "0" : cadregact);
 
         while (registros > 0) {
-
             registros--;
 
             if (usarValidEstdRegNew) {
@@ -7783,16 +6477,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int validarEstadoRegistro(int numero, String tipovalidacion) {
-
         //descomentar infoClienteEntrada.abrir_TablaEntradaClientes(infoClienteEntrada.getArchivo_TablaEntradaClientes());
         Log.e("INFO", "validarEstadoRegistro|numero: " + numero + "| variables.clienteactual : " + variables.clienteactual);
         infoClienteEntrada.lectura_TablaEntradaClientes(variables.clienteactual);
         infoRegistroSalida.lectura_TablaRegistroSalida(numero);
         infoRegistroEntrada.lectura_TablaRegistroDeEntrada(numero);
-        /*CAMBIAR PARA EBSA
-        if (infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT")) {
-            apuntadortarifaCT = parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_APUNTADORTARIFA().trim());
-        } else */
         if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("R")) {
             apuntadortarifareactiva = parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_tarifaliquidacion().trim());
         } else {
@@ -7800,25 +6489,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         if (infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA().trim().length() != 0 && !infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA().trim().equals("0")) {
-            //  Log.e("error",variableTomarDatosLectura+" entra validar 1 "+infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA());
             if (variableTomarDatosLectura)
                 llenarRegistrosLeidos();
             return 1;
-
         }
         if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().length() != 0 && !infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("0")) {
-            //  Log.e("error",variableTomarDatosLectura+" entra validar 2 "+infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA());
             if (variableTomarDatosLectura)
                 llenarRegistrosLeidos();
             return 2;
         }
         // nuevo procedimiento para impedir que lean los directos
         if (evaluarCargaInstalada(0) > 0 && infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().equals("L")) {
-            // Log.e("error",variableTomarDatosLectura+" entra validar 3 "+infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA());
             if (variableTomarDatosLectura)
                 llenarRegistrosLeidos();
             return 1;
-
         }
         return 0;
     }
@@ -7835,7 +6519,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             //esto se tendra que cambiar por una metodologia de gaurdar liquidacon antes o recorrr medidas antes de enviar
             llenarRegistrosLeidos();
             return 1;
-
         }
         if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().length() != 0 && !infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("0")) {
             llenarRegistrosLeidos();
@@ -7845,7 +6528,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void llenarRegistrosLeidos() {
-
         if (nroContador1.trim().equals("")) {
             nroContador1 = infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador();
             TipoEnergia1 = infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia();
@@ -7863,14 +6545,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 PromedioCliente1 = infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente();
             else
                 PromedioCliente1 = infoRegistroEntrada.gettablaRegistroDeEntrada_promedioNormalizado();
-
         } else {
             if (nroContador2.trim().equals("")) {// && (parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_Nroregistros().trim()) > 1 || parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_NRODEMEDIDORES().trim()) > 1)) {
                 nroContador2 = infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador();
                 idContador2 = infoRegistroEntrada.gettablaRegistroDeEntrada_contador();
                 lecturaTomada2 = infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA();
 
-                // Log.e("error2", "critica " + causadenolectura1);
                 if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R") && causadenolectura1.trim().equals("40")) {
                     causadenolectura2 = causadenolectura1;
                 } else {
@@ -7908,7 +6588,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     else
                         PromedioCliente3 = infoRegistroEntrada.gettablaRegistroDeEntrada_promedioNormalizado();
                 } else {
-                    // if (nroContador4.trim().equals("") && (parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_Nroregistros().trim()) > 1 || parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_NRODEMEDIDORES().trim()) > 1)) {
                     nroContador4 = infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador();
                     idContador4 = infoRegistroEntrada.gettablaRegistroDeEntrada_contador();
                     lecturaTomada4 = infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA();
@@ -7927,23 +6606,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         PromedioCliente4 = infoRegistroEntrada.gettablaRegistroDeEntrada_promedioNormalizado();
 
                     // TipoMedida4 = infoRegistroEntrada...gettablaRegistroDeEntrada_Tipomedida();
-
-                } /*else {
-                        nroContador5 = infoRegistroEntrada..gettablaRegistroDeEntrada_nrocontador();
-                        //[enerca] idContador5 = infoRegistroEntrada.gettablaRegistroDeEntrada_contador();
-                        lecturaTomada5 = infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA();
-                        causadenolectura5 = String.format("%1$2s", infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim());
-                        intentos5 = infoRegistroSalida.gettablaRegistroSalida_INTENTOS();
-                        lecturaModificada15 = String.format("%1$10s",
-                                infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA1().trim());
-                        lecturaModificada25 = String.format("%1$10s",
-                                infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA2().trim());
-                        digitos5 = String.format("%1$1s", infoRegistroEntrada.gettablaRegistroDeEntrada_Digitos().trim());
-                        criticaPDA5 = infoRegistroSalida.gettablaRegistroSalida_LEIDO();
-                        lecturaAnterior5 = infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior();
-                        TipoMedida5 = infoRegistroEntrada...gettablaRegistroDeEntrada_Tipomedida();
-                    }
-                }*/
+                }
             }
         }
     }
@@ -7972,7 +6635,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void tomarFechaSistema(String amd, String hm) {
-
         Calendar cal = new GregorianCalendar();
         Date date = cal.getTime();
         SimpleDateFormat df = new SimpleDateFormat("yyyyMMdd");
@@ -7988,7 +6650,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void visualizarInformacionCliente(int estado) {
-
         if (indicadorManual == 1) {
             Log.e("INFO", "Retorno porque el inidicador manual esta en 1");
             return;
@@ -8044,8 +6705,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         lblpuntero.setText("[" + puntero + " " + VariablesGlobales.registroactual + " / "
                 + infoMedidorEntrada.getTotal_TablaMedidorEntrada() + "]");
 
-        // lblLectura.setText("");
-
         if (infoClienteEntrada.gettablaEntradaClientes_Actividad().trim().equals("99")) {
             pintarChat(R.drawable.chat_msg_si);
         }else {
@@ -8076,9 +6735,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         llenarListaCliente("RUTA", infoClienteEntrada.gettablaEntradaClientes_Ruta().trim());
 
-
      // if (parseStringToInteger(temp.trim()) == 83 || parseStringToInteger(temp.trim()) == 80 || parseStringToInteger(temp.trim()) == 81 || parseStringToInteger(temp.trim()) == 82 || parseStringToInteger(temp.trim()) == 60 || parseStringToInteger(temp.trim()) == 74 || infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("R"))
-      //    llenarListaCliente("LECTURA ANTERIOR", infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior().replace(",", "."));
 
         llenarListaCliente("CLASE SERVICIO", infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio());
         llenarListaCliente("SENTIDO RUTA", textoSentidoRuta(puntero));
@@ -8117,11 +6774,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         llenarListaCliente("TIPO MEDIDA", infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida());// infoMedidorEntrada.ECONTADTIPOMEDIDOR.trim());
         llenarListaCliente("TIPO DESVIA", infoRegistroEntrada.gettablaRegistroDeEntrada_tipoDesviacion());// infoMedidorEntrada.ECONTADTIPOMEDIDOR.trim());
         //[enerca] if (infoClienteEntrada.gettablaEntradaClientes_OBLIGANOVEDAD().trim().equals("S"))
-        // llenarListaCliente("ALERTA", infoClienteEntrada.gettablaEntradaClientes_MENSAJENOVEDAD());
 
         //[enerca] if (!infoClienteEntrada.gettablaEntradaClientes_MENSAJENOVEDAD().substring(0, 1).equals("V")
         // && !infoClienteEntrada.gettablaEntradaClientes_MENSAJENOVEDAD().substring(0, 1).equals(" "))
-        //llenarListaCliente("ALERTA", infoClienteEntrada.gettablaEntradaClientes_MENSAJENOVEDAD());
 
         if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("L"))
             llenarListaCliente("OBSERVAC. ANT.", infoMedidorEntrada.gettablaMedidorEntrada_obsercorte() + " Proc." + "LECTURAS");
@@ -8133,7 +6788,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         // llenarListaCliente("Observacion Ant",
         // infoMedidorEntrada.ECONTADOBSERCORTE+" Proc."+);
         llenarListaCliente("CONTADORES", mensajepantalla);
-        // lblLectura.setText("");
 
         estadolectura = validarEstadoRegistro(VariablesGlobales.registroactual, "L");
 
@@ -8159,7 +6813,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         if (!infoRegistroSalida.gettablaRegistroSalida_INFORME().trim().equals("")) {
-
             puntero = infoRegistroSalida.gettablaRegistroSalida_INFORME();
             llenarListaCliente("INFORME", infoRegistroSalida.gettablaRegistroSalida_INFORME().trim());
             Log.e("INFO", "INFORME|" + infoRegistroSalida.gettablaRegistroSalida_INFORME().trim() + "|FIN");
@@ -8174,12 +6827,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         }
         llenarListaCliente("DIGITOS", infoRegistroEntrada.gettablaRegistroDeEntrada_Digitos().trim());
-      /*  if (infoClienteEntrada.gettablaEntradaClientes_NN2().trim().equals("1") ) {
-            llenarListaCliente("OBLIGA GPS", "SE DEBE LEER A MENOS DE " + VariablesGlobales.getDistanciagps());
-        }
-        if (infoClienteEntrada.getTablaEntradaClientes_NN4().trim().equals("1") ) {
-            llenarListaCliente("OBLIGA OCR", "SE DEBE LEER X OCR");
-        }*/
         if (!infoRegistroSalida.gettablaRegistroSalida_COMENTARIO1().trim().equals("")) {
             llenarListaCliente("COMENTARIO", infoRegistroSalida.gettablaRegistroSalida_COMENTARIO1().trim());
         }
@@ -8193,11 +6840,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             llenarListaCliente("ESTADO PROCESO", "FACTURACION");
         actualizarDistanciaPredio(); // distancia de ESTA cuenta (antes quedaba la de la anterior hasta mover el GPS)
 
-        // txtInformeEscrito.setText("Menu Liquidacion");
-
-        // double cpc = parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim()) * parseStringToDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral());//Para enerca, ya que consumopromediocliente llega trimestral
-        // lblLectura.setText("" + Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior().trim().replace(",", ".")) + cpc);
-
         imagenLiquid_1.setImageResource(android.R.color.transparent);
 
         if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("P")) {
@@ -8205,10 +6847,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             lblInfoMedida.setTextColor(Color.rgb(0, 0, 255));
             lblInfoMedida.setText("POSTAL");
             lblInfoMedida.setVisibility(View.VISIBLE);
-
-       // } else if (infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("99") || infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("97")) {
-       //     lblInfoMedida.setTextColor(Color.rgb(255, 128, 0));
-        //    lblInfoMedida.setText("EN LABORATORIO");//DIRECTO
         } else if (infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("X")
                 || infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("Z")
                 || infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("S")) {
@@ -8239,24 +6877,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         //[enerca]if (infoClienteEntrada.gettablaEntradaClientes_OBLIGANOVEDAD().trim().equals("S"))
-        // imagenLiquid_2.setImageResource(R.drawable.imagen_verificarpredio);
         // else
-        // imagenLiquid_2.setImageResource(android.R.color.transparent);
 
         if (VariablesGlobales.habilitadaimpresora == 0) {
             pintarImpresora(R.drawable.impresora_ko);
-
         } else {
             if (EsImpresora521 == 1)
                 pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
             else
                 pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-            //imagenPrinter.setImageResource(R.drawable.impresora_ok);
-
         }
 
         if (infoRegistroSalida.gettablaRegistroSalida_NROCONTADOR().trim().length() != 0 && infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().length() == 0) {
-
             if ((infoRegistroSalida.gettablaRegistroSalida_NROCONTADOR().trim()).replaceFirst("^0*", "").equals("")) { //rx
                 medidorCero = true;
             } else {
@@ -8351,7 +6983,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int leerInformacionUsuario(int tipo) {
-
         // Cuenta nueva: se vuelve a evaluar. Si los planos no coinciden se bloquea de nuevo al final.
         UtilPlanos.liberarEscrituras();
         switch (tipo) {
@@ -8380,25 +7011,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 break;
         }
 
-        // Log.e("error", VariablesGlobales.registroactual + " apuntadores " + variables.clienteactual);
         infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
         infoClienteSalida.lectura_TablaClienteSalida(variables.clienteactual);
         medidorSalida.lectura_TablaContadorSalida(variables.contadoractual);
         Log.e("INFO", "inicia leyo salidas 1: " + variables.clienteactual);
 
-        /** Una idea para las provisionales **/
-        /*if ((infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("R") || infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("A")) && parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_Nroregistros().trim()) == 2) {
-            VariablesGlobales.pos_registrador = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro().trim()) + 1;
-        }else{
-            VariablesGlobales.pos_registrador = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro().trim());
-        }*/
-
         /** Actualmente funcionando en terreno **/
-        /*if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("R") && parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_Nroregistros().trim()) == 2) {
-            VariablesGlobales.pos_registrador = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro().trim()) + 1;
-        }else{
-            VariablesGlobales.pos_registrador = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro().trim());
-        }*/
         cod_cuentaUlt_foto = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim();
         mesUlt_foto = infoClienteEntrada.gettablaEntradaClientes_mes().trim();
         nrocontadordb = infoRegistroEntrada.gettablaRegistroDeEntrada_Digitos().trim();
@@ -8434,21 +7052,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("INFO", "todo ok en leer planos 1: " + variables.clienteactual);
             return 1;
         } else {
-            /*utils.Log(logfile, "[MenuDeLiquidacion]leerInformacionUsuario(): " + "Alerta archivos corruptos\n" + "El Codigo de Cuenta son Diferentes-\n" + "Verificar Archivos de Entrada.\n" + "infoClienteEntrada.cuenta: " +
-                    infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "\n " + "infoClienteSalida.cuenta: " + infoClienteSalida.gettablaClienteSalida_CUENTA() +
-                    "\n " + "medidorSalida.cuenta: " + medidorSalida.gettablaContadorSalida_CUENTA() + "\n " + "infoRegistroSalida.cuenta: "
-                    + infoRegistroSalida.gettablaRegistroSalida_CUENTA() + "\n " + "infoRegistroEntrada.cuenta: " + infoRegistroEntrada.gettablaRegistroDeEntrada_CUENTA() + "\n" +
-                    "Concepto cobro.cuenta: " + infoCobrosLiquidados.gettablaCobrosRealizados_NROCUENTACLIENTE());
-            if (ValidandoNoEnv == 0) {
-                mensajeT("Alerta archivos corruptos\n" + "El Codigo de Cuenta son Diferentes-\n" + "Verificar Archivos de Entrada.\n" + "infoClienteEntrada.cuenta: " +
-                        infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "\n " + "infoClienteSalida.cuenta: " + infoClienteSalida.gettablaClienteSalida_CUENTA() +
-                        "\n " + "medidorSalida.cuenta: " + medidorSalida.gettablaContadorSalida_CUENTA() + "\n " + "infoRegistroSalida.cuenta: "
-                        + infoRegistroSalida.gettablaRegistroSalida_CUENTA() + "\n " + "infoRegistroEntrada.cuenta: " + infoRegistroEntrada.gettablaRegistroDeEntrada_CUENTA() + "\n" +
-                        "Concepto cobro.cuenta: " + infoCobrosLiquidados.gettablaCobrosRealizados_NROCUENTACLIENTE(), 6000);
-            }
-
-            return 0;*/
-            //Log.e("INFO","ReparaRegis|Me: " + infoMedidorEntrada.gettablaMedidorEntrada_cliente().trim());
             int resultado1 = cualEsDiferente(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim(), infoClienteSalida.gettablaClienteSalida_CUENTA().trim(),
                     infoMedidorEntrada.gettablaMedidorEntrada_Cuenta().trim(), medidorSalida.gettablaContadorSalida_CUENTA().trim(),
                     infoRegistroEntrada.gettablaRegistroDeEntrada_CUENTA().trim(), infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim());
@@ -8477,11 +7080,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("") && infoClienteSalida.gettablaClienteSalida_HORAIMPRESION().trim().equals("")
                     && !infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim().equals(infoClienteSalida.gettablaClienteSalida_CUENTA().trim())) {
                 int posReparar = parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro());
-                /*Log.e("INFO","ReparaRegis|cliente: " + infoMedidorEntrada.gettablaMedidorEntrada_cliente().trim());
-                Log.e("INFO","ReparaRegis|primermed: " + infoClienteEntrada.gettablaEntradaClientes_PRIMERMEDIDOR().trim());
-                Log.e("INFO","ReparaRegis|cuenta: " + infoClienteSalida.gettablaClienteSalida_CUENTA().trim());
-                Log.e("INFO","ReparaRegis|marca: " + infoRegistroEntrada.getTablaRegistroDeEntrada_apuntadorregistro());
-                Log.e("INFO","ReparaRegis|contador: " + infoRegistroEntrada..gettablaRegistroDeEntrada_nrocontador());*/
 
                 // Se parte de la fila destino tal como esta en disco: solo cambian los campos de abajo
                 // (antes se escribian ahi los demas campos del registro que hubiera quedado en memoria).
@@ -8490,7 +7088,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoRegistroSalida.settablaRegistroSalida_contador(infoClienteEntrada.gettablaEntradaClientes_primermedidor().trim());
                 infoRegistroSalida.settablaRegistroSalida_cuenta(infoClienteSalida.gettablaClienteSalida_CUENTA().trim());
                 //alerta que podemos hacer aqui
-                // infoRegistroSalida.settablaRegistroSalida_marca(infoRegistroEntrada.getTablaRegistroDeEntrada_apuntadorregistro());
                 infoRegistroSalida.settablaRegistroSalida_nrocontador(infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador());
                 infoRegistroSalida.settablaRegistroSalida_marca(infoRegistroEntrada.gettablaRegistroDeEntrada_MARCA());
                 infoRegistroSalida.settablaRegistroSalida_consecutivo(infoRegistroEntrada.gettablaRegistroDeEntrada_contador());
@@ -8568,7 +7165,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             String[] time = getTimeError().split("\\|");
             utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(0, 3) + "|" + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
                     serialPDA + "|" + "[MenuDeLiquidacion]repararRegistrador()|" + "Error al intentar reparar registrador: " + ex.getMessage() + "|" + time[0] + "|" + time[1] + "|");
-            // return 0;
         }
         return 0;
     }
@@ -8638,10 +7234,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
 //    @Override
-//    public boolean onCreateOptionsMenu(Menu menu) { //Ax: propio de android.support.v7.widget.Toolbar. Desde  res...menu...main.xml // Inflar el menu; esto adiciona items a la actionBar si existe
-//        getMenuInflater().inflate(R.menu.main, menu);
-//        return true;
-//    }
 
     public void opcionMenu(int item) { //tools
 
@@ -8677,7 +7269,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("") && (!infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("") || !infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA().trim().equals(""))) {
                     rebuildData();
                 } else {
-                    // Log.e("error", VariablesGlobales.registroactual + " registros " + variables.ultimoregistro);
                     leerInformacionUsuario(1);
                     visualizarInformacionCliente(0);
                     if (infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio().trim().equals("IC") || infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio().trim().equals("MC")) {
@@ -8723,9 +7314,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
                     else
                         pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-                    //imagenPrinter.setImageResource(R.drawable.impresora_ok);
-
-
                 } else { //Ax: solo la deshabilito
                     ImpresoraStatusMsg("Impresora Deshabilitada! x");
                     VariablesGlobales.habilitadaimpresora = 0;
@@ -8743,7 +7331,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 abrirArchivosDeFacturacion(); //Ax:?
 
                 if (!VariablesGlobales.bDiscoveryStarted) {
-
                     String conectadoa = "";
 
                     if (VariablesGlobales.btPrintService.getState() != btPrintFile.STATE_DISCONNECTED && VariablesGlobales.btPrintService.getState() != btPrintFile.STATE_IDLE) {
@@ -8785,7 +7372,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     Intent intent = new Intent(this, ResumenEstadistico.class);
                     intent.putExtras(bundle2);
                     startActivity(intent);
-
                 } catch (Exception e) {
                     mensajeT("Error al iniciar actividad de Resumen Estadistico" + e.getMessage(), msgLargo);
                 }
@@ -8806,13 +7392,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             case 13: // Enviar Facturacion Gprs
                 code.setLength(0);
                 if (procesandoenvioenHilos == 0) {
-
                     Bundle bundlex = new Bundle();
                     bundlex.putString("directorioactual", VariablesGlobales.directorioactual);
                     bundlex.putString("serial", serialPDA);
                     Intent it = new Intent(this, ModuloConsultaNoEnviados.class);
                     it.putExtras(bundlex);
-                    // Log.e("error", "enviogprs10 " + VariablesGlobales.directorioactual);
                     startActivityForResult(it, CONSULTNONVIADS_REQUEST_CODE);
                 } else {
                     mensajeT("El sistema esta en proceso de envio de datos por HILOS al servidor,\n No se permite realizar este proceso", msgMedio);
@@ -8835,9 +7419,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         if (ArchivoBK.exists()) {
                             try {
                                 if (utils.CrearCopia(ArchivoBK.getAbsolutePath(), Archivo1.getAbsolutePath())) {
-
                                     if (ArchivoBK.delete()) {
-
                                         envioFacturacionHilos(); //Ax: nuevo, se envia de una para evitar posibles errores
                                         mensajeT("Se da comienzo al reenvio de informacion", msgLargo);
                                     } else {
@@ -8885,10 +7467,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 builder2.show();                // fin del proceso de reimpresion
                 limpiarMedidores();
                 break;
-           /* case 16:// Reconstruir Envio cuenta GPRS
-                code.setLength(0);
-
-                break;*/
 
             case 16: // Liquidación Automática
                 code.setLength(0);
@@ -8915,24 +7493,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         wifiManager.setWifiEnabled(true);
                         Toast.makeText(getApplicationContext(), "Se ha ENCENDIDO el WIFI (✓)", Toast.LENGTH_SHORT).show();
                     }
-
-
                 } catch (Exception ex) {
                     mensajeT("Error al Activar WIFI \n" + ex.getMessage(), msgLargo);
                 }
                 break;
             case 19: // Mapa 5970916
                 code.setLength(0);
-                /*if (!infoClienteEntrada.gettablaEntradaClientes_INFORMACIONADICIONAL().substring(213, 233).trim().equals("")) {
-                    Bundle bundleM = new Bundle();
-                    bundleM.putString("lon", infoClienteEntrada.gettablaEntradaClientes_INFORMACIONADICIONAL().substring(213, 233).trim());
-                    bundleM.putString("lat", infoClienteEntrada.gettablaEntradaClientes_INFORMACIONADICIONAL().substring(234, 254).trim());
-                    Intent itM = new Intent(this, MapsActivity.class);
-                    itM.putExtras(bundleM);
-                    startActivityForResult(itM, MAPA);
-                } else {
-                    Toast.makeText(getApplicationContext(), "Esta cuenta no tiene coordenadas registradas", Toast.LENGTH_SHORT).show();
-                }*/
                 String latDest = infoClienteEntrada.gettablaEntradaClientes_cordenaday().trim();
                 String lonDest = infoClienteEntrada.gettablaEntradaClientes_cordenadax().trim();
 
@@ -8951,22 +7517,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 break;
             case 20: // envio registros
                 code.setLength(0);
-//                AlertDialog.Builder builder3 = new AlertDialog.Builder(MenuDeLiquidacion.this);
-//                builder3.setTitle("ALERTA ENVIO REGISTROS");
-//                builder3.setMessage("DESEA REALIZAR EL ENVIO DE LOS REGISTROS? ");
 //
-//                builder3.setIcon(R.drawable.gss_logo40x40);
 //
 //                builder3.setPositiveButton("Si", new DialogInterface.OnClickListener() {
-//                    public void onClick(DialogInterface dialog, int which) {
-//                        borradoEnvios();
-//                        ValidarNoEnviados();
-//                        envioFacturacionHilos();
-//                        crearArchivoO();
-//                    }
-//                });
-//                builder3.show();                // fin del proceso de reimpresion
-//                limpiarMedidores();
                 break;
             case 21: // Volver
                 code.setLength(0);
@@ -8977,7 +7530,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 } catch (Exception ex) {
                     salirse = true;
                 }
-                // Log.e("error", "hace el back 2");
                 finish();
                 break;
             case 22: // Habilitar / deshabilitar OCR solo para la cuenta en pantalla
@@ -9043,7 +7595,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Intent di = new Intent(MenuDeLiquidacion.this, ModuloCambioDigitos.class);
             di.putExtras(bundle);
             startActivityForResult(di, CAMBIODIGITOS_REQUEST_CODE);
-
         } catch (Exception e) {
             utils.Log(logfile, "[MenuDeLiquidacion]cambiodigitos: " + e.getMessage());
         }
@@ -9069,14 +7620,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 medidorSalida.settablaContadorSalida_ESTADOCRITICA(infoRegistroSalida.gettablaRegistroSalida_LEIDO());
                 medidorSalida.settablaContadorSalida_ULTIMOMEDIDORLEIDO("0");
 
-
                 double t2 = (Double.parseDouble(variables.hm.substring(0, 2)) * 3600 + Double.parseDouble(variables.hm.substring(2, 4)) * 60 + Double.parseDouble(variables.hm.substring(4, 6)));
 
                 if (variables.ultimotiempo == 1) {
                     medidorSalida.settablaContadorSalida_TIEMPO(parseStringToInteger((("40") + "").trim()) + "");
                     variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";Escribio 40 aqui  7;" + getPhoneDate() + "-" + getPhoneHour();
                     escribeResumenTiempo(variableResumenLiquidacion + " " + "Ecbribio en tiempo inicial 40 aqui 7|" + VariablesGlobales.registroactual);
-
                 } else if (variables.ultimotiempo > t2) {
                     medidorSalida.settablaContadorSalida_TIEMPO(parseStringToInteger(((variables.ultimotiempo - t2) + "").trim()) + "");
                 } else {
@@ -9091,153 +7640,60 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
 //    @Override
-//    public boolean onOptionsItemSelected(MenuItem item) { //Ax: propio de android.support.v7.widget.Toolbar              tools
 //        // Handle action bar item clicks here. The action bar will // automatically handle clicks on the Home/Up button, so long // as you specify a parent activity in AndroidManifest.xml.
-//        txtElectura.setText("");//Ax: borrar lectura si se ha escogido algun item del menu
-//        int id = item.getItemId();
 //
-//        switch (id) {
 //            case R.id.capturar_anomalia:
 //
-//                if (autorizacion()) {
-//                    capturarAnomaliaTerreno();
-//                }
-//                break;
 //
 //            case R.id.reimprimir_factura:
 //
 //                // nuevo metodo para reimprimir la factura sin que tenga que ir a a la opcion ir ultima cuenta leida
-//                abrirArchivosDeFacturacion();
 //
-//                alterno = VariablesGlobales.registroactual;
 //                if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals(""))
-//                    VariablesGlobales.registroactual = variables.ultimoregistro;
 //
-//                // Log.e("error", VariablesGlobales.registroactual + " registros " + variables.ultimoregistro);
-//                leerInformacionUsuario(1);
-//                visualizarInformacionCliente(0);
 //
-//                MostrarAlertDialog("ALERTA DE IMPRESION", "Desea Reimprimir el Cliente?", "reimpresiondefactura");
 //
-//                break;
 //            case R.id.anterior_predio_leido: // ultimo predio leido
-//                visualizarPredioLeido();
-//                break;
 //         /*   case R.id.capturar_comentario:
 //                // incluir comentarios
-//                abrirArchivosDeFacturacion();
-//                if (validarEstadoRegistro(VariablesGlobales.registroactual, "L") == 0) {
 //
-//                    try {
-//                        Bundle bundle = new Bundle();
 //
-//                        bundle.putString("DIRECTORIOACTUAL", "" + VariablesGlobales.getDirectorioactual());
-//                        bundle.putInt("NUMEROREGISTROACTUAL", VariablesGlobales.getRegistroactual());
 //
-//                        Intent i = new Intent(this, PanelComentarios.class);
-//                        i.putExtras(bundle);
 //
-//                        //startActivity(i);
-//                        startActivityForResult(i, CAPT_COMENTARIO_REQUEST_CODE);
 //
-//                    } catch (Exception e) {
-//                        mensajeT("Error al iniciar actividad de capturar comentario" + e.getMessage(), msgLargo);
-//                        // Toast.makeText(getApplicationContext(), "Error al iniciar actividad de capturar comentario" + e.getMessage(), Toast.LENGTH_LONG).show();
-//                    }
 //
 //                } else
-//                    mensajeT("Alerta de Comentario\n" + "Cuenta ya esta\n" + "Facturada en el sistema\n", msgMedio);
-//                //Toast.makeText(getApplicationContext(), "Alerta de Comentario\n" + "Cuenta ya esta\n" + "Facturada en el sistema\n", Toast.LENGTH_LONG).show();
-//                infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-//                visualizarInformacionCliente(0);
-//                cerrarArchivosFacturacion();
 //                break;*/
 //            case R.id.capturar_novedad_lect:
-//                mensajeNovedad = "CUENTA NUEVA";
-//                // Log.e("error", "novedad 1");
-//                adicionarNovedad(1, 0);
-//                break;
 //            case R.id.modificar_nro_digitos:
 //                // proceso de cambio de digitos
-//                VariablesGlobales.datodebusqueda = "";
 //
-//                Bundle bundle = new Bundle();
 //
-//                bundle.putString("DIRECTORIOACTUAL", "" + VariablesGlobales.getDirectorioactual());
-//                bundle.putInt("NUMEROREGISTROACTUAL", VariablesGlobales.getRegistroactual());
 //
-//                Intent di = new Intent(this, ModuloCambioDigitos.class);
-//                di.putExtras(bundle);
 //
-//                startActivity(di);
 //
-//                abrirArchivosDeFacturacion();
-//                infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-//                if (!VariablesGlobales.datodebusqueda.trim().equals("")) {
-//                    infoRegistroSalida.settablaRegistroSalida_informe("CAMBIO DIGITOS " + VariablesGlobales.datodebusqueda.trim());
-//                    infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
-//                }
 //
-//                infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-//                visualizarInformacionCliente(0);
-//                cerrarArchivosFacturacion();
-//                break;
 //            case R.id.buscar_cliente:    // realizar la busqueda del cliente
-//                ejecutarBusquedaCliente();
-//                break;
 //            case R.id.habilitar_impresora:// Ax: solo la deshabilita o habilita, si no esta conectada trata de conectarse
 //
-//                if (!conn) break;
 //
-//                abrirArchivosDeFacturacion();
 //
-//                if (VariablesGlobales.habilitadaimpresora == 0) { //Ax: puede que solo se haya deshabilitado
 //
-//                    String conectadoa = "";
 //
-//                    ImpresoraStatusMsg("Impresora habilitada ?");
-//                    VariablesGlobales.habilitadaimpresora = 1;
-//                    imagenPrinter.setImageResource(R.drawable.impresora);
 //
 //                } else { //Ax: solo la deshabilito
-//                    ImpresoraStatusMsg("Impresora Deshabilitada! x");
-//                    VariablesGlobales.habilitadaimpresora = 0;
-//                    imagenPrinter.setImageResource(R.drawable.imagen_prin_apagada);
-//                }
 //
-//                infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-//                visualizarInformacionCliente(0);
-//                cerrarArchivosFacturacion();
-//                break;
 //
 //            case R.id.cambiar_impresora: //Ax: antes puerto_comunicacion  //Ax: todo
 //
-//                if (!conn) break; //Si se esta conectado
 //
-//                abrirArchivosDeFacturacion(); //Ax:?
 //
-//                if (!VariablesGlobales.bDiscoveryStarted) {
 //
-//                    String conectadoa = "";
 //
-//                    if (VariablesGlobales.btPrintService.getState() != btPrintFile.STATE_DISCONNECTED && VariablesGlobales.btPrintService.getState() != btPrintFile.STATE_IDLE) {
-//                        conectadoa = utils.ReadLine(logPrint);
-//                    }
-//                    VariablesGlobales.bDiscoveryStarted = true;
 //                    // Lanza DeviceListActivity para ver dispositivos y escanear
 //
-//                    Bundle bundlei = new Bundle();
-//                    bundlei.putString("conectadoa", conectadoa);
-//                    Intent serverIntent = new Intent(this, DeviceListActivity.class);
-//                    serverIntent.putExtras(bundlei);
 //
-//                    startActivityForResult(serverIntent, VariablesGlobales.REQUEST_CONNECT_DEVICE);
-//                }
 //
-//                infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-//                visualizarInformacionCliente(0);
-//                cerrarArchivosFacturacion();
-//                break;
 ////            case R.id.ejecurar_impresion_lote:     ENERCA NO
 ////
 ////                // Impresion en Lotes
@@ -9256,62 +7712,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 ////                break;
 //            case R.id.configurar_preImpreso_fact:  //Configuracion lineas de impresion
 //
-//                Bundle bundlei = new Bundle();
-//                bundlei.putString("directorioactual", VariablesGlobales.directorioactual);
-//                bundlei.putInt("indicador", sinBarSence);
-//                Intent i = new Intent(this, ModuloConfigFormatoImpresion.class);
-//                i.putExtras(bundlei);
-//                startActivityForResult(i, CONFIGFORMATIMP_REQUEST_CODE);
-//                break;
 //
 //            case R.id.estadistica_proceso:
-//                try {
-//                    Bundle bundle2 = new Bundle();
-//                    bundle2.putString("aforador", lector);
-//                    bundle2.putString("directorioActual", VariablesGlobales.directorioactual);
-//                    bundle2.putString("nombrePredio", variables.getNombrepredio());
-//                    bundle2.putString("terminal", terminal);
-//                    Intent intent = new Intent(this, ResumenEstadistico.class);
-//                    intent.putExtras(bundle2);
-//                    startActivity(intent);
 //
-//                } catch (Exception e) {
-//                    mensajeT("Error al iniciar actividad de Resumen Estadistico" + e.getMessage(), msgLargo);
-//                }
-//                break;
 //
 //            //case R.id.ayuda_ubicacion_GPS: //[enerca] No mandan coordenadas se deshabilita
-//            //Bundle bundleg = new Bundle();
-//            // bundleg.putString("lactitud", infoClienteEntrada.gettablaEntradaClientes_CORDENADAX().trim());
-//            // bundleg.putString("longitud", infoClienteEntrada.gettablaEntradaClientes_CORDENADAY().trim());
-//            // Intent inten = new Intent(this, ActGPS.class);
-//            // inten.putExtras(bundleg);
-//            //startActivityForResult(inten, ACTGPS_REQUEST_CODE);
-//            //break;
 //
 //            case R.id.utilidades:
-//                try {
-//                    Intent myIntent = new Intent(this, FechayHora.class);
-//                    startActivity(myIntent);
-//                } catch (Exception ex) {
-//                    mensajeT("Error al iniciar actividad de Utilidades" + ex.getMessage(), msgLargo);
-//                }
-//                break;
 //            case R.id.enviar_facturacion_gprs:
 //                //validar conexion y mandar registros en recamara
-//                // Log.e("error", "enviogprs11 ");
-//                if (procesandoenvioenHilos == 0) {
 //
-//                    Bundle bundlex = new Bundle();
-//                    bundlex.putString("directorioactual", VariablesGlobales.directorioactual);
-//                    Intent it = new Intent(this, ModuloConsultaNoEnviados.class);
-//                    it.putExtras(bundlex);
-//                    // Log.e("error", "enviogprs10 " + VariablesGlobales.directorioactual);
-//                    startActivityForResult(it, CONSULTNONVIADS_REQUEST_CODE);
-//                } else {
-//                    mensajeT("El sistema esta en proceso de envio de datos po HILOS al servidor,\n No se permite realizar este proceso", msgMedio);
-//                }
-//                break;
 //
 ////            case R.id.mensajes:   //Ax: se une con la dfe abajo //ENERCA NO
 ////                //mensajeT("FUNCION INHABILITADA");
@@ -9325,58 +7735,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 ////                break;
 //
 //            case R.id.procesar_reenvio_gprs: //Ax: copia backup y lo convierte en enviogprs //788
-//                // Log.e("error", "enviogprs1 ");
-//                File Archivo1 = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOSGPRS.SDA");
-//                File Archivo2 = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA");
 //
-//                if (Archivo1.exists() || Archivo2.exists()) {
 ////ojo con esto esta funcionando mal
-//                    if (Archivo1.length() == 0) Archivo1.delete();
-//                    if (Archivo2.length() == 0) Archivo2.delete();
 //
-//                    mensajeT("Aun hay archivos por enviar de EnviosGPRS, \n intente enviarlos primero", msgLargo);
-//                } else {
-//                    File ArchivoBK = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/BKENVIOSGPRS.SDA");
 //
-//                    if (ArchivoBK.exists()) {
-//                        try {
-//                            if (utils.CrearCopia(ArchivoBK.getAbsolutePath(), Archivo1.getAbsolutePath())) {
 //
-//                                if (ArchivoBK.delete()) {
 //
-//                                    envioFacturacionHilos(); //Ax: nuevo, se envia de una para evitar posibles errores
-//                                    mensajeT("Copia terminada, puede reintentar envio ", msgLargo);
-//                                } else {
-//                                    if (ArchivoBK.exists()) Archivo1.delete();
-//                                    mensajeT("Error en la copia, intente de nuevo", msgLargo);
 //                                }  //utils.ModificarArchivo(ArchivoBK.getAbsolutePath(), Archivo1.getAbsolutePath(), "M", 293, 294);//Ax: ya no se usa, no se deben enviar M's en esta reconstruccion, el ws verifica si ya existe
-//                            } else {
-//                                mensajeT("Error al crear Copia", msgLargo);
-//                            }
-//                        } catch (Exception ex) {
-//                            mensajeT("Error no se pudo hacer copia de Backup... " + ex, msgLargo);
-//                        }
 //                    } else
-//                        mensajeT("No existe BKEnviosGPRS para realizar este proceso", msgLargo);
-//                }
-//                break;
 //
 //            case R.id.evaluar_noEnviadas_gprs: //EVALUAR NO ENVIADAS GRPS //7811
 //
-//                AlertDialog.Builder builder2 = new AlertDialog.Builder(this);
-//                builder2.setTitle("ALERTA EVALUAR ENVIOS");
-//                builder2.setMessage("DESEA EVALUAR SI TODAS SUS LECTURAS FUERON ENVIADAS? ");
 //
-//                builder2.setIcon(R.drawable.gss_logo40x40);
 //
 //                builder2.setPositiveButton("Si", new DialogInterface.OnClickListener() {
-//                    public void onClick(DialogInterface dialog, int which) {
-//                        ValidarNoEnviados();
-//                    }
-//                });
-//                builder2.show();                // fin del proceso de reimpresion
-//                limpiarMedidores();
-//                break;
 //
 ////            case R.id.censo_Por_Supervision: //CENSO POR SUPERVISION
 ////                if (nivelOperador.equals("S") && nombreRuta().contains("99999"))
@@ -9394,8 +7766,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 //
 //            case R.id.liquidacion_automatica:
 //
-//                MostrarAlertDialog("ALERTA!", "DESEA INICIAR PROCESO \n[SI]AUTOMATICO \n[NO] MANUAL", "liquidacionautomatica");
-//                break;
 //
 ////            case R.id.certificar_Postal: //CERTIFICAR POSTAL
 ////
@@ -9414,77 +7784,28 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 //            //nuevo para enviar las fotos
 //            case R.id.enviar_fotos:
 //
-//                if (procesandoenvioenHilos == 0) {
-//                    EnviarFotos();
 //                    //aqui enviar fotos
-//                } else {
-//                    mensajeT("El sistema esta en proceso de envio de datos por HILOS al servidor,\n No se permite realizar este proceso", msgMedio);
-//                }
-//                break;
 //
 //            case R.id.Activar_WIFI:
-//                try {
-//                    WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-//
-//                    if (wifiManager.isWifiEnabled()) {
-//                        wifiManager.setWifiEnabled(false);
-//                        Toast.makeText(getApplicationContext(), "Se ha Apagado el WIFI (X)", Toast.LENGTH_SHORT).show();
-//                    } else {
-//                        wifiManager.setWifiEnabled(true);
-//                        Toast.makeText(getApplicationContext(), "Se ha ENCENDIDO el WIFI (✓)", Toast.LENGTH_SHORT).show();
-//                    }
 //
 //
-//                } catch (Exception ex) {
-//                    mensajeT("Error al Activar WIFI \n" + ex.getMessage(), msgLargo);
-//                }
-//                break;
+//
 //
 //            //nuevo para mostrar el mapa
 //            case R.id.mapa:
-//                if (!infoClienteEntrada.gettablaEntradaClientes_INFORMACIONADICIONAL().substring(213, 233).trim().equals("")) {
-//                    Bundle bundleM = new Bundle();
-//                    bundleM.putString("lon", infoClienteEntrada.gettablaEntradaClientes_INFORMACIONADICIONAL().substring(213, 233).trim());
-//                    bundleM.putString("lat", infoClienteEntrada.gettablaEntradaClientes_INFORMACIONADICIONAL().substring(234, 254).trim());
-//                    Intent itM = new Intent(this, MapsActivity.class);
-//                    itM.putExtras(bundleM);
-//                    startActivityForResult(itM, MAPA);
-//                } else {
-//                    Toast.makeText(getApplicationContext(), "Esta cuenta no tiene coordenadas registradas", Toast.LENGTH_SHORT).show();
-//                }
 //                //  aqui
-//                break;
 //            case R.id.volver:
-//                try {
-//                    if (myThread.isAlive()) {
-//                        myThread.interrupt();
-//                    }
-//                } catch (Exception ex) {
-//                    salirse = true;
-//                }
-//                // Log.e("error", "hace el back 2");
-//                finish();
-//                break;
 //
 //            case R.id.tomar_foto:
-//                capturaImagenFotografica();
-//                break;
-//        }
-//        return super.onOptionsItemSelected(item); //tools
-//    }
 
     private void GuardarBackup() {
-
         try {
-
             File fileName;
-            // Log.e("error3", "ruta file1 " + variables.removableStoragePath);
             if (!variables.removableStoragePath.equals("") && new File(variables.removableStoragePath).isDirectory()) {
                 fileName = new File(variables.removableStoragePath + "/BACKUPLECTURAS" + nombreBackup + ".SDA");
             } else {
                 fileName = new File(VariablesGlobales.directorioBackUp + "/BACKUPLECTURAS" + nombreBackup + ".SDA");
             }
-
 
             if (!fileName.exists()) {
                 fileName.createNewFile();
@@ -9505,7 +7826,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoRegistroSalida.abrir_TablaRegistroSalida(registroSda);
             }
         } catch (Exception ex) {
-            // Log.e("error3", "error file " + ex.getMessage());
             utils.Log(logfile, "[MenuDeLiquidacion]GuardarBackup: " + ex.getMessage());
         }
     }
@@ -9539,7 +7859,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         if (novedades) {
-
             String in = VariablesGlobales.directorioactual + "/DATOSDESALIDA/NOVEDADES.SDA";
             String out = VariablesGlobales.directorioactual + "/DATOSDESALIDA/NOVEDADES" + serialPDA + ".SDA";
             if (Enviar_CertPostal_Censo_Aforos_Novedades_1(in, out, 180, 181)) {
@@ -9576,7 +7895,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         if (cont < 1) {
-
             if (procesandoenvioenHilos_CPCAN == 1) {
                 //se comenta por peticion del cliente  mensajeT("No hay archivos por enviar, envio ocupado", msgCorto);
             } else {
@@ -9593,24 +7911,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
             procesandoenvioenHilos_CPCAN = 1;
             metodo = "ENVIOCERTPOSTLCENSOAFORONOVEDADS"; //Ax: esta parte de la facturacion en hilos es manejeda en una tarea paralela
-//            AsyncCallWS task = new AsyncCallWS();
-//            task.execute("");//Ax: continua aqui, en AsyncCallWS.doinback...
             TaskHelper.execute(new AsyncCallWS(), metodo);
         }
-
     }
 
     public boolean comprobarconexiones(boolean mostrarmsg) {
-        // Log.e("error", conexionGPRSActiva + " variables " + procesandoenvioenHilos_CPCAN + " " + procesandoenvioenHilos);
         if (conexionGPRSActiva == 0 || procesandoenvioenHilos_CPCAN == 1 || procesandoenvioenHilos == 1 || banderaWsOcupado) {
-
             if (!mostrarmsg) return false;
 
-//            if (conexionGPRSActiva == 0) {
-//                //se comenta por peticion     mensajeT("conexion GPRS Inactiva", msgCorto);
-//            } else {
-//                //se comenta por peticion      mensajeT("Otros envios en proceso", msgCorto);
-//            }
             return false;
         }
         return true;
@@ -9628,7 +7936,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     private boolean Enviar_CertPostal_Censo_Aforos_Novedades_1(String ArchivoEntrada, String ArchivoEnviado, int desde, int hasta) {//Ax: este metodo se cambio por la clase 'generica' lee-> crea-> sobreescribe-> envia-> sobreescribe-> borra
 
         try {
-
             Generica gen = new Generica();
             gen.setOriginalFile(ArchivoEntrada);
             gen.setNuevoFile(ArchivoEnviado);
@@ -9641,13 +7948,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             } else {
                 msg = gen.WriteFileByPos("NO", "EE", true); //Busca 'No' y sobreescribe 'EE' y crea archivo por enviar. EE es estado temporal enviando...
             }
-            // Log.e("error", "novedades " + msg);
             if (msg == null) return false;
 
             if (msg.equals("1")) {
                 return true; //Se creo y puede enviar
             } else {
-
                 if (gen.nuevoFile.length() < 4) {
                     gen.nuevoFile.delete();//Ax: revisar, a veces no se borra
                 }
@@ -9657,9 +7962,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
                 procesandoenvioenHilos_CPCAN = 0;
             }
-
         } catch (Exception ex) {
-            // Log.e("error", "error envio nov " + ex.getMessage());
             mensajeT("Problemas al crear archivo" + ArchivoEnviado, msgLargo);
             utils.Log(logfile, "Enviar_CertPostal_Censo_Aforos_Novedades_1; " + ex.getMessage());
             procesandoenvioenHilos_CPCAN = 0;
@@ -9675,7 +7978,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             ArrayList filestoZip = new ArrayList();
 
             for (String doc : Archivos_CPCAN) {
-
                 if (!doc.equals("")) {
                     File fdoc = new File(doc);
                     filestoZip.add(fdoc);
@@ -9703,7 +8005,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             metodo = "ENVIOCERTPOSTLCENSOAFORONOVEDADS"; //esto se hace para que en el onpostejecute valla a esta que fue la inicial
 
             return resp;
-
         } catch (Exception ex) {
             utils.Log(logfile, "Enviar_CertPostal_Censo_Aforos_Novedades_2; " + ex.getMessage());
             procesandoenvioenHilos_CPCAN = 0;
@@ -9719,7 +8020,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         try {
             for (String doc : Archivos_CPCAN) {
-
                 if (doc.equals("")) continue;
 
                 int desde = 0;
@@ -9733,7 +8033,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     desde = 180;
                     hasta = 181;
                     temp += " Novedades.\n ";
-
                 } else if (doc.toLowerCase().contains("certificado")) {
                     desde = 234;
                     hasta = 236;
@@ -9778,48 +8077,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         procesandoenvioenHilos_CPCAN = 0;
         Archivos_CPCAN = null;
     }
-    /*private String AvanzarLecturas(){
-        String resp = "";
-        try{
-            Log.e("INFO","llamoatomarfoto: " + llamoatomarfoto + "|exitoImagen: " + exitoImagen + "|finalizolectura: " + finalizolectura);
-            if((llamoatomarfoto == 1 && exitoImagen == 1 && finalizolectura == 1) || (llamoatomarfoto == 0 && exitoImagen == 0 && finalizolectura == 1)){
-                if ((variables.direcciondelectura == variables.haciaadelante)) {
-                    if (avanzarRegistro() == 0) {
-                        retrocedeRegistro();
-                    }
-                } else {
-                    if (retrocedeRegistro() == 0) {
-                        avanzarRegistro();
-                    }
-                }
-
-                variables.numdigitos = 0;
-
-                if (indicadorManual == 0) {
-                    if (VariablesGlobales.totalprediosleidos == infoClienteEntrada.getTotal_TablaEntradaClientes()) {
-                        mensajeT("AAA. Proceso de Lecturas concluido ", msgLargo);
-                        visualizarInformacionCliente(3);
-                    } else
-                        visualizarInformacionCliente(0);
-                }
-                finalizolectura = 0;
-                llamoatomarfoto = 0;
-                exitoImagen = 0;
-
-                fotoynovedad = false;
-                ventanaConsumo = false;
-
-                limpiarMedidores();
-                if (indicadorManual == 0) {
-                    txtElectura.setText("");
-                }
-            }
-        }catch (Exception ex){
-            Log.e("INFO","AvanzarLecturas|Error -> " + ex.getMessage());
-            resp = "AvanzarLecturas|Error|" + ex.getMessage();
-        }
-        return resp;
-    }*/
 
     //validar lo leido contra el backup de enviados y si no esta ahi reproducir dicho registro
     private String ValidarNoEnviados() {
@@ -9834,21 +8091,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     Archivo1.delete();
                 } else {
                     dialogloading.dismiss();
-                    /*mensajeT("Aun Existen Registros sin Enviar\nPor favor enviarlos antes de esta verificacion\n"
-                            + VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOSGPRS.SDA", msgLargo);*/
                     msg = "Aun Existen Registros sin Enviar\nPor favor enviarlos antes de esta verificacion\n"
                             + VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOSGPRS.SDA";
                     return msg;
                 }
             }
 
-            //File Archivo2 = new File(VariablesGlobales.directorioactual + "/DatosDeSalida/EnviosGPRSHilos.SDA");
             File Archivo2 = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA");
 
             if (Archivo2.exists()) {
                 dialogloading.dismiss();
-                /*mensajeT("Aun Existen Registros sin Enviar\nPor favor enviarlos antes de esta verificacion\n"
-                        + VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA", msgLargo);*/
                 msg = "Aun Existen Registros sin Enviar\nPor favor enviarlos antes de esta verificacion\n"
                         + VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA";
                 return msg;
@@ -9858,13 +8110,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             if (!ArchivoNoEnviadosF.exists()) {
                 try {
-                    /*mensajeT("Aun No Existe Backup de Envios...Se buscara si hay cuentas leidas sin enviar", msgMedio);*/
-
                     ArchivoNoEnviadosF.createNewFile();
                 } catch (Exception e) {
                     dialogloading.dismiss();
                     utils.Log(logfile, "[MenuDeLiquidacion]ValidarNoEnviados(), error Creando " + ArchivoNoEnviadosF.getAbsolutePath());
-                    //mensajeT("Error al crear BkEnviosGPRS.", msgCorto);
                     msg = "Error al crear BkEnviosGPRS.";
                     return msg;
                 }
@@ -9885,7 +8134,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 try {
                 VariablesGlobales.registroactual = 1;
                 while (VariablesGlobales.registroactual <= infoRegistroSalida.getTotal_TablaRegistroSalida()) {
-
                     int leerinfo = leerInformacionUsuario(1);
                     if (leerinfo == 0) {
                         msg = "Alerta archivos corruptos\n" + "El Codigo de Cuenta son Diferentes-\n" + "Verificar Archivos de Entrada.\n" + "infoClienteEntrada.cuenta: " +
@@ -9901,20 +8149,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             if (!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("F")) {
                                 //esta cuenta esta diferente y se requiere imprimir
                                 if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("L") && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("N") && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")) {
-                                    //mensajeT("Esta cuenta: " + infoClienteSalida.gettablaClienteSalida_CUENTA() + " no se ha Liquidado  ni Facturado Se procesara lo que falta...\n VERIFIQUE QUE LA IMPRESORA ESTA ENCENDIDA", msgLargo);
                                     //no hacerlo ya que si no liquido fue porque tenia razon de critica o buscar manera de indicar proceso finalizado victor LiquidarEImprimir();
                                 }
                             }
                             Log.e("INFO", "ValidarNoEnviados | Cuenta: " + infoRegistroSalida.gettablaRegistroSalida_CUENTA() + " | Consecutivo: " + infoRegistroSalida.gettablaRegistroSalida_CONSECUTIVO());
-                            // Log.e("Buscar error", "Buscar la cuenta " + infoRegistroSalida.gettablaRegistroSalida_CUENTA());
                             misenvios.BuscarSecuencial_EnvioGPS(infoRegistroSalida.gettablaRegistroSalida_CUENTA(), infoRegistroSalida.gettablaRegistroSalida_NROCONTADOR(), infoRegistroSalida.gettablaRegistroSalida_CONSECUTIVO());
                             buscarcuentasgps(infoRegistroSalida.gettablaRegistroSalida_CUENTA(), infoRegistroSalida.gettablaRegistroSalida_CONSECUTIVO());
                             //.substring(0, 6
                             Log.e("INFO", "ValidarNoEnviados | encontro_EnvioGPS: " + misenvios.encontro_EnvioGPS);
 
-                            // Log.e("Buscar error", String.format("Buscar la cuenta " + infoRegistroSalida.gettablaRegistroSalida_CUENTA() + "La encontro en: " + misenvios.encontro_EnvioGPS));//String.format("",
                             if (misenvios.encontro_EnvioGPS == 0) {
-
                                 LeidasNoenviadas++;
                                 misenvios.Cerrar_EnvioGPS();
                                 //este es el proceso de entrar a grabr la informacion en el archivo de envios ya que no se han enviado
@@ -9948,7 +8192,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 //abrir de nuevo el archivo enviados backup
                                 misenvios.archivo_EnvioGPS = ArchivoNoEnviadosF.getAbsolutePath();
                                 misenvios.abrir_EnvioGPS(misenvios.archivo_EnvioGPS);
-
                             }
                         } else {
                             //almacenar cuentas problema
@@ -9966,7 +8209,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     variables.clienteactual = clienteGuardado;
                     variables.contadoractual = contadorGuardado;
                 }
-
             }
             limpiarMedidores();
             msg = "VALIDACION REALIZADA";
@@ -9975,11 +8217,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             utils.Log(logfile, "[MenuDeLiquidacion]ValidaNoEnviados|ERROR|" + e.getMessage());
             return "ERROR: " + e.getMessage();
         }
-
     }
 
     public void mensajeAdm(Activity activity) {
-
         dialogloading = new Dialog(activity);
         dialogloading.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialogloading.setCancelable(false);
@@ -10012,37 +8252,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     break;
                 }
             }
-
         } catch (Exception e) {
             Log.e("ERROR", "[BuscarCuentasGps()] Error: " + e.getMessage());
             utils.Log(logfile, "[BuscarCuentasGps()] Error: " + e.getMessage());
         }
     }
 
-    //nuevo proceso de reimprimir en la recuperacion
-    private void LiquidarEImprimir() {
-        int alterno;
-
-        for (; ; ) {
-            alterno = VariablesGlobales.registroactual;
-            VariablesGlobales.registroactual = alterno;
-
-            leerInformacionUsuario(1);
-            visualizarInformacionCliente(0);
-
-            procesoDeLiquidacionEImpresion(1);
-            break;
-        }
-        variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";Recupero cuenta a Imprimio;" + getPhoneDate() + " " + getPhoneHour();
-        escribeResumenTiempo(variableResumenLiquidacion);
-
-        VariablesGlobales.registroactual = alterno;
-        leerInformacionUsuario(1);
-        visualizarInformacionCliente(0);
-    }
-
     public void capturaImagenFotografica() {
-        //abrirArchivosDeFacturacion();
         // esto si vamos a registrar si la foto se tomo o no se tomo
         Log.e("INFO","[MenuDeLiquidacion](capturaImagenFotografica)cod_cuentaUlt_foto: " + infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim());
         // Desde el menú siempre se permite nueva foto, incluso si ya tomó OCR
@@ -10052,8 +8268,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("INFO","1 - SETEA EL VALOR DE yaTomoFotoOcr: " + yaTomoFotoOcr);
         }
         ejecutarProcesoDeFoto(cod_cuentaUlt_foto.trim() + "_" + mesUlt_foto.trim(), 1, tipoFotoDigital, 0, "", 1);
-        // Log.e("error", "entra en este1");
-        //cerrarArchivosFacturacion();
     }
 
     public void capturaImagenFotograficaII() {
@@ -10061,7 +8275,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void visualizarPredioLeido() {
-
         if (variables.ultimoregistro < 1) {
             mensajeT("No existe un ultimo predio leido", msgMedio);
             return;
@@ -10081,16 +8294,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         builder.setPositiveButton("Reprocesar", new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
-
                 cerrarArchivosFacturacion();
             }
         });
 
         builder.setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
-
             @Override
             public void onClick(DialogInterface dialog, int which) {
-
                 VariablesGlobales.registroactual = alterno;
                 leerInformacionUsuario(1);
                 visualizarInformacionCliente(0);
@@ -10174,8 +8384,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void cerrarArchivosFacturacion() {
-
-        //infoCobrosLiquidados.Cerrar_TablaCobrosRealizados();
         infoClienteEntrada.Cerrar_TablaEntradaClientes();
         infoRegistroEntrada.Cerrar_TablaRegistroDeEntrada();
         infoMedidorEntrada.Cerrar_TablaMedidorEntrada();
@@ -10186,7 +8394,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void abrirArchivosPrincipales() {
-
         String mensaje = "";
 
         //Ax: cargar rutas de archivos y salir si falta uno solo!
@@ -10197,7 +8404,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         descripcionConcepto.setArchivo_TablaDescripcionConceptos(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/DES_CONC.TXT");
         infoMedidorEntrada.setArchivo_TablaMedidorEntrada(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/MEDIDOR.TXT");
         infoClienteEntrada.setArchivo_TablaEntradaClientes(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/CLIENTE.TXT");
-        // misRangos.setArchivo_TablaRangos(VariablesGlobales.directorioactual + "/DatosDeEntrada/RANGOS.TXT");
         infoRegistroSalida.setArchivo_TablaRegistroSalida(VariablesGlobales.directorioactual + "/DATOSDESALIDA/REGISTRO.SDA");
         medidorSalida.setArchivo_TablaContadorSalida(VariablesGlobales.directorioactual + "/DATOSDESALIDA/MEDIDOR.SDA");
         infoClienteSalida.setArchivo_TablaClienteSalida(VariablesGlobales.directorioactual + "/DATOSDESALIDA/CLIENTE.SDA");
@@ -10229,7 +8435,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                                 file = new File(tablaConvenio.getArchivo_TablaConvenios());
                                                 if (file.exists()) {
                                                     if (leerArchivosSecundarios() == 1) {
-
                                                         if (!abrirArchivosDeFacturacion() && errorFormatoRuta != null) {
                                                             cerrarArchivosFacturacion();
                                                             return; // plano con otro formato: ya se aviso, no se liquida
@@ -10250,12 +8455,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                                         try {
                                                             // if
                                                             // (serialPort1.IsOpen)
-                                                            // {
-                                                            // serialPort1.Close();
-                                                            // }
                                                         } catch (Exception e) {
                                                             mensajeT("No disponibilidad de puerto", msgMedio);
-                                                            // Toast.makeText(getApplicationContext(), "No disponibilidad de puerto", Toast.LENGTH_LONG).show();
                                                         }
                                                         cerrarProcesoFacturacion();
                                                     }
@@ -10265,7 +8466,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                                 mensaje = "No existe:\n" + descripcionConcepto.getArchivo_TablaDescripcionConceptos();
                                         } else
                                             mensaje = "No existe:\n" + tablaTarifa.getArchivo_TablaTarifas();
-
                                     } else
                                         mensaje = "No existe:\n" + anomaliaDeLectura.getArchivo_AnomaliaDeNoLectura();
                                 } else
@@ -10291,11 +8491,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void ejecutarResumen(int TipoResumen) {
-
         variables.clienteactual = VariablesGlobales.registroactual;
 
         if (VariablesGlobales.registroactual == 0) {
-            // VariablesGlobales.registroactual = 1;
             variables.clienteactual = 1;
         }
 
@@ -10306,14 +8504,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void seleccionMesFacturacion() {
-
         infoClienteEntrada.lectura_TablaEntradaClientes(1);
         String mesActual = variables.convertirMesLetras(infoClienteEntrada.gettablaEntradaClientes_mes());
         variables.mesactual = mesActual + " " + infoClienteEntrada.gettablaEntradaClientes_anio() + " " + mesActual + " " + infoClienteEntrada.gettablaEntradaClientes_anio();
     }
 
     private void inicializarVariablesSistema() {
-
         variables.mesenformato = "";
         variables.fechahoy = "";
         variables.terminal = "001";
@@ -10330,7 +8526,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int leerArchivosSecundarios() {
-
         tablaClaseServicio.setArchivo_TablaClaseServicio(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/CLASE_SE.TXT");// Ax: Abreviaturas
         municipio.setArchivo_TablaMunicipios(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/MUNICIP.TXT");
 
@@ -10345,12 +8540,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 mensajeT("Archivo No existe: " + municipio.getArchivo_TablaMunicipios(), msgLargo);
         } else
             mensajeT("Archivo No existe: " + tablaClaseServicio.getArchivo_TablaClaseServicio(), msgLargo);
-        // Toast.makeText(getApplicationContext(), "Archivo No existe: " + tablaClaseServicio.getArchivo_TablaClaseServicio(), Toast.LENGTH_LONG).show();
         return 0;
     }
 
     private void cerrarProcesoFacturacion() {
-
         try {
             cerrarArchivosFacturacion();
 
@@ -10369,18 +8562,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File archivo1 = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/EnviosGPRS.SDA");
 
             if (archivo1.length() > 0) {
-
                 if (comprobarconexiones(false)) {
                     envioFacturacionHilos();
                 }
-
             } else {
                 archivo1.delete();
             }
 
             // EBSA no usa novedades ni aforos (la captura de novedades esta comentada): no se arman ni se envian.
             envioHilos_CertPostal_Censo_Aforos_Novedades(false, false, true, true, true); //Se hace envio de "censo" "certificado",
-
         } catch (Exception e) {
             mensajeT("Problema cerrando Formulario de Lecturas", msgMedio);
             e.printStackTrace();
@@ -10391,7 +8581,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * Retorna la fecha actual en formato dd/MM/yyyy
      */
     private String getPhoneDate() {
-
         Calendar cal = new GregorianCalendar();
         Date date = cal.getTime();
         SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy"); //Ax. mes aparentemente ok
@@ -10401,7 +8590,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void limpiarMedidores() {
-
         nroContador1 = "";
         TipoEnergia1 = "";
         idContador1 = "";
@@ -10465,87 +8653,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         lecturaAnterior5 = "";
     }
 
-    /*private void txtLecturaActualKeyDown(String action) { //Ax: anteriormente (int actionId, KeyEvent event)  //String action
-
-        String texto = txtElectura.getText().toString().trim();
-
-        if (texto.length() == 0 || texto.equals(".") || texto.equals("-") || texto.equals("N")) {//Antes solo ""
-
-            if (lblpuntero.getText().toString().trim().substring(1, 9).equals("CONCLUIDO")) {
-
-                if (null != action && action.contains(" ")) {//Ax: anteriormente (null != event && event.getKeyCode() == KeyEvent.KEYCODE_M || event.getKeyCode() == KeyEvent.KEYCODE_MINUS)//(null != action && action.contains(" "))
-
-                    txtElectura.setText("");
-                    visualizarInformacionCliente(3);
-                    return;
-                }
-                visualizarInformacionCliente(4);
-                txtElectura.setText("");
-                return;
-            }
-            if (lblpuntero.getText().toString().trim().substring(1, 9).equals("TERMINADO")) {
-                visualizarInformacionCliente(3);
-                txtElectura.setText("");
-
-                nombreDeArchivo = VariablesGlobales.directorioactual + "/DatosDeEntrada/Leido.txt";
-
-                androidx.appcompat.app.AlertDialog.Builder builder = DialogosLectura.builder(this);
-                builder.setTitle("Terminar la facturación");
-                builder.setMessage("Leídos: " + VariablesGlobales.totalprediosleidos + " de "
-                        + infoClienteEntrada.getTotal_TablaEntradaClientes() + ". ¿Ya terminó la facturación de la ruta?");
-
-                builder.setPositiveButton("Terminar ruta", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-
-                        try {
-                            RandomAccessFile rFile = new RandomAccessFile(nombreDeArchivo, "rw");
-                            rFile.close();
-
-                        } catch (FileNotFoundException e) {
-                            e.printStackTrace();
-
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-
-                        cerrarProcesoFacturacion();
-                        return;
-                    }
-                });
-
-                builder.setNegativeButton("Seguir revisando", new DialogInterface.OnClickListener() {
-
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-
-                        // Toast.makeText(getApplicationContext(), "Boton No pulsado", Toast.LENGTH_SHORT).show();
-                    }
-                });
-                builder.show();
-            }
-
-            if (action.contains("N")) { //Ax: Si no hay nada en DIGITAR LECTURA y se presiona (N), se despliega el menu
-                getSupportActionBar().openOptionsMenu();
-            }
-
-            if (action.contains(" ")) { //Ax: Si no hay nada en DIGITAR LECTURA y se presiona espacio(_), se abre captura Imagenu
-                // capturaImagenFotografica();
-            }
-
-            if (action.contains(".")) {//Ax: Si no hay nada en DIGITAR LECTURA y se presiona punto(.), se va acaptura de anomalia
-                if (autorizacion()) {
-                    capturarAnomaliaTerreno();
-                }
-            }
-
-            if (action.contains("-")) {//Ax: Si no hay nada en DIGITAR LECTURA y se presiona guion (-), se  ejecuta Busqueda
-                ejecutarBusquedaCliente();
-            }
-        }
-    }*/
-
     private void capturarAnomaliaTerreno() {
-
         if (!entornoPermiteLiquidar()) {
             return;
         }
@@ -10563,7 +8671,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             //if (validarEstadoRegistro(VariablesGlobales.registroactual, "L") == 0
             //        || infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("")
             //        || infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().equals("L")) {
-
             if (evaluarCargaInstalada(0) > 0 ||
                     infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("Z") ||
                     infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("X") ||
@@ -10572,7 +8679,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     ) {
                 if (!infoRegistroSalida.gettablaRegistroSalida_LEIDO().trim().equals(""))
                     mensajeT("Cuenta ya esta Leida y Facturada \n" + "Prohibido\n" + "Modificar Factura\n", msgLargo);
-                    //  Toast.makeText(getApplicationContext(), "Cuenta ya esta Leida y Facturada \n" + "Prohibido\n" + "Modificar Factura\n", Toast.LENGTH_LONG).show();
                 else
                     mensajeT("A las cuentas Directas o Contratadas no se le incluye novedad en Lecturas solo indique continuar", msgMedio);
 
@@ -10596,17 +8702,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 medidorCero = false; // igual que al volver de ModuloDeAnomalias sin elegir
                             }
                         });
-
             } catch (Exception e) {
                 mensajeT("Error al abrir las causas de no lectura " + e.getMessage(), msgLargo);
-                //  Toast.makeText(getApplicationContext(), "Error al iniciar actividad de Anomalias" + e.getMessage(), Toast.LENGTH_LONG).show();
             }
 
             cerrarArchivosFacturacion();
-
         } catch (Exception e) {
             mensajeT("Error con el controlador en causa de no lectura", msgLargo);
-            //Toast.makeText(getApplicationContext(), "Error con el controlador en causa de no lectura", Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
     }
@@ -10622,8 +8724,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             } else {
                 mensajeT("Anomalia de \n" + "Lectura no existe en la tabla\n", msgLargo);
             }
-
-
         }
     }
 
@@ -10798,7 +8898,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * @param contenido cuerpo completo del dialogo (ya trae el mensaje); null = solo el mensaje.
      */
     public void MostrarAlertDialog(String titulo, String mensaje, final String NombreMetodo, String textoNo, String textoSi, View contenido) {
-
         final androidx.appcompat.app.AlertDialog.Builder builder = DialogosLectura.builder(MenuDeLiquidacion.this);
 
         builder.setTitle(titulo);
@@ -10809,9 +8908,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         builder.setPositiveButton(textoSi, new DialogInterface.OnClickListener() {
-
             public void onClick(DialogInterface dialog, int which) {
-
                 dialog.dismiss();
 
                 switch (NombreMetodo) { //Esto es para reusar este metodo 'MostrarAlertDialog' con mas llamados en 'NombreMetodo'
@@ -10840,14 +8937,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     case "adicionarNovedad":
                         banderaadicionarNovedad = 1;
-                        // Log.e("error", "novedad 2");
                         adicionarNovedad(2, 0);
                         banderaadicionarNovedad = 0;
                         break;
 
                     case "validarconexion":
                         conexionGPRSActiva = 1;
-                        // Log.e("error", "enviargprs");
                         envioFacturacionHilos();
                         break;
 
@@ -10875,17 +8970,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         VariablesGlobales.btPrintService.stop();
                         msgAdmon = "Liquidación automática";
                         mensajeAdm(MenuDeLiquidacion.this);
-                        //metodo = "liquidacionautomatica1";
                        // 1. RESUMEN_ENVIOSGPRS.TXT
                        // 2. RESUMEN_REGISTRO.TXT
                        // 3. RESUMEN_TABLADB.TXT
 
                         File ArchivoResumen = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/RESUMEN_ENVIOSGPRS.TXT");
                         if (ArchivoResumen.exists()) {
-                            //IncluirDatosEnModoAutomatico2(); // del menu
                             metodo = "liquidacionautomatica2";// del menu
                         } else {
-                            //IncluirDatosEnModoAutomatico();
                             ArchivoResumen = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/RESUMEN_REGISTRO.TXT");
                             if (ArchivoResumen.exists()) {
                                 metodo = "liquidacionautomatica1";// del men
@@ -10906,37 +8998,22 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("L")
                                 && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("N")
                                 && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")) {
-
-//                            if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("L")) {
-//                                EsSoloLectura = 1;
-//                            }
                             limpiarMedidores();
                             tiempoInactivolaImpresora = 0;
                             reimpresion_factura = true;
                             procesoDeLiquidacionEImpresion(3);
-
-//                            if (EsSoloLectura == 1) {
-//                                guardarEnvioGPRS(1);// se mandaria a guardar en el archivo de envio
-//                            }
                         } else
                             mensajeT("Predio NO se Imprime validar con el supervisor", msgLargo);
 
-//                        VariablesGlobales.registroactual = alterno;
-//                        leerInformacionUsuario(1);
-//                        visualizarInformacionCliente(0);
-//                        cerrarArchivosFacturacion();
 //                        // fin del proceso de reimpresion
-//                        limpiarMedidores();
                         break;
                 }
             }
         });
 
         builder.setNegativeButton(textoNo, new DialogInterface.OnClickListener() {
-
             @Override
             public void onClick(DialogInterface dialog, int which) {
-
                 dialog.dismiss();
 
                 switch (NombreMetodo) {
@@ -10958,7 +9035,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
                     case "adicionarNovedad":
                         banderaadicionarNovedad = -1;
-                        // Log.e("error", "novedad 3");
                         adicionarNovedad(1, 0);
                         banderaadicionarNovedad = 0;
                         break;
@@ -11033,7 +9109,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
                     case "adicionarNovedad":
                         banderaadicionarNovedad = -1;
-                        // Log.e("error", "novedad 3");
                         adicionarNovedad(1, 0);
                         banderaadicionarNovedad = 0;
                         break;
@@ -11086,32 +9161,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
 //        builder.setOnDismissListener(new DialogInterface.OnDismissListener() {
 //            @Override
-//            public void onDismiss(DialogInterface dialogInterface) {
-//                dialogInterface.dismiss();
-//                switch (NombreMetodo){
 //                    case "procesoDeLiquidacionEImpresion20":
-//                        ventanaConsumo = false;
 //
-//                        if (reimpresion_factura) {
-//                            reimpresion_factura = false;
-//                            VariablesGlobales.registroactual = alterno;
-//                            leerInformacionUsuario(1);
-//                            visualizarInformacionCliente(0);
-//                            cerrarArchivosFacturacion();
-//                            limpiarMedidores();
-//                        }
 //
-//                        procesarLectura3();
-//                        break;
-//                }
-//            }
-//        });
 
         builder.create().show();
     }
 
     private int ingresarAnomaliaNoLectura(int consumoafacturar, String causaact) {
-
         int registros;
         int regactual;
         String causa2 = "";
@@ -11134,7 +9191,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             ++promreal;
 
         if (parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_INTENTOS()) > 5) {
-
             if (indicadorManual == 0) {
                 mensajeT("Numero de Intentos\n ya fueron ejecutadas\nAcceso no permitido", msgMedio);
             }
@@ -11149,7 +9205,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         if (indicadorManual == 1) {
-
             String causa = "";
 
             if (parseStringToInteger(causaact) > 0) {
@@ -11170,7 +9225,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         }
 
-
         tomarFechaSistema(medidorSalida.gettablaContadorSalida_FECHALECTURA(), medidorSalida.gettablaContadorSalida_HORALECTURA());
         medidorSalida.settablaContadorSalida_Fechalectura(variables.amd);
         medidorSalida.settablaContadorSalida_HORALECTURA(variables.hm);
@@ -11190,7 +9244,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         infoClienteSalida.settablaClienteSalida_INDFACTURACION("L");
         variables.estado = "5";
 
-        // Log.e("error", "anomailia " + anomaliaDeLectura.getanomaliaDeNoLectura_FACTURAPROMEDIO().charAt(0));
         if (infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim().equals(""))
             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("0");
 
@@ -11198,9 +9251,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             case 'L':
 
                 infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("0");
-              /*  if (infoRegistroEntrada...gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))
-                    infoClienteSalida.settablaClienteSalida_consumo3("0");
-                else*/
                 if (!infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R"))
                     infoClienteSalida.settablaClienteSalida_consumo2("0");
                 else
@@ -11208,7 +9258,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 break;
             case 'C':
-                // Log.e("error", " ingresa anomailia ");
 
                 if (infoClienteEntrada.gettablaEntradaClientes_cargainstalada().trim().length() == 0)
                     infoClienteEntrada.settablaEntradaClientes_cargainstalada("0");
@@ -11220,7 +9269,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) == 1) {
                     if (String.format("%1$1s", infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()).equals("1")) {
-
                         if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT")) {
                             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger("" + (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) + variables.ejecutarAjusteUnidades(Double.parseDouble(infoMedidorEntrada.gettablaMedidorEntrada_lecturacorte().trim())))));
                         }
@@ -11234,7 +9282,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
 
                     //  if (infoRegistroEntrada...gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))
-                    //      infoClienteSalida.settablaClienteSalida_consumo3("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));
                     //  else
                     if (!infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R"))
                         infoClienteSalida.settablaClienteSalida_consumo2("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));
@@ -11263,7 +9310,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoRegistroEntrada.settablaRegistroDeEntrada_Consumopromediocliente("" + promedio);
 
                 if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) == 1) {
-
                     if (infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim().equals("1")) {
                         if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))
                             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger((Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) + variables.ejecutarAjusteUnidades(Double.parseDouble(infoMedidorEntrada.gettablaMedidorEntrada_lecturacorte().trim()))) + ""));
@@ -11276,7 +9322,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.settablaRegistroSalida_consumotomado("" + parseStringToInteger(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente()));
                     }
                     //  if (infoRegistroEntrada...gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))
-                    //     infoClienteSalida.settablaClienteSalida_consumo3("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));
                     // else
                     if (!infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R"))
                         infoClienteSalida.settablaClienteSalida_consumo2("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));
@@ -11292,7 +9337,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))
                             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger((Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) + Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())) + ""));//* parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral())
                         infoRegistroSalida.settablaRegistroSalida_consumotomado("" + parseStringToInteger("" + (Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())* parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()))));// * * parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral())
-
                     }
                     String datover=  infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()+"-- "+infoClienteEntrada.gettablaEntradaClientes_Bimestral();
                     if (!infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R"))
@@ -11324,7 +9368,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoClienteSalida.settablaClienteSalida_consumo2("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));
                     else
                         infoClienteSalida.settablaClienteSalida_consumo1("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));
-
                 } else {
                     if (infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim().equals("1")) {
                         if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))
@@ -11335,7 +9378,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     } else {
                         infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger(((Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) + Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediosector().trim()))) + ""));// * * parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral())
                         infoRegistroSalida.settablaRegistroSalida_consumotomado("" + parseStringToInteger("" + (Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediosector().trim())* parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()))));//* parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral())
-
                     }
                     if (!infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R"))
                         infoClienteSalida.settablaClienteSalida_consumo2("" + parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_CONSUMOTOMADO()));//* parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())
@@ -11373,7 +9415,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void ejecutarBusquedaCliente() {
-
         try {
             VariablesGlobales.datodebusqueda = "";
             VariablesGlobales.tipodebusqueda = 0;
@@ -11385,17 +9426,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             startActivityForResult(intent, BUSQUEDA_REQUEST_CODE);
 
 //            if (!VariablesGlobales.datodebusqueda.equals("")) // realizar Busqueda
-//                buscarCuentaMedidor(VariablesGlobales.datodebusqueda.trim(), 0);
-
         } catch (Exception e) {
             mensajeT("Problema en el modulo de busqueda", msgMedio);
-            //Toast.makeText(getApplicationContext(), "Problema en el modulo de busqueda", Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
     }
 
     private int buscarCuentaMedidor(String medidor, int modeloBusqueda) {
-
         int ultimoregistro;
 
         abrirArchivosDeFacturacion();
@@ -11405,7 +9442,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (VariablesGlobales.tipodebusqueda == 2) {  //Ax: se cambia esta logica ya que la clase modulo de busqueda no es igual a la original
             // incluir aqui que se encontro el registro del la cuenta
             if (!buscarApuntadorCliente(medidor)) {
-                //infoClienteEntrada.buscarSecuencialeclient(medidor, 1);
                 infoMedidorEntrada.setEncontro_TablaMedidorEntrada(0);//infoClienteEntrada.getTotal_TablaEntradaClientes()
             } else {
                 infoMedidorEntrada.setEncontro_TablaMedidorEntrada(parseStringToInteger(miApuntador.getapuntadorCliente_APUNTADOR()));
@@ -11427,12 +9463,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             registrarResultadoBusqueda(true, false);
             visualizarInformacionCliente(0);
-            //imagenNoExistePredio.setVisibility(ImageView.INVISIBLE);
             cerrarArchivosFacturacion();
             // planear toda la entrega por este lado
             if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E") && !variables.impresora.equals("LE4") && !variables.impresora.trim().equals("") && !variables.impresora.trim().equals("001")) {
                 realizarEntregaPredio();
-                //  txtInformeEscrito.setText("Entregado => " + medidor);
                 variables.impresora = "   ";
             }
         } else {
@@ -11440,10 +9474,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             leerInformacionUsuario(1);
             variables.impresora = "   ";
 
-            //  txtInformeEscrito.setText("No existe: " + medidor);
             registrarResultadoBusqueda(false, false);
             mensajeT("No existe: " + medidor, msgMedio);
-            //imagenNoExistePredio.setVisibility(ImageView.VISIBLE);
             cerrarArchivosFacturacion();
         }
         return (0);
@@ -11479,34 +9511,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         // /se debe de incluir aqui el proceso si es entrega
-      /*se comenta  if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E") || VariablesGlobales.getTipoDeRuta().trim().equals("E")) {
-            // realizar proceso de entrega
-            if (!variables.impresora.substring(0, 2).equals("LE") && infoRegistroSalida.gettablaRegistroSalida_COMENTARIO1().trim().equals("")) {
-                mensajeT("NO SE HA LEIDO \nEL CODIGO DE BARRAS\n" + VariablesGlobales.obligabarras, msgMedio);
-                txtLecturaActual.setText("");
-                txtLecturaActual.requestFocus();
-                return false;
-            }
-
-            activaLectorBarras = false;
-            abrirArchivosDeFacturacion();
-
-            if (validarEstadoRegistro(VariablesGlobales.registroactual, "L") == 0) {
-
-                txtLecturaActual.setText(reemplazarDatos(txtLecturaActual.getText().toString()));
-
-                validarEstadoCliente(variables.clienteactual, false, "E");
-                procesarLectura(0, 0, "", "99");
-                banderaCuentaContratada = 0;
-            } else
-                mensajeT("Error De ENTREGA\n" + "Cliente ya ENTREGADO\n" + "PROSIGA CON LA PROXIMA CUENTA", msgLargo);
-
-            activaLectorBarras = true;
-            cerrarArchivosFacturacion();
-            txtLecturaActual.setText("");
-            txtLecturaActual.requestFocus();
-            return true;
-        }*/
         return false;
     }
 
@@ -11532,7 +9536,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int irPrimerRegistro() {
-
         int tmpreg = VariablesGlobales.registroactual;
 
         VariablesGlobales.registroactual = 0;
@@ -11556,7 +9559,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     @SuppressLint("NewApi")
     private void txtLecturaActualKeyPress(int actionId) {
-
         if (!txtElectura.getText().toString().matches("^[0-9]*$")) {
             txtElectura.setText("");
             return;
@@ -11570,12 +9572,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
         Log.e("INFO", "fecha-proceso: " + VariablesGlobales.fechaproceso);
 
-       /* if (!verificarConfSistema(VariablesGlobales.fechaproceso) && !lector.trim().equals("432")) {
-            utils.Log(logfile, "[MenuDeLiquidacion] verificarConfSistema() | " + msg_val);
-            mostrarDialogoAlerta("Advertencia", msg_val);
-            return;
-        }*/
-
         if (lblpuntero.getText().toString().trim().substring(1, 9).equals("TERMINADO")) {
             visualizarInformacionCliente(3);
             txtElectura.setText("");
@@ -11588,33 +9584,25 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     + infoClienteEntrada.getTotal_TablaEntradaClientes() + ". ¿Ya terminó la facturación de la ruta?");
 
             builder.setPositiveButton("Terminar ruta", new DialogInterface.OnClickListener() {
-
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
-
                     try {
                         RandomAccessFile writer = new RandomAccessFile(nombreDeArchivo, "rw");
                         writer.close();
 
                         cerrarProcesoFacturacion();
                         return;
-
                     } catch (FileNotFoundException e) {
-
                         e.printStackTrace();
-
                     } catch (IOException e) {
-
                         e.printStackTrace();
                     }
                 }
             });
 
             builder.setNegativeButton("Seguir revisando", new DialogInterface.OnClickListener() {
-
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
-
                 }
             });
             builder.show();
@@ -11628,24 +9616,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         // /se debe de incluir aqui el proceso si es entrega
         if (VariablesGlobales.getTipoDeRuta().trim().equals("E")) {//infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")
 
-//            abrirArchivosDeFacturacion();  //Ax esto se paso en el onactivityforesult
-//            infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-//            cerrarArchivosFacturacion();
-
             // realizar proceso de entrega
-          /*secomenta  if (!variables.impresora.substring(0, 2).equals("LE") && infoRegistroSalida.gettablaRegistroSalida_COMENTARIO1().trim().equals("")) {// Ax: [CaptCom01]
-                mensajeT("NO SE HA LEIDO \nEL CODIGO DE BARRAS\n" + VariablesGlobales.obligabarras, msgMedio);
-                // Toast.makeText(getApplicationContext(), "NO SE HA LEIDO \nEL CODIGO DE BARRAS\n" + VariablesGlobales.obligabarras, Toast.LENGTH_LONG).show();
-                txtLecturaActual.setText("");
-                txtLecturaActual.requestFocus();
-                return;
-            }*/
 
             activaLectorBarras = false;
             abrirArchivosDeFacturacion();
 
             if (validarEstadoRegistro(VariablesGlobales.registroactual, "L") == 0) {
-
                 valorLeidoFactura = "" + (Double.parseDouble(VariablesGlobales.minimovalorentrega.trim()) + 1);//
                 validarEstadoCliente(variables.clienteactual, false, "E");
                 if (!puedeContinuarConTomaLectura()) return;
@@ -11662,16 +9638,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             txtElectura.setText("");
             return;
         } else {
-            //String Dato = txtLecturaActual.getText().toString();
             if (txtElectura.getText().toString().length() == 0)// || txtLecturaActual.getText().toString().length() == 1
             {
                 abrirArchivosDeFacturacion();
                 if ((!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals(" ")) && (!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("L")) && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().equals("L")) {
                     mensajeT("Error al Facturar\n" + "Cliente liquidado\n" + "y facturado\n" + "no se puede tomar lectura\n", msgLargo);
-                    // Toast.makeText(getApplicationContext(), "Error al Facturar\n" + "Cliente liquidado\n" + "y facturado\n" + "no se puede tomar lectura\n", Toast.LENGTH_SHORT).show();
 
                     txtElectura.setText("");
-                    // e.Handled = true;
                     cerrarArchivosFacturacion();
                     return;
                 }
@@ -11695,19 +9668,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             }
                         }
 
-                        // Log.e("error", "cta directa2");
                         MostrarAlertDialog(titulo, mensaje, "ProcesarLectura", textoNo, "Liquidar medida", cuerpoDialogoCliente(null, mensaje));
                     }
                     return;
                 }
                 cerrarArchivosFacturacion();
-
             } else {
-
                 if (actionId == 6 || actionId == 5) {//Axx 5  6  //Ax. antes tenia adiionado ...&& event.getKeyCode() == KeyEvent.KEYCODE_ENTER 555
 
                     // AQUI DEBEMOS PONER EL CONTROL DEL CODIGO DE BARRAS
-                    // Log.e("error", "obliga fotos " + variables.impresora + " xxx " + VariablesGlobales.obligabarras);
                     if (VariablesGlobales.obligabarras.trim().equals("1") && !variables.impresora.substring(0, 2).equals("LE")
                             && infoRegistroSalida.gettablaRegistroSalida_COMENTARIO1().trim().equals("")) {
                         mensajeT("NO SE HA LEIDO \nEL CODIGO DE BARRAS\n" + VariablesGlobales.obligabarras, msgMedio);
@@ -11717,10 +9686,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     activaLectorBarras = false;
                     abrirArchivosDeFacturacion();
-                    // Log.e("error"," llenar val "+validarEstadoRegistro(VariablesGlobales.registroactual, "L"));
 
                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "L") == 0) {
-
                         txtElectura.setText(reemplazarDatos(txtElectura.getText().toString()));
                         //Kimberly nuevo
                         if (variables.evaluarConServicio(infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim()) == 0  || String.format("%1$1s", infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()).equals("1")
@@ -11731,46 +9698,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 // Dialogo en la misma ventana (antes Activity AlertaCuentaD + onActivityResult 6685):
                                 // no se sale de la liquidacion ni se pierden apuntadores.
                                     if (infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim().equals("1")) {
-                                        //  alertasCuentasD("MEDIDOR RETIRADO\n" + "[SI] LIQUIDAR MEDIDA\n[NO]APLICAR NOVEDAD?");
                                         MostrarAlertDialog("Medidor retirado", "¿Cómo registra este medidor?", "ProcesarCuentaDirecta",
                                                 "Aplicar novedad", "Liquidar medida", cuerpoDialogoCliente(null, "¿Cómo registra este medidor?"));
-                                        // MostrarAlertDialog("ALERTA DE RETIRASOS", "MEDIDOR RETIRADO\n" + "[SI] LIQUIDAR MEDIDA\n[NO]APLICAR NOVEDAD?", "procesarLectura2");
-                                        // RespuestaPreguntaPro = MessageBox.Show("MEDIDOR RETIRADO\n" + "[SI] LIQUIDAR MEDIDA\n[NO]APLICAR NOVEDAD?", "ALERTA DE RETIRASOS", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                                     } else {
-                                        // alertasCuentasD("CARGA DIRECTA\n" + "[SI] LIQUIDAR MEDIDA \n \n[NO] PROCESAR NOVEDAD");
                                         MostrarAlertDialog("Carga directa", "¿Cómo registra esta cuenta?", "ProcesarCuentaDirecta",
                                                 "Procesar novedad", "Liquidar medida", cuerpoDialogoCliente(null, "¿Cómo registra esta cuenta?"));
                                     }
                                     variables.estado = "3";
-
-
-
                             }
-
-                           /* if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("") && !infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("99") && !infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("97"))
-                                if (infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("26") || infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("21") || infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("28") || infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim().equals("31")) {
-
-                                    infoRegistroSalida.settablaRegistroSalida_causadenolectura(infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim());
-
-
-                                } else if (!String.format("%1$2s", infoRegistroEntrada.getTablaRegistroDeEntrada_critica1().trim()).replace(" ", "0").equals("07")
-                                        && !String.format("%1$2s", infoRegistroEntrada.getTablaRegistroDeEntrada_critica2().trim()).replace(" ", "0").equals("07")
-                                        && !String.format("%1$2s", infoRegistroEntrada.getTablaRegistroDeEntrada_critica3().trim()).replace(" ", "0").equals("07")
-                                        && !String.format("%1$2s", infoRegistroEntrada.getTablaRegistroDeEntrada_critica4().trim()).replace(" ", "0").equals("07")
-                                        && !String.format("%1$2s", infoRegistroEntrada.getTablaRegistroDeEntrada_critica5().trim()).replace(" ", "0").equals("07")) {
-                                    infoRegistroSalida.settablaRegistroSalida_causadenolectura("7");
-                                }
-
-                            variables.lactual = 0;
-                            //variables.estado = "3";
-                            variables.nveces = 1;
-                            Log.e("error", "ind fact 1");
-                            infoClienteSalida.settablaClienteSalida_INDFACTURACION("L");
-
-                            VariablesGlobales.totallecturas++;
-                            infoRegistroSalida.settablaRegistroSalida_lecturatomada(String.format("%1$10s", txtLecturaActual.getText().toString().trim()).replace(" ", "0"));
-                            Log.e("error", "lectura tomada " + infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA());
-                            infoRegistroSalida.settablaRegistroSalida_leido(variables.estado);*/
                         } else {
                             if (!puedeContinuarConTomaLectura()) return;
 
@@ -11806,7 +9741,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             procesarLectura(1, 0, lecturaIngresada, "XY");
                         }
                         //-----------------------------------------------------------
-                        // Log.e("error", "ventana consumo " + ventanaConsumo);
                         if (ventanaConsumo) return;
                     } else
                         mensajeT("Error De Facturacion\n" + "Cliente ya Facturado\n" + "Reimprima o prosiga con el proceso \n" + "de facturacion \n", msgLargo);
@@ -11838,7 +9772,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     public boolean yaEnvioFotografiaActual = false;
 
     private int procesarLectura(int indlectura, int primero, String lecturaact, String causaact) {
-
         if (!entornoPermiteLiquidar()) {
             return 0;
         }
@@ -11862,7 +9795,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     "-" + lecturaact;
             escribeResumenTiempo(variableResumenLiquidacion);
 
-
             tomarFechaSistema(medidorSalida.gettablaContadorSalida_FECHALECTURA(), medidorSalida.gettablaContadorSalida_HORALECTURA());
             medidorSalida.settablaContadorSalida_Fechalectura(variables.amd);
             medidorSalida.settablaContadorSalida_HORALECTURA(variables.hm);
@@ -11871,21 +9803,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             if ((parseStringToInteger(horaactual) < 100) || (parseStringToInteger(horaactual) > 2350)) {
                 if (variables.espc == 0) {
-                  /*  if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E"))
-                        mensajeT("Error Horario \n" + "Hora no permitida para ENTREGAR facturas\n" + "Consulte con el Supervisor\n", msgLargo);
-                    else
-                        mensajeT("Error Horario Facturacion\n" + "Hora para el proceso no Permitida\n" + "Consulte con el Supervisor\n", msgLargo);
-                    return (0);*/
                 }
             }
-
-            // variables.diashoy = (int) (variables.calcularNumerodeDias(medidorSalida.gettablaContadorSalida_FECHALECTURA()));
 
             if (variables.diasdecobro == 0)
                 variables.diasdecobro = 1;
 
             if (indlectura == 1) {
-
                 if (variables.evaluarConServicio(infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim()) == 0 ||
                         String.format("%1$1s", infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()).equals("1"))// evaluarCargaInstalada(variables.consumoactual) > 0 ||
                 {
@@ -11899,9 +9823,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     //validar antes no estaba
                     infoClienteSalida.settablaClienteSalida_INDFACTURACION("L");
                     infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
-
                 } else {
-                    //  Log.e("error",indicadorManual+" evaluar "+evaluarLecturaRegistro(primero, variables.nveces, variables.lactual, variables.estado, lecturaact, variables.consumoactual));
                     Log.e("errors", "evaluar registro " + indicadorManual);
 
                     if (!infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim().equals("R") || infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim().equals("") || infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R")) {//estaba en N
@@ -11926,7 +9848,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     return 0;
                                 }
                             }
-
                     }
                     //validar antes no estaba
                     infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
@@ -11950,12 +9871,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 Log.e("error", lecturaact.trim() + " lectura tomada " + infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA());
                 infoRegistroSalida.settablaRegistroSalida_leido(variables.estado);
             } else {
-
                 if ((!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals(" ")) && (!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("L"))) {
-
                     if (indicadorManual == 0) {// nuevo para cuando se le da automatico si esta en 1
                         mensajeT("Error en facturacio\nCuenta ya esta registrada\ncomo facturada", msgLargo);
-                        // Toast.makeText(getApplicationContext(), "Error en facturacio\nCuenta ya esta registrada\ncomo facturada",                                Toast.LENGTH_LONG).show();
                         return 0;
                     }
                 }
@@ -11969,9 +9887,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     } else {
                         variables.estado = "5";
                         tomacausa = 1;
-
                     }
-                //}
                 variables.nveces++;
                 VariablesGlobales.totallecturas++;
                 infoRegistroSalida.settablaRegistroSalida_leido(variables.estado);
@@ -11985,7 +9901,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             tomarFechaSistema(medidorSalida.gettablaContadorSalida_FECHALECTURA(), medidorSalida.gettablaContadorSalida_HORALECTURA());
             infoRegistroSalida.settablaRegistroSalida_fechalectura(variables.amd);
             infoRegistroSalida.settablaRegistroSalida_horalectura(variables.hm);
-
 
             medidorSalida.settablaContadorSalida_Fechalectura(variables.amd);
             medidorSalida.settablaContadorSalida_HORALECTURA(variables.hm);
@@ -12032,7 +9947,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("0");
 
             if (tomacausa == 0) {
-
                 if (infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim().length() == 0)
                     infoRegistroEntrada.settablaRegistroDeEntrada_Factormultipicacion("1");
 
@@ -12044,17 +9958,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a procesarLiquicadionCortado()");
                     procesarLiquicadionCortado();
                     escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de procesarLiquicadionCortado()");
-
                 } else {
-
                     infoRegistroSalida.settablaRegistroSalida_consumotomado("" + (int) (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim())));
-                    //Log.e("error", "inicia ejecutarsumatoriae 3");
                     variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-1.3 ;" + getPhoneDate() + "-" + getPhoneHour() +
                             "-" + lecturaact;
                     escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a ejecutarSumatoriaConsumoACobrar()");
                     ejecutarSumatoriaConsumoACobrar();
                     escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de ejecutarSumatoriaConsumoACobrar()");
-                    //Log.e("error", "inicia finaliza sumatoria 3.1");
                 }
             }
 
@@ -12072,8 +9982,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             marcarCritica(android.R.color.transparent);
 
             if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().trim().equals("")) {
-                // infoClienteSalida.settablaClienteSalida_INDFACTURACION("L");
-                //  escribirTablasSalida();
             }
 
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-1.5 ;" + getPhoneDate() + "-" + getPhoneHour() +
@@ -12086,25 +9994,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             mesUlt_foto = infoClienteEntrada.gettablaEntradaClientes_mes().trim();
 
             if (infoRegistroSalida.gettablaRegistroSalida_LEIDO().equals("2") && (infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT"))) {
-
                 if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E"))
 
                     if (indicadorManual == 0)
 
                         if (!yaEnvioFotografiaActual) {
                             yaEnvioFotografiaActual = true;
-                            //ejecutarProcesoDeFoto(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_mes().trim(), 1, tipoFotoDigital, 1, "", 1);
                             Log.e("error", "entra en este2");
                             DebeTomarFotografia = 1;
                             Log.e("error", "ingresa aqi E2");
                         }
                 // nuevo si entra por aqui y es un consumo bajo
-               /* if (parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()) < parseStringToInteger(VariablesGlobales.consumoauditoria) && parseStringToInteger(VariablesGlobales.consumoauditoria) > 0) {
-
-                    if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E"))
-                        requierenovedad = 1;
-                }*/
-
             } else {
                 // proceso nuevo de novedades fotos para entrega
                 // validar nuevo para las anomalias q piden lectura
@@ -12127,7 +10027,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 yaEnvioFotografiaActual = true;
                                 DebeTomarFotografia = 1;
                                 Log.e("error", "entra en este3");
-                                //ejecutarProcesoDeFoto(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_mes().trim(), 1, tipoFotoDigital, 1, "", 1);
                             }
                         }
                         if ((!infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("")
@@ -12153,36 +10052,23 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                         && !terminal.trim().equals("868995078034628")
                                 ) {
                                     // EBSA no usa novedades: el modulo de Caqueta (ModuloCaptNovLect) ya no se abre.
-                                    // adicionarNovedad(2, fuePromediado);
                                     Log.e("error", "requiere novedad 1 (no aplica EBSA)");
                                 }
                             }
                             //se comenta   requierenovedad = 1;
                         }
                     }
-
-
                 } else
                     // fin e inicio del proceso entrega a certificar
-                  /*if (infoClienteEntrada.getTablaEntradaClientes_obliganovedad().trim().equals("S"))
-                        if (MODO.equals("")) {
-                            Log.e("error", "requiere novedad 2 " + String.format("%1$2s", infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim()).replace(" ", "0"));
-                            if (!String.format("%1$2s", infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim()).replace(" ", "0").equals("07"))//&&
-                                adicionarNovedad(2, fuePromediado);
-                            Log.e("error", "requiere novedad 2");
-                            //se comenta requierenovedad = 1;
-                        }*/
                 if (variables.obligafotos.trim().equals("1") )// || infoClienteEntrada.getTablaEntradaClientes_obliganovedad().trim().equals("S")
                     if (MODO.equals("")) {
                         if (!yaEnvioFotografiaActual) {
                             yaEnvioFotografiaActual = true;
                             Log.e("error", "entra en este4");
                             DebeTomarFotografia = 1;
-                            //ejecutarProcesoDeFoto(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_mes().trim(), 1, tipoFotoDigital, 1, "", 1);
                         }
                     }
             }
-
 
             // EBSA: una desviacion (lectura que no es consumo normal ni bajo, sin causal) lleva informe obligatorio
             // antes de la foto, como la causal. Se pide aqui, antes de liquidar y de armar el envio (procesarLectura3),
@@ -12192,7 +10078,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 return 0;
             }
             continuarProcesarLectura(DebeTomarFotografia, lecturaact);
-
         } catch (NumberFormatException ex) {
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ERROR PROCESAR LECTURA-1.8 ;" + getPhoneDate() + "-" + getPhoneHour() +
                     "-" + lecturaact;
@@ -12204,7 +10089,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             limpiarMedidores();
             txtElectura.setText("");
-
         } catch (Exception e) {
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ERROR PROCESAR LECTURA-1.9 ;" + getPhoneDate() + "-" + getPhoneHour() +
                     "-" + lecturaact;
@@ -12254,9 +10138,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a tomoLectura()");
             tomoLectura();
             escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de tomoLectura()");
-            //descomentar ULTIMOMEDIDORLEIDO = infoRegistroEntrada.gettablaRegistroDeEntrada_nrocontador();
-            // ultimaMARCALEIDO = infoRegistroEntrada.gettablaRegistroDeEntrada_MARCA();
-
 
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-1.7 ;" + getPhoneDate() + "-" + getPhoneHour() +
                     "-" + lecturaact;
@@ -12329,7 +10210,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int procesarLectura2() {
-
         try {
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-2_1 ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion);
@@ -12343,7 +10223,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         && !terminal.trim().equals("868995078034628")
                 ) {
                     // EBSA no usa novedades: el modulo de Caqueta (ModuloCaptNovLect) ya no se abre.
-                    // adicionarNovedad(2, fuePromediado);
                 }
                 escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de adicionarNovedad()");
             }
@@ -12358,13 +10237,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             resultado = validarEstadoCliente(variables.clienteactual, false, "L");
             variableTomarDatosLectura = false;
 
-
             if (resultado == 0 || infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")) {
-
                 if (!infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("")) {
                     //se comenta   fotoynovedad = true;
                 }
-
 
                 valorLeidoFactura = "0";
                 VariablesGlobales.totalprediosleidos++;
@@ -12381,7 +10257,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     rFile.getFD().sync(); // que un apagon no lo deje en ceros
                     rFile.close();
                 } catch (IOException ioe) {
-
                     try {
                         if (archivoValidador.exists())
                             archivoValidador.delete();
@@ -12393,9 +10268,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 if (!infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("L") && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("N")
                         && !infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E") && !nombreRuta().equals("9999999")) {
-
                     if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) > 0 && Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim()) > 0) {
-
                         if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim()) < Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) / 2) {
                             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger("" + variables.ejecutarAjusteUnidades(parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()))));
                         } else {
@@ -12410,7 +10283,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             }
                             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + (parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) + ConsumoAcumulado));
                         } else {
-                            // infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO(infoClienteSalida.gettablaClienteSalida_CONSUMO3().trim());
                         }
                     }
 
@@ -12475,7 +10347,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         digitos4 = "";
                         criticaPDA4 = "";
                         lecturaAnterior4 = "";
-
                     } else {
                         Log.e("error", "entra a tratar de imprimir ");
                         variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-2_4 ;" + getPhoneDate() + "-" + getPhoneHour();
@@ -12488,7 +10359,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 Log.e("errors", "entra al return 2");
                 if (ventanaConsumo) return (0);
                 procesarLectura3();//procesarlectura2
-
             } else {
                 variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-2_5 else;" + getPhoneDate() + "-" + getPhoneHour();
                 escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a visualizarInformacionCliente() registro actual: " + resultado);
@@ -12501,8 +10371,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 } else
                     visualizarInformacionCliente(0);
             }
-
-
         } catch (NumberFormatException ex) {
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ERROR PROCESAR LECTURA-2_6 ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion);
@@ -12610,7 +10478,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private int procesarLectura3() {
-
         // EBSA: en consumo alto con factura impresa, el tecnico digita el "Total Consumo" que salio en la factura antes
         // de seguir. Se hace aqui, antes de armar el envio, para que una verificacion fallida salga marcada (VCONS).
         if (requiereVerificarConsumoImpreso()) {
@@ -12618,7 +10485,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             return 0;
         }
         try {
-
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-3 ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion + "  Entra a procesarLectura3");
 
@@ -12627,7 +10493,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             verificaBarrasCuenta = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim();
             if (indicadorManual == 0) {
-
                 if (VariablesGlobales.habilitadaimpresora != 0) {
                     if (infoClienteEntrada.gettablaEntradaClientes_tipoultimopago().trim().equals("R")) { //Ax: si es rural activar lector de codigo de barras
                         verificaBarras = true;
@@ -12645,7 +10510,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             //Proceso de foto y anomalia que viene desde  procesoDeLiquidacionEImpresion
             if (fotoynovedad) {
-
                 if (indicadorManual == 0) {
                     fotoynovedad = false;
                     Log.e("error", "novedad 5");
@@ -12657,7 +10521,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             && !terminal.trim().equals("868995078034628")
                     ) {
                         // EBSA no usa novedades: el modulo de Caqueta (ModuloCaptNovLect) ya no se abre.
-                        // adicionarNovedad(2, 0);
                         escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de adicionarNovedad()");
                     }
                     cod_cuentaUlt_foto = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim();
@@ -12682,10 +10545,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (VariablesGlobales.obligafotos.trim().equals("1") || infoClienteEntrada.gettablaEntradaClientes_tipoultimopago().trim().equals("R")) {
                     if (indicadorManual == 0)
                         Log.e("error", "entra aqui 6.o");
-                    //   ejecutarProcesoDeFoto(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_mes().trim(), 1, tipoFotoDigital, 0, "", 1);
                 }
-
-
             }
             //--------------------------------------------------------------------------
             File archivoValidador = new File(VariablesGlobales.directorioactual + "/DatosDeSalida/ValidadorImpresion.SDA");
@@ -12698,7 +10558,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de limpiarMedidores()");
 
             validarEstadoCliente(variables.clienteactual, true, "L");
-
 
             String fechalectura = "";
             String altitudReportada = "";
@@ -12724,7 +10583,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().substring(2, 4) + ":" +
                         infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().substring(4, 6);
             } else {
-
                 Calendar calendar = Calendar.getInstance();
 
                 String dia = calendar.get(Calendar.DAY_OF_MONTH) + "";
@@ -12801,7 +10659,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
             }
 
-
             //****
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-3 ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a guardarEnvioGPRSNuevo()");
@@ -12848,9 +10705,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             //aqui nuevo metodo para validar
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-3 ;" + getPhoneDate() + "-" + getPhoneHour();
-           /* escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a escribirReactiva40()");
-            escribirReactiva40();
-            escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de escribirReactiva40()");*/
             //------------------------------
 
             // se incluye un nuevo metodo para certificar los cleintes con postales
@@ -12867,18 +10721,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de GuardarBackup()");
             }
 
-
             if (debeEntregarCarta() && indicadorManual == 0) {
                 entrega_carta = 1;
                 variableResumenLiquidacion = "Entra a entregar carta por" + infoRegistroSalida.gettablaRegistroSalida_COMENTARIO2() + "||" + infoClienteSalida.gettablaClienteSalida_IMPRESORA().trim();
                 escribeResumenTiempo(variableResumenLiquidacion);
-
             }
             variableResumenLiquidacion = "----------------------------------------------------------------------------------";
             escribeResumenTiempo(variableResumenLiquidacion);
             /* AQUI ES DONDE CAMBIA DE CLIENTE*/
             if (entrega_carta == 0) {
-
                 if ((variables.direcciondelectura == variables.haciaadelante)) {
                     if (avanzarRegistro() == 0) {
                         retrocedeRegistro();
@@ -12898,42 +10749,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     } else
                         visualizarInformacionCliente(0);
                 }
-
             } else {
-                //msgEntregaCarta("MENSAJE DE ADM","DEBE ENTREGAR CARTA AL USUARIO");
                 mensajeAdmCnf(MenuDeLiquidacion.this, "Entregue la carta al usuario antes de seguir.", "Entregar carta al usuario", 1);
                 imprimirLabelRetencion();
             }
             //----------------------------------------------------------------------------------
-            /*if ((variables.direcciondelectura == variables.haciaadelante)) {
-                if (avanzarRegistro() == 0) {
-                    retrocedeRegistro();
-                }
-            } else {
-                if (retrocedeRegistro() == 0) {
-                    avanzarRegistro();
-                }
-            }
-
-            variables.numdigitos = 0;
-
-            if (indicadorManual == 0) {
-                if (VariablesGlobales.totalprediosleidos == infoClienteEntrada.getTotal_TablaEntradaClientes()) {
-                    mensajeT("AAA. Proceso de Lecturas concluido ", msgLargo);
-                    visualizarInformacionCliente(3);
-                } else
-                    visualizarInformacionCliente(0);
-            }*/
-
-
-
-            /*finalizolectura = 1;
-            variableResumenLiquidacion = "----------------------------------------------------------------------------------";
-            escribeResumenTiempo(variableResumenLiquidacion);
-            /*metodo = "AvanzarLecturas";
-            TaskHelper.execute(new AsyncCallWS(), metodo);*/
-            //AvanzarLecturas();//procesarLectura3
-
         } catch (NumberFormatException ex) {
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ERROR PROCESAR LECTURA-3 ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion);
@@ -12950,13 +10770,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             noactforesult = true;
         }
 
-        /*fotoynovedad = false;
-        ventanaConsumo = false;
-
-        limpiarMedidores();
-        if (indicadorManual == 0) {
-            txtElectura.setText("");
-        }*/
         return (0);
     }
 
@@ -13067,7 +10880,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void ejecutarCertificacion(int tipo) {
-
         if (tipo == 0) {
             Bundle bundlei = new Bundle();
             bundlei.putString("ciclo", infoClienteEntrada.gettablaEntradaClientes_Ciclo());
@@ -13097,23 +10909,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void guardarEnvioGPRSRegistradores() {
-
         if (!nroContador1.trim().equals("")) {
-
             guardarDatosAEnviarNuevo(nroContador1, idContador1, lecturaTomada1, causadenolectura1, nrocontadordb, lecturaModificada11,
                     lecturaModificada21, digitos1, criticaPDA1,
                     lecturaAnterior1, misenvios.total_EnvioGPS, TipoEnergia1);//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida1);
         }
 
         if (!nroContador2.trim().equals("")) {
-
             guardarDatosAEnviarNuevo(nroContador2, idContador2, lecturaTomada2, causadenolectura2, nrocontadordb, lecturaModificada12,
                     lecturaModificada22, digitos2, criticaPDA2,
                     lecturaAnterior2, misenvios.total_EnvioGPS,TipoEnergia1 );//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida2);
         }
 
         if (!nroContador3.trim().equals("")) {
-
             guardarDatosAEnviarNuevo(nroContador3, idContador3, lecturaTomada3, causadenolectura3, nrocontadordb, lecturaModificada13,
                     lecturaModificada23, digitos3, criticaPDA3,
                     lecturaAnterior3, misenvios.total_EnvioGPS, TipoEnergia1);//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida3);
@@ -13123,12 +10931,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     lecturaModificada24, digitos4, criticaPDA4,
                     lecturaAnterior4, misenvios.total_EnvioGPS, TipoEnergia1);//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida4);
         }
-       /* if (!nroContador5.trim().equals("")) {
-
-            guardarDatosAEnviarNuevo(nroContador5, idContador5, lecturaTomada5, causadenolectura5, intentos5, lecturaModificada15,
-                    lecturaModificada25, digitos5, criticaPDA5,
-                    lecturaAnterior5, misenvios.total_EnvioGPS, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida5);
-        }*/
     }
 
     private void guardarEnvioGPRSNuevo(int procedimiento) {
@@ -13141,14 +10943,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
 
             if (!nroContador2.trim().equals("")) {
-
                 guardarDatosAEnviarNuevo(nroContador2, idContador2, lecturaTomada2, causadenolectura2,
                         nrocontadordb, lecturaModificada12, lecturaModificada22, digitos2,
                         criticaPDA2, lecturaAnterior2, misenvios.total_EnvioGPS, TipoEnergia1);//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida2);
             }
 
             if (!nroContador3.trim().equals("")) {
-
                 guardarDatosAEnviarNuevo(nroContador3, idContador3, lecturaTomada3, causadenolectura3,
                         nrocontadordb, lecturaModificada13, lecturaModificada23, digitos3,
                         criticaPDA3, lecturaAnterior3, misenvios.total_EnvioGPS, TipoEnergia1);//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida3);
@@ -13158,10 +10958,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         lecturaModificada24, digitos4, criticaPDA4,
                         lecturaAnterior4, misenvios.total_EnvioGPS, TipoEnergia1);//, infoClienteEntrada.gettablaEntradaClientes_Cuenta(),TipoMedida4);
             }
-
         } catch (Exception ex) {
             Log.e("ERROR", "[MenuDeLiquidacion] guardarEnvioGPRSNuevo(): " + ex);
-
         } finally {
             encolarLiquidacion();
         }
@@ -13245,7 +11043,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 causadenolectura =causadenolectura.substring(1,3);
             Log.e("INFO", "guardarDatosAEnviarNuevo | infoClienteSalida.lector: " + infoClienteSalida.gettablaClienteSalida_LECTOR().trim());
             if (!infoClienteSalida.gettablaClienteSalida_LECTOR().trim().equals("")) {
-
                 if (infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().trim().equals("") || infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().trim().equals("000000")) {
                     Calendar calen = Calendar.getInstance();
                     String hora = calen.get(Calendar.HOUR) + "";
@@ -13279,9 +11076,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 misenvios.setEnvioGPS_causadenolectura(causadenolectura);//InfoRegistroSalida.SREGISTCAUSADENOLECTURA.Trim().PadLeft(2, '0');
                 if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("")) {
                     misenvios.setEnvioGPS_descanomalia("LECTURA EXITOSA");
-
-
-
                 } else {
                     anomaliaDeLectura.setEncontro_AnomaliaDeNoLectura(0);
                     //nuevo para cambiar lacausa 40 por la 18solo para registrarlo
@@ -13290,9 +11084,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     temp40 = String.format("%1$10s", temp40).replace(" ", "0");
 
 //SE HACE EL AJUSTE PARA LAS CUENTAS NO NORMALIZADAS QUE SE RETIENEN CON CONSUMO ALTO MAYOR A 1000KV NOSE FACTURO PERO SE IDENTIFICA
-                   /* if (causadenolectura == "40" && parseStringToInteger(temp40) > 1000) {
-                        misenvios.setEnvioGPS_causadenolectura("18");
-                    }*/
                     if (anomaliaDeLectura.abrir_AnomaliaDeNoLectura(anomaliaDeLectura.getArchivo_AnomaliaDeNoLectura())) {
                         anomaliaDeLectura.Buscarbinariocausanl(infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim());
                         anomaliaDeLectura.Cerrar_AnomaliaDeNoLectura();
@@ -13332,9 +11123,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 misenvios.setEnvioGPS_comentario(temp1);
 
-                //misenvios.setEnvioGPS_desccomentario("Version 26.01.14.1");//"se cambia el24.11.29.1 29 del 22 Con Comentario";variables.datodebusqueda
                 misenvios.setEnvioGPS_desccomentario(VariablesGlobales.versionApp);
-                //misenvios.setEnvioGPS_MARCALEIDO("Vers260114.1");//ultimaMARCALEIDO.trim()
                 // MARCALEIDO mide 12: "Ver0.0.1-261013" (15) dejaba la linea de ENVIOGPRS en 583 y se rechazaba
                 // (la lectura no quedaba para envio). Sin el prefijo "Ver" cabe completa: "0.0.1-261013".
                 misenvios.setEnvioGPS_MARCALEIDO(VariablesGlobales.versionApp); // version completa: MARCALEIDO ahora es de 15
@@ -13348,7 +11137,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().substring(2, 4) + ":" +
                                     infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().substring(4, 6));
                 } else {
-
                     Calendar calendar = Calendar.getInstance();
 
                     String dia = calendar.get(Calendar.DAY_OF_MONTH) + "";
@@ -13379,7 +11167,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 misenvios.setEnvioGPS_primermedidor(infoClienteSalida.gettablaClienteSalida_PRIMERMEDIDOR());
                 misenvios.setEnvioGPS_HoraImpresion(medidorSalida.gettablaContadorSalida_TIEMPO());//Ma: Toca preguntarle a victor si es el de clienteSalida.HoraImpresion porque eso quemado no deberia
                 misenvios.setEnvioGPS_NombreArchivo(rutaCargadaPDA);
-
 
                 if (VariablesGlobales.coorTempLatitud.trim().equals("")) {
                     VariablesGlobales.coorTempLatitud = "0.0";
@@ -13453,7 +11240,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 misenvios.setEnvioGPS_SubContribucion("" + parseStringToInteger(infoClienteSalida.gettablaClienteSalida_CONTRIBUCIONENERGIA()));
 
                 if (Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores()) == 1 || (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_VALOR2()) == 0 && Double.parseDouble(infoClienteSalida.gettablaClienteSalida_VALOR3()) == 0)) {
-
                     String temp3 = infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim();
                     temp3 = String.format("%1$10s", parseStringToInteger(temp3)).replace(" ", "0");
                     misenvios.setEnvioGPS_Consumo1(temp3);
@@ -13466,7 +11252,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     temp3 = String.format("%1$10s", parseStringToInteger(temp3)).replace(" ", "0");
                     misenvios.setEnvioGPS_Consumo3(temp3);
                 } else {
-
                     String temp3 = infoClienteSalida.gettablaClienteSalida_VALOR1().trim();
                     temp3 = String.format("%1$10s", parseStringToInteger(temp3)).replace(" ", "0");
                     misenvios.setEnvioGPS_Consumo1(temp3);
@@ -13495,7 +11280,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 temp4 = String.format("%1$8s", temp4).replace(" ", "0");
 
                 if (temp4.equals("00000000")) {
-
                     Calendar calenda = Calendar.getInstance();
 
                     String dia = calenda.get(Calendar.DAY_OF_MONTH) + "";
@@ -13510,7 +11294,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     misenvios.setEnvioGPS_FechaCorte(dia + "/" + mes + "/" + anno);
                 } else {
-
                     String temp5 = infoClienteSalida.gettablaClienteSalida_FECHAVENCE().trim();
                     temp5 = String.format("%1$8s", temp5).replace(" ", "0");
                     misenvios.setEnvioGPS_FechaVence(temp5);
@@ -13577,23 +11360,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                 }
 
-
                 //crear el protocolo para este otro recurso
                 try {
-
-                /* Ma:Para complementar indicativos para armar envio ya que el nro de impresiones no se esta usando
-                infoClienteSalida.settablaClienteSalida_NROIMPRESIONES("1");
-                escribirTablasSalida();*/
-
-
                     if (misenvios.abrir_EnvioGPS(misenvios.archivo_EnvioGPS)) {
-
                         misenvios.escribir_EnvioGPS(misenvios.total_EnvioGPS + 1);
                         misenvios.total_EnvioGPS++;
                         colectorLiquidacion.agregar(misenvios, calidadGpsLectura, MetasConsumo.json( // copia ya: misenvios se reutiliza
                                 infoClienteSalida.gettablaClienteSalida_CONSUMOAHORRO(),
                                 infoClienteSalida.gettablaClienteSalida_CONSUMOEXCEDENTE(),
-                                infoClienteSalida.gettablaClienteSalida_VALORCONSUMOADICIONAL()));
+                                infoClienteSalida.gettablaClienteSalida_VALORCONSUMOADICIONAL(),
+                                diasCicloAhorrarPaga));
 
                         misenvios.Cerrar_EnvioGPS();
                         //crea la copia de seguridad del archivo de lecturas
@@ -13603,14 +11379,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         if (!filegps.exists()) {
                             try {
-//                            filegps.mkdirs();
                                 filegps.createNewFile();
                             } catch (Exception ep) {
-
                                 if (ValidandoNoEnv == 0) {
                                     mensajeT("No se Pudo crear CopiaRespaldoLecturas\n " + ep.getMessage(), msgCorto);
                                 }
-                                // Toast.makeText(getApplicationContext(), "No se Pudo crear CopiaRespaldoLecturas\n " + ep.getMessage(), Toast.LENGTH_LONG).show();
                             }
                         }
                         if (misenvios.abrir_EnvioGPS(misenvios.archivo_EnvioGPS)) {
@@ -13618,22 +11391,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             misenvios.Cerrar_EnvioGPS();
                         }
                         //crear el protocolo para este otro recurso
-
                     } else {
                         utils.Log(logfile, "[MenuDeLiquidacion]guardarDatosAEnviarNuevo();No se pudo Leer:" + fileeg.getAbsolutePath());
 
                         if (ValidandoNoEnv == 0) {
                             mensajeT(("No se pudo registrar en el archivo de datos " + misenvios.archivo_EnvioGPS), msgMedio);
                         }
-                        //Toast.makeText(getApplicationContext(), ("No se pudo registrar en el archivo de datos " + misenvios.archivo_EnvioGPS), Toast.LENGTH_LONG).show();
                     }
-
                 } catch (Exception e) {
                     utils.Log(logfile, "[MenuDeLiquidacion]guardarDatosAEnviarNuevo();" + e.getMessage());
                     if (ValidandoNoEnv == 0) {
                         mensajeT(("Problema Abriendo\n Guardando respaldo envios"), msgMedio);
                     }
-                    //Toast.makeText(getApplicationContext(), ("Problema Abriendo\n Guardando respaldo envios"), Toast.LENGTH_LONG).show();
                 }
             }
         } catch (Exception ex) {
@@ -13686,13 +11455,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private String nombreRuta() {
-
         File archivo1 = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/NOMBRE");
         String archivocargado = "";
 
         if (archivo1.exists()) {
             try {
-
                 RandomAccessFile rFile = new RandomAccessFile(archivo1, "r");
                 byte[] byteArray;
                 int fileSize = (int) rFile.length();
@@ -13704,25 +11471,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     archivocargado = archivocargado.substring(5, 12);//esta en 7 pero debe se 12
 
                 rFile.close();
-
             } catch (FileNotFoundException e) {
-
                 e.printStackTrace();
-
             } catch (IOException e) {
-
                 e.printStackTrace();
             }
         }
         return archivocargado;
     }
 
-    private void setRespuesta(String string) {
-        respuesta = string;
-    }
-
     private void adicionarNovedad(int tipo, int fuepromediado) {
-
         variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";NOVEDAD ;" + getPhoneDate() + "-" + getPhoneHour();
         escribeResumenTiempo(variableResumenLiquidacion);
 
@@ -13734,7 +11492,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (tipo == 1) { //Ax: solo el menu envia 1
             causalCuenta = "77";
             causalCuentaNueva = "Cuenta Nueva...............";
-
         } else {
             causalCuenta = "88";
             causalCuentaNueva = "Novedad incluida al cliente";
@@ -13769,7 +11526,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             bundle.putString("ModeloCiclo", "F");
             bundle.putString("serial", serialPDA);
             bundle.putString("valorfacturado", infoClienteSalida.gettablaClienteSalida_VALORFACTURADO());
-            //bundle.putString("consumopredio",infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente());
             bundle.putString("consumofacturado", infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO());
             bundle.putString("claseservicio", infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio());
             bundle.putInt("fuepromediado", fuepromediado);
@@ -13777,13 +11533,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Intent i = new Intent(this, ModuloCaptNovLect.class);
             i.putExtras(bundle);
             startActivityForResult(i, ADICIONARNOVDAD_REQUEST_CODE);
-
         } catch (Exception e) {
             mensajeT("Error al iniciar actividad de Modulo Capt Nov Lect" + e.getMessage(), msgLargo);
         }
         //Ax: el resto que habia aqui esta en activityforresult
     }
-
 
     private void cambiarValoresimpresion() {
         String archivoFormato = VariablesGlobales.directorioactual + "/ValoresFormato.log";
@@ -13808,17 +11562,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
 
             // si existe sacar los calores requeridos del archivo guardado
-            //else {
             RandomAccessFile leerArchivo = new RandomAccessFile(file, "rw");
 
             leerArchivo.seek(0);
             valortexto1 = leerArchivo.readLine().trim();
-            // leerArchivo.seek(valortexto1.length());
             valortexto2 = leerArchivo.readLine().trim();
             moverGrafico = parseStringToInteger(valortexto2);
-            // leerArchivo.seek(valortexto2.length());
             sinBarSence = parseStringToInteger(leerArchivo.readLine());
-
 
             try {
                 DosBarras = Integer.parseInt(leerArchivo.readLine());
@@ -13836,20 +11586,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     archivoLineas.close();
                 }
                 DosBarras = 1;
-
-
             }
             leerArchivo.close();
-
-            //}
         } catch (NumberFormatException e) {
-
             e.printStackTrace();
         } catch (FileNotFoundException e) {
-
             e.printStackTrace();
         } catch (IOException e) {
-
             e.printStackTrace();
         }
 
@@ -13861,7 +11604,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             variables.crearArchivoImpresion420(valortexto1, valortexto2, DosBarras);
         }
     }
-
 
     private void ejecutarProcesoDeFoto(String nombre, int guardainforme, int D2Digital, int directorio, String tipoProceso, int veces) {
         llamoatomarfoto = 1;
@@ -13882,9 +11624,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             variableResumenLiquidacion = nombre + ";ENTRA A TOMAR FOTO ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion);
 
-
             if (variables.espc == 0) {
-
                 activaLectorBarras = false;
                 String directorioF = "/DCIM/FOTOGRAFIASL/";
 
@@ -13900,7 +11640,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     try {
                         if (infoClienteEntrada.gettablaEntradaClientes_Clasedeservicio().trim().equals("IC")
                                 || infoRegistroEntrada.gettablaRegistroDeEntrada_Tipomedida().trim().equals("CT")) {
-
                             existeFoto = dirTrabajo + directorioF + nombre + calendar.get(Calendar.YEAR) + "_4" + tipoProceso + ".jpg";
                             foto = new File(existeFoto.trim());
 
@@ -13916,7 +11655,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             if (foto.exists()) {
                                 Log.e("INFO", "EXISTE: " + existeFoto.trim() + ".jpg");
                                 while (foto.exists()) {
-
                                     cont++;
 
                                     existeFoto = dirTrabajo + directorioF + nombre + calendar.get(Calendar.YEAR) + "_" + cont + tipoProceso;
@@ -13927,7 +11665,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                         nombreImagen = nombre + calendar.get(Calendar.YEAR) + "_" + cont + tipoProceso;
                                     }
                                 }
-
                             } else {
                                 Log.e("INFO", "NO EXISTE: " + existeFoto.trim() + ".jpg");
                                 nombreImagen = nombre + calendar.get(Calendar.YEAR) + "_" + cont + tipoProceso;
@@ -13936,15 +11673,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         nameForIntent = nombreImagen + ".jpg";
                         nombreImagen = dirTrabajo + directorioF + nombreImagen + ".jpg";
-                        //Log.e("error", "nombref " + nombreImagen);
 
                         VariablesGlobales.activarcamarafotografica = 1;
-
-                       /* if (infoRegistroSalida.gettablaRegistroSalida_INFORME().trim().equals(""))
-                            infoRegistroSalida.settablaRegistroSalida_informe("DEBE TOMAR FOTOGRAFIA");
-
-                        //Log.e("error", "escribe 4");
-                        escribirTablasSalida();*/
 
                         String dirEjecutable = VariablesGlobales.directorioactual;
 
@@ -13953,7 +11683,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         if (nombreDeArchivo.exists())
                             nombreDeArchivo.delete();
-
 
                         if (!nombreDeArchivo.exists()) {
                             RandomAccessFile writer2 = new RandomAccessFile(nombreDeArchivo, "rw");
@@ -13966,21 +11695,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         namePhoto = nombredelaImagen;
                         capRegistroActual = VariablesGlobales.registroactual;//Ax: variable global que captura registro actual
 
-                     /*   if (infoRegistroSalida.gettablaRegistroSalida_INFORME().trim().equals("")) {// || infoRegistroSalida.gettablaRegistroSalida_INFORME().trim().equals("DEBE TOMAR FOTOGRAFIA")
-                            infoRegistroSalida.settablaRegistroSalida_informe("DEBE TOMAR FOTOGRAFIA"); //"CON FOTOGRAFIA ");//Ax: cuando se toma foto no se puede escribir "con fotografia"
-                        }
-                        // Log.e("error", "escribe 5");
-                        escribirTablasSalida();*/
-
                         ejecutarProcesoDeFotoII(veces);//va a tomar foto mientras el codigo continua
-
-                        // Log.e("error", "escribe 6");
-                      //  escribirTablasSalida();
                     } catch (Exception e) {
                         mensajeT("PROBLEMA EN ESCRIBIR \nLA FOTOGRAFIA... " + e, msgMedio);
-                        //Toast.makeText(getApplicationContext(), "PROBLEMA EN ESCRIBIR \nLA FOTOGRAFIA... " + e, Toast.LENGTH_LONG).show();
                     }
-
                 } catch (Exception e) {
                     mensajeT("ERROR.. Proceso Modulo de Fotografias para TPL", msgMedio);
                 }
@@ -13988,65 +11706,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 VariablesGlobales.activarcamarafotografica = 0;
                 activaLectorBarras = true;
             }
-
         } catch (Exception e) {
             utils.Log(logfile, "[MenuDeLiquidacion]ejecutarProcesoDeFoto() Error: " + e.getMessage());
         }
     }
 
-
     //Ax este metodo se ejecuta la primera en 'ejecutarProcesoDeFoto' y de nuevo cuando la camara se cierra (LLamado desde onActivityResult )
     //veces es la cantidad de reintentos de tomar foto
     Integer ContadorFoto = 0;
 
-    /*private void ejecutarProcesoDeFotoII(int veces) {
-        try {
-
-            if (veces > 0) {
-
-                Log.e("INFO", "nombredelaImagen: " + nombredelaImagen);
-                Uri output = Uri.fromFile(new File(nombredelaImagen));
-                File x = new File(nombredelaImagen);
-                vecesImagen--;
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    Log.e("INFO", "ingresasusp|SDK MAYOR |entra a foto: " + nameForIntent);
-                    nwdispatchTakePictureIntent();
-                    nombrefoto = VariablesGlobales.directorioactual + "/DCIM/FOTOGRAFIASL/" + x.getName();
-                    Log.e("INFO", "ingresasusp|nombreFoto " + nombrefoto);
-                } else {
-                    Log.e("INFO", "ingresasusp|SDK MENOR | entra a foto: " + nombredelaImagen);
-
-                    Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                    int code = TAKE_PICTURE;
-                    intent.putExtra(MediaStore.EXTRA_OUTPUT, output);
-                    startActivityForResult(intent, code);
-                    nombrefoto = output.getPath();
-                }
-
-            } else {
-                vecesImagen = 0;
-                if (exitoImagen > 0) { //la foto si existe (aparentemente)
-                    try {
-                        metodo = "ProcesaFotosAsync";
-                        TaskHelper.execute(new AsyncCallWS(), metodo);
-                    } catch (Exception ex) {
-                        utils.Log(logfile, "ejecutarProcesoDeFotoII() " + ex.getMessage());
-                    }
-                }
-            }
-
-        } catch (Exception e) {
-            utils.Log(logfile, "ERROR: Proceso Modulo de Fotografias II" + e.getMessage());
-            mensajeT("ERROR: Proceso Modulo de Fotografias II", msgMedio);
-            // Toast.makeText(getApplicationContext(), "ERROR: Proceso Modulo de Fotografias II", Toast.LENGTH_LONG).show();
-        }
-    }*/
     private void ejecutarProcesoDeFotoII(int veces) {
         try {
-
             if (veces > 0) {
-
                 Log.e("INFO", "nombredelaImagen: " + nombredelaImagen);
                 Uri output = Uri.fromFile(new File(nombredelaImagen));
                 File x = new File(nombredelaImagen);
@@ -14084,7 +11755,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     startActivityForResult(intent, code);
                     nombrefoto = output.getPath();
                 }
-
             } else {
                 vecesImagen = 0;
                 if (exitoImagen > 0) { //la foto si existe (aparentemente)
@@ -14096,11 +11766,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                 }
             }
-
         } catch (Exception e) {
             utils.Log(logfile, "ERROR: Proceso Modulo de Fotografias II" + e.getMessage());
             mensajeT("ERROR: Proceso Modulo de Fotografias II", msgMedio);
-            // Toast.makeText(getApplicationContext(), "ERROR: Proceso Modulo de Fotografias II", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -14110,73 +11778,25 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * una segunda foto. "foto2" se activa para ir al metodo II y se desactiva en el III, lo inverso pasa con "foto2_1".
      * "foto2_1" controla para donde se dirige en OnactivityResult
      */
-//    private void ejecutarProcesoDeFotoIII() { //int veces
-//        try {
 //
-//            if (veces > 0) {
-//                Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-//                int code = TAKE_PICTURE;
 //
-//                Uri output = Uri.fromFile(new File(nombredelaImagen_2.replace(".jpg", "b.jpg")));
-//                intent.putExtra(MediaStore.EXTRA_OUTPUT, output);
-//                vecesImagen--;
-//                startActivityForResult(intent, code);
 //
-//                nombrefoto = output.getPath();
-//            } else {
-//                vecesImagen = 0;
 ////                foto2 = false;
 ////                foto2a = false;
 //
-//                if (exitoImagen > 0) { //la foto si existe (aparentemente)
 //
-//                    try {
-//                        // String[] val2 = sfoto2.split(";");//
-//                        String mensajefoto = utils.ReduceImagen2(nombrefoto, fechafoto(), txtLatitud.getText().toString(), txtLongitud.getText().toString(), logfile);
 //
-//                        if (!mensajefoto.trim().equals("")) {
-//                            utils.Log(logfile, "[MenuDeLiquidacion]ejecutarProcesoDeFotoIII();" + mensajefoto);
-//                        }
 //                        //Ax: en este punto se procede a hacer envio de la foto, se crea el archivo F y se procede a enviar
-//                        File foto = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/" + "F" + Ciclo + Municipio + Seccion + Division);
-//                        Log.e("error", "nombrefoto2 " + nombredelaImagen.trim());
 //
-//                        File validaFoto2 = new File(nombrefoto.trim());
-//                        if (!nombrefoto.trim().isEmpty() && !validaFoto2.isDirectory()) {
 //                            //escribe algo como: 102236_89999_20180301_115323_06.jpg    ;X
-//                            Log.e("error", "nombre foto III " + nombrefoto);
-//                            if (!utils.EscribirLinea(foto, String.format("%1$-50s", nombrefoto.substring(nombrefoto.lastIndexOf("/") + 1, nombrefoto.length())) + ";X\r\n")) { //Aqui llena el archivo de fotos con el nombre de la foto tomada//'X'es no enviada
-//                                utils.Log(logfile, "[MenuDeLiquidacion]procesarimagen(). Problema Grabando Nombre de Foto" + mensajefoto);
-//                                mensajeT("Problema Grabando Nombre de Foto", msgMedio);
-//                            }
 ////                            else {
 ////                                 EnviarFotos();
 ////                            }
-//                        } else {
-//                            mensajeT("Error al guardar nombre de foto", msgMedio);
-//                        }
 //
-//                    } catch (Exception ex) {
-//                        mensajeT("ERROR: Proceso Modulo de Fotografia III\n" + ex.getMessage(), msgCorto);
-//                        utils.Log(logfile, "[MenuDeLiquidacion]ejecutarProcesoDeFotoIII().;" + ex.getMessage());
-//                    } finally {
-//                        exitoImagen = 0;
-//                        VariablesGlobales.activarcamarafotografica = 0;
-//                    }
-//                }
-//                nombredelaImagen = "";
-//                nombredelaImagen_2 = "";
 ////                foto2 = false;
 ////                foto2a = false;
-//            }
-//        } catch (Exception e) {
-//            mensajeT("ERROR: Proceso Modulo de Fotografia III", msgCorto);
-//            nombredelaImagen = "";
-//            nombredelaImagen_2 = "";
 ////            foto2 = false;
 ////            foto2a = false;
-//        }
-//    }
     public String ejecutarProcesoDeFotoIII() {
         String return_msg = " ✓ | ";
         String nombretempfoto = "";
@@ -14184,14 +11804,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         try {
             if (nombrefoto.trim().isEmpty()) {
                 return " | | ";
-
             } else {
                 nombretempfoto = new File(nombrefoto).getName();
                 nombretempfoto = nombretempfoto.substring(0, nombretempfoto.indexOf("_")); //Ax: sacar cuenta del nombre de la foto
             }
             Utils utils2 = new Utils();
             String mensajefoto = utils2.ReduceImagen2(nombrefoto, getPhoneDate() + "-" + getPhoneHour() + " C: " + txtLatitud.getText().toString() + " : " + txtLongitud.getText().toString());
-            //String mensajefoto = utils2.reduceImagen(nombrefoto, getPhoneDate() + "-" + getPhoneHour() + " C: " + txtLatitud.getText().toString() + " : " + txtLongitud.getText().toString(), 640, 40_000, 60_000);
             File nombrefotoFile = new File(nombrefoto);
 
             if (!mensajefoto.trim().equals("")) {
@@ -14199,10 +11817,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 utils.Log(logfile, mensajefoto + ", cuenta " + nombretempfoto + ", Registro:" + capRegistroActual + ", Foto:" + nombrefoto);
                 return_msg = " |" + nombretempfoto + "| ";
             } else {
-
                 //Ax: en este punto se procede a hacer envio de la foto, se crea el archivo F y se procede a enviar
                 File foto = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/" + "F" + Ciclo + Municipio + Seccion + Division);
-                //File foto = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/" + "F" + NombreArchivos);
 
                 if (!nombrefoto.trim().isEmpty()) {
                     if (nombrefotoFile.length() > 100000) {
@@ -14210,26 +11826,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     if (!utils.EscribirLinea(foto, String.format("%1$-50s", nombrefoto.substring(nombrefoto.lastIndexOf("/") + 1, nombrefoto.length())) + ";X\r\n")) { //Aqui llena el archivo de fotos con el nombre de la foto tomada//'X'es no enviada
                         utils.Log(logfile, "[MenuDeLiquidacion]procesarimagen(). Problema Grabando Nombre de Foto" + mensajefoto);
-                        //mensajeT("Problema Grabando Nombre de Foto", msgMedio);
                         return_msg = " |" + nombretempfoto + "|Problema Grabando Nombre de Foto";
                     } else {
-                        /*metodo = "AvanzarLecturas";
-                        TaskHelper.execute(new AsyncCallWS(), metodo);*/
-
                         if (!encolarArchivoRest(ColaEnvio.FOTO, nombrefotoFile, etiquetasFoto.remove(nombrefotoFile.getName()))) EnviarFotos();
                     }
-//                    String cadenaFoto = String.format("%11s", idFoto) + ";" + String.format("%9s", cuentaFoto) + ";" + String.format("%1$-50s", nombrefoto.substring(nombrefoto.lastIndexOf("/") + 1, nombrefoto.length())) + ";\r\n";
-//                    if (!utils2.leerArchivoFotos(foto, nombrefoto.substring(nombrefoto.lastIndexOf("/") + 1, nombrefoto.length()))) {
-//                        utils2.EscribirLinea(new File(archivoEFotos + serialPDA + ".SDA"), cadenaFoto);
 //
-//                        if (!utils2.EscribirLinea(foto, String.format("%1$-20s", nombrefoto.substring(nombrefoto.lastIndexOf("/") + 1, nombrefoto.length())) + ";X\r\n")) { //Aqui llena el archivo de fotos con el nombre de la foto tomada//'X'es no enviada
-//                            utils.Log(logfile, "Problema Grabando Nombre de Foto" + mensajefoto);
-//                            return_msg = " |" + nombretempfoto;
-//                        }
-//                    }
 
                     utils.CrearCopia(nombrefotoFile.getAbsolutePath(), VariablesGlobales.directorioBackUp + nombrefotoFile.getName());
-
                 } else {
                     return_msg = " |" + nombretempfoto + "| ";
                 }
@@ -14275,28 +11878,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     int resultado = result.getResultCode();
                     Intent data = result.getData();
                     try {
-
                         if (CodigoIntent == TAKE_PICTURE) {//Respuesta Tomar fotos en liq.
                             if (resultado == RESULT_OK) {
-
                                 vecesImagen = 0;
                                 exitoImagen = 1;
-                                //AvanzarLecturas();
                                 ejecutarProcesoDeFotoII(vecesImagen);//Ax: idealmente se tomo la foto
                                 alVolverDeCamara(fotoConContenido(imageUri));
-
                             } else {//Ax: No se tomo foto
                                 Log.e("error", "resul foto nook " + vecesImagen);
                                 fotoConContenido(imageUri); // borra la entrada vacia que dejo la camara
                                 alVolverDeCamara(false);
                                 vecesImagen = 0;
-                                //if (vecesImagen > 0) {
-                                //    mensajeT("No se tomo foto, pruebe de nuevo", msgMedio);
-                                // Toast.makeText(getApplicationContext(), "No se tomo foto, pruebe de nuevo", Toast.LENGTH_LONG).show();
-                                //}
-                                //Log.d("heightDiff C", "No se tomo foto, veces:" + vecesImagen);
-                                //vecesImagen = 1;
-                                //ejecutarProcesoDeFotoII(vecesImagen);
                             }
                         }
                     } catch (Exception ex) {
@@ -14334,38 +11926,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             int conteoPos = 0;
             posicfotocont = new int[cantFotos + 1];//Ax: va a guardar la posicion real de la linea
             String Ultimafoto = "";
-            /*while ((linea = reader.readLine()) != null) {
-                conteo++;
-                if (linea.substring(desde, hasta).equals("X") || linea.substring(desde, hasta).equals("_")) {
-
-                    File fotop = new File(VariablesGlobales.directorioactual + "/DCIM/FOTOGRAFIASL/" + linea.substring(0, 50).trim());// ax: cambiar a FOTOGRAFIASL
-
-                    // Manda a reprocesar las imagenes si hay alguna que se haya escapado a la reduccion anterior
-                    if (fotop.length() > 100000){
-                        utils.ReduceImagen2(nombrefoto,getPhoneDate() + "-" + getPhoneHour() + " C: " + txtLatitud.getText().toString() + " : " + txtLongitud.getText().toString());
-                        continue;
-                    }
-                    if (fotop.exists() && !fotop.isDirectory()) {
-                        conteoPos++;
-                        if (conteoPos == 20) {
-                            break;
-                        }
-                        if (!linea.equals(Ultimafoto)) {
-                            Ultimafoto = linea.trim();
-                            fotos.add(VariablesGlobales.directorioactual + "/DCIM/FOTOGRAFIASL/" + linea.substring(0, 50).trim());
-                            posicfotocont[conteoPos] = conteo;
-                        } else {
-                            --conteo;
-                            --conteoPos;
-                        }
-                    }
-                }
-            }
-            r.close();*/
             while ((linea = reader.readLine()) != null) {
                 conteo++;
                 if (linea.substring(desde, hasta).equals("X") || linea.substring(desde, hasta).equals("_")) {
-
                     File fotop = new File(VariablesGlobales.directorioactual + "/DCIM/FOTOGRAFIASL/" + linea.substring(0, 50).trim());
                     // Manda a reprocesar las imagenes si hay alguna que se haya escapado a la reduccion anterior
                     if (fotop.length() > 100000) {
@@ -14411,18 +11974,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 procesandoenvioenHilos_CPCAN = 1;
                 try {
                     metodo = "EnviarFotosServer";
-//                    AsyncCallWS task = new AsyncCallWS();
-//                    task.execute("");
                     TaskHelper.execute(new AsyncCallWS(), metodo);
                     banderaWsOcupado = true;
-
                 } catch (Exception ex) {
                     mensajeT(ex.getMessage(), msgLargo);
                     banderaWsOcupado = false;//Bandera conexion ocupada
                     utils.Log(logfile, "[Comunicaciones] EnviarFotosServer(): " + ex.getMessage());
                     procesandoenvioenHilos_CPCAN = 0;
                 }
-
             } else {
                 mensajeT("No hay fotografia(s) para enviar", msgLargo);
             }
@@ -14467,7 +12026,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 utils.Log(logfile, "[Comunicaciones] actualizaFotos()..: " + ex.getMessage());
             }
             fileName.renameTo(fpath);
-
         } catch (Exception ex) {
             mensajeT("Error en la actualizacion de fotos \n " + ex.getMessage(), msgLargo);
             utils.Log(logfile, "[Comunicaciones] actualizaFotos().: " + ex.getMessage());
@@ -14480,7 +12038,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * @return
      */
     public String EnviarFotosServerAsync() {
-
         File file = new File(RutaZip);
 
         try {
@@ -14527,7 +12084,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     //----------------------------------------------------------------------------------------------------------------
 
     private void ejecutarSumatoriaConsumoACobrar() {
-
         if (infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim().equals(""))
             infoClienteSalida.settablaClienteSalida_consumo2("0");
         if (infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim().equals(""))
@@ -14556,7 +12112,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         //finalizar nueva metodologia
 
-
         if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().equals("R")) {
             Log.e("error2", "valor consumo 1 " + variables.consumoactual + "-" + infoClienteSalida.gettablaClienteSalida_CONSUMO1());
             infoClienteSalida.settablaClienteSalida_consumo1("" + parseStringToInteger("" + (variables.ejecutarAjusteUnidades(parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1()) + (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion()))))));
@@ -14565,7 +12120,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             escribeResumenTiempo(variableResumenLiquidacion + " " + "ejecutarSumatoriaConsumoACobrar: Posicion Actual|" + VariablesGlobales.registroactual);
             infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
         } else {
-            // Log.e("error", "inicia finaliza sumatoria 3.17");
             LeyoActiva = 1;
             infoClienteSalida.settablaClienteSalida_consumo2("" + parseStringToInteger((variables.ejecutarAjusteUnidades(parseStringToDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2()) +
                     (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion())))) + ""));
@@ -14577,20 +12131,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             if (parseStringToDouble(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores()) > 1) {
                 //mirar las otras opciones de donde tomar los valores a cobrar
-                //Variables.EvaluarConServicio(InfoMedidorEntrada.ECONTADTIPOMEDIDOR.Trim());
-              //  evaluarCargaInstalada(variables.consumoactual);
                 if (String.format("%1$1s", infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()).replace(" ", "0").equals("1")) {
                     variables.consumoactual = parseStringToDouble(infoMedidorEntrada.gettablaMedidorEntrada_lecturacorte());
                 }
 
-                //   Log.e("error", "inicia finaliza sumatoria 3.19");
                 if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR1()) == 0 || (parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo1()) == 0
                         && parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo2()) == 0
                         && parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo3()) == 0
                         && parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo4()) == 0
                         && parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo5()) == 0)) {
-
-
                     infoClienteSalida.settablaClienteSalida_valor1(parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR1()) + (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion())) + "");
                 } else {
                     if (parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALOR2()) == 0 || parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores()) == 2) {
@@ -14605,7 +12154,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     } else
                         infoClienteSalida.settablaClienteSalida_valor3("" + (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion())));
                 }
-
             }
         }
 
@@ -14642,9 +12190,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         //---------------------------------------------------------------------------------------------------
     }
 
-
     private void evaluarDistancia() {
-
         // SECLAUSURA Y SE PONE LA FUNCION POR MEDIDOR ANTES DE LIQUIDAR EL ARCHIVO
         if (indicadorManual == 0) {
             if (encenderEstadoActualGPS == 1) {
@@ -14676,7 +12222,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * Si ya se tomó o no es obligatoria, restaura la UI normal.
      */
     private void verificarFotoObligatoriaAlCargarCliente() {
-
         fotoOcrObligatoria = false;//"1";//infoClienteEntrada.getTablaEntradaClientes_NN4().trim().equals("1");
         Log.e("INFO","[MenuDeLiquidacion]verificarFotoObligatoriaAlCargarCliente() modificaa: " + infoRegistroSalida.gettablaRegistroSalida_MODIFICACIONES().trim());
         Log.e("INFO","[MenuDeLiquidacion]verificarFotoObligatoriaAlCargarCliente() Cliente: " + infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim());
@@ -15718,15 +13263,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         dlg.show();
     }
 
-    private EditText campoNovedad(LinearLayout caja, String hint, int tipo, int max) {
-        EditText e = new EditText(this);
-        e.setHint(hint);
-        e.setInputType(tipo);
-        e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});
-        caja.addView(e);
-        return e;
-    }
-
     private void tomarFotoNovedad(NovedadMedidor n) {
         try {
             ejecutarProcesoDeFoto(n.cuentaReferencia + "_" + n.mes, 1, tipoFotoDigital, 1, NovedadMedidor.SUFIJO_FOTO, 1);
@@ -15841,11 +13377,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         imagenPrinter.setContentDescription(ok ? "Impresora conectada" : "Impresora sin conectar");
     }
 
-    /**
-     * Antes imagenLiquid_3.setImageResource(...): la critica de la lectura. Misma llamada y mismo momento; ahora sale
-     * en texto en la franja de estado y, si es una desviacion, como aviso encima del final del detalle. No cambia la
-     * liquidacion: solo muestra lo que ella ya decidio.
-     */
     // ======================================================================== evaluar envios (API)
 
     /**
@@ -16423,11 +13954,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         // Si la validación de distancia no es obligatoria, permitir sin restricción
         //if (!VariablesGlobales..distanciagps.trim().equals("1")) {
-      /*  if (infoClienteEntrada.gettablaEntradaClientes_NN2().trim().equals("") || infoClienteEntrada.gettablaEntradaClientes_NN2().trim().equals("0")) {
-            estadoUbicacion = UBI_DENTRO_RANGO;
-            return;
-        }*/
-
         if (encenderEstadoActualGPS == 0 || !posicionVigente()) {
             // Sin GPS, o la ultima posicion tiene mas de 2 minutos (seria la de otra cuenta): no se valida con ella.
             estadoUbicacion = UBI_SIN_GPS;
@@ -16471,8 +13997,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 latActual, lonActual,    // dispositivo
                 latPredio, lonPredio   // predio
         );
-
-        //distancia = (int) variables.evaluarDistanciaAlPredio(parseStringToDouble(VariablesGlobales.coorTempLongitud), parseStringToDouble(VariablesGlobales.coorTempLatitud), parseStringToDouble(infoClienteEntrada.getTablaEntradaClientes_cordenaday().trim()), parseStringToDouble(infoClienteEntrada.getTablaEntradaClientes_cordenadax().trim()));
 
         if (distanciaActualPredioMetros <= radioPermitidoMetros()) {
             estadoUbicacion = UBI_DENTRO_RANGO;
@@ -16597,18 +14121,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * @param msg arma_cuentasGps:  [0] año ,[1] mes ,[2] contador [3] medidor  ,[4] cuenta,[5] ciclo
      */
     private void guardarCoordenadas(String msg) {
-
         String texto;
 
         try {
-//            if (VariablesGlobales.coorTempLongitud.length() > 12) {
-//                VariablesGlobales.coorTempLongitud = VariablesGlobales.coorTempLongitud.substring(0, 12);
-//            }
-//            if (VariablesGlobales.coorTempLatitud.length() > 12) {
-//                VariablesGlobales.coorTempLatitud = VariablesGlobales.coorTempLatitud.substring(0, 12);
-//            }
-
-
             /*segun la tabla posicionamiento la estructura es esta
              * serialPDA.PadRight(15, ' ') +  cuenta.PadLeft(9, '0') +
              * fecha + String.format("%1$12s", VariablesGlobales.coorTempLatitud) +
@@ -16618,8 +14133,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
              * "N"
              * */
             //Ma: Aqui se guardaba lo que era el archivo CUENTASGPS.SDA
-
-//            tomarFechaSistema("", "");
 
 //            texto = String.format("%1$9s", arma_cuentasGps[4]) + ";" +
 //                    String.format("%1$12s", VariablesGlobales.coorTempLatitud) + ";" +
@@ -16638,32 +14151,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 //
 //                    String.format("%1$12s", velocidadGPS.trim()) + ";" +
 //                    String.format("%1$-200s", msg) + ";" +
-//                    "X" + ";\r\n";
 //
-//            if (VariablesGlobales.coorTempLatitud.trim().equals("0.0") && VariablesGlobales.coorTempLongitud.trim().equals("0.0")) {
-//                return;
-//            }
 //
             metodo = "ENVIOPOSICIONAMIENTO";
-//            AsyncCallWS task = new AsyncCallWS();
-//            task.execute("");
             TaskHelper.execute(new AsyncCallWS(), metodo);
-//            File file = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/CUENTASGPS.SDA");
 //
-//            if (!file.exists()) {
-//                file.createNewFile();
-//            }
-//            RandomAccessFile writer = new RandomAccessFile(file, "rw");
-//            writer.seek(writer.length());
-//            writer.writeBytes(texto);
-//            writer.close();
         } catch (Exception ex) {
             utils.Log(logfile, "[MenuDeLiquidacion]guardarCoordenadas" + ex.toString());
         }
     }
 
     private int reportarDistancia() {
-
         String longitud;
         String latitud;
         try {
@@ -16684,7 +14182,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             else
                 latitud = VariablesGlobales.coorTempLatitud.trim();
 
-
             // proceso nuevo para validar las coordenadas mejorar
             int distancia = 999;
             Log.e("error", latitud + " data long " + longitud);
@@ -16699,14 +14196,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         && (parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_INTENTOS().trim()) <= 2)
                         && (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals(""))) {
                     //  variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim()
-                    //  + ";Ubicacion Incorrecta del Lector;" + getPhoneDate() + " " + getPhoneHour();
-                    //  escribeResumenTiempo(variableResumenLiquidacion);
                     mensajeT("ESTA CUENTA SE REGISTRO SIN ESTAR UBICADO EN EL PREDIO\nSE RECODIFICARA LA UBICACION \n DEL  PREDIO", msgMedio);
-                    //   Toast.makeText(getApplicationContext(), "ESTA CUENTA SE REGISTRO SIN ESTAR UBICADO EN EL PREDIO\nSE RECODIFICARA LA UBICACION \n DEL  PREDIO", Toast.LENGTH_LONG).show();
                     return 0;
                 }
             }
-
         } catch (Exception e) {
             mensajeT("No Hay coordenadas iniciales", msgCorto);
             e.printStackTrace();
@@ -16716,9 +14209,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void capturarCoordenadasPredio() {
-
         if (encenderEstadoActualGPS == 1) {
-
             if (txtLatitud.getText().toString().trim().equals("0") || txtLatitud.getText().toString().trim().equals("0.00")) {
                 txtLatitud.setText(longitudActualGpg.trim().replace(",", "."));
             }
@@ -16731,20 +14222,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
             if (txtLongitud.getText().toString().trim().length() > 12)
                 txtLongitud.setText(txtLongitud.getText().toString().trim().substring(0, 12));
-
         } else {
-
             txtLatitud.setText("0.00");
             txtLongitud.setText("0.00");
             numeroDeSatelitesGPS = "0";
             velocidadGPS = "0";
-            //  Calendar calendar = Calendar.getInstance();
-            //  fechayHoraReportadaGPS = calendar.get(Calendar.DAY_OF_MONTH) + "/" + (1 + (int) (calendar.get(Calendar.MONTH))) + "/" + calendar.get(Calendar.YEAR) + " " + calendar.get(Calendar.HOUR_OF_DAY) + ":" + calendar.get(Calendar.MINUTE) + ":" + calendar.get(Calendar.SECOND);
         }
     }
 
     private void procesarLiquicadionCortado() {
-
         if (infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim().length() == 0)
             infoRegistroEntrada.settablaRegistroDeEntrada_Factormultipicacion("1");
 
@@ -16775,7 +14261,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores()) > 1) {
             // mirar las otras opciones de donde tomar los valores a cobrar
             variables.evaluarConServicio(infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim());
-          //  evaluarCargaInstalada(variables.consumoactual);
             if (String.format("%1$1s", infoMedidorEntrada.gettablaMedidorEntrada_idcortado().trim()).equals("1")) {
                 variables.consumoactual = Double.parseDouble(infoMedidorEntrada.gettablaMedidorEntrada_lecturacorte().trim());
             }
@@ -16786,7 +14271,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     && Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo3().trim()) == 0
                     && Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo4().trim()) == 0
                     && Long.parseLong(infoRegistroEntrada.gettablaRegistroDeEntrada_consumo5().trim()) == 0)) {
-
                 infoClienteSalida
                         .settablaClienteSalida_valor1("" + parseStringToInteger(
                                 Double.toString(
@@ -16820,13 +14304,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) > 0
                 && Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim()) > 0) {
-
             if (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim()) < Double
                     .parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) / 2)
                 infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger("" + (variables.ejecutarAjusteUnidades(Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim())))));
             else
                 infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger("" + (variables.ejecutarAjusteUnidades(Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO1().trim()) - ((Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) / 2)) + Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim())))));
-
         } else if (!infoRegistroEntrada.gettablaRegistroDeEntrada_MARCA().trim().equals("CT"))
             infoClienteSalida.settablaClienteSalida_CONSUMOFACTURADO("" + parseStringToInteger("" + (variables.ejecutarAjusteUnidades(Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO().trim()) + (variables.consumoactual)))));
     }
@@ -16850,7 +14332,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     variables.nveces = parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_INTENTOS());
             if (variables.nveces >= 9) {
                 mensajeT("INTENTO DE LECTURAS LLEGO A SU LIMITE", msgMedio);
-                //  Toast.makeText(getApplicationContext(), "INTENTO DE LECTURAS LLEGO A SU LIMITE", Toast.LENGTH_LONG).show();
                 return (0);
             }
 
@@ -16866,7 +14347,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 lecturaAnterior1 = "       0";
 
             l_anterior = Long.parseLong("" + parseStringToInteger(lecturaAnterior1.trim()));
-            //promedio = Long.parseLong(promedio1);
             promedio = Math.round(Double.parseDouble(promedio1.trim().replace(",", "."))) ;/// Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
             if (variables.numdigitos == 0) {
                 if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Digitos().trim().equals(""))
@@ -16880,7 +14360,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
             if (diales == 0) {
                 mensajeT("MAL NUMERO ENTEROS", msgMedio);
-                // Toast.makeText(getApplicationContext(), "MAL NUMERO ENTEROS", Toast.LENGTH_LONG).show();
                 diales = 6;
             }
             reporteEstadoCritica = "";
@@ -16891,7 +14370,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 potencia = potencia * 10;
             }
             visualizarInformacionCliente(0);
-            //diferencia = (double) 0;
             if (variables.nveces < 10) {
                 if (lectura_act.length() == 0) // la lectura no debe ser cero
                 {
@@ -16917,7 +14395,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     if (infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA2().trim().equals("") || infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA2().trim().equals("0"))// variables.DESENCAPSULAR(infoRegistroSalida.SREGISTLECTURAMODIFICADA2,
                     // variables.CadenaEncapsulada)
                     {
-                        //infoRegistroSalida.settablaRegistroSalida_lecturamodificada2(infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA1().trim());
                         infoRegistroSalida.settablaRegistroSalida_lecturamodificada2(String.format("%1$10s", cadena.trim()));
                         Log.e("error", "escribe 8");
                         escribirTablasSalida();
@@ -16973,16 +14450,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                 } else {
                     //if (Variables.Lactual == l_anterior)
-                    //    EstadoCritica = 2;
                     //else
                     Log.e("error2", "critica 2 " + variables.consumoactual);
                     if (variables.consumoactual > 2000)
                         estadoCritica = 2;
                     else
                         estadoCritica = 1;
-
                 }
-
 
                 // procurar que el consumo a evaluar sea correcto
                 if (variables.lactual < l_anterior) {
@@ -16994,8 +14468,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         marcarCritica(R.drawable.imagen_negativo);
                         return 0;
                     }
-                   // variables.cactual = promedioMensualSinFactor();             // se multiplica por el factor en la sumatoria
-                   // variables.consumoactual = variables.cactual;
                     variables.impresoraAnalitica = "LECT. MENOR P1";
                     variables.estado = "8";
                     variables.lect2 = -1;
@@ -17003,8 +14475,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     escribirTablasSalida();
                     return 1;
                 }
-
-
 
                 if (variables.lactual == l_anterior) {
                     if (variables.nveces < 9) {
@@ -17058,12 +14528,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         correcto = 1;
 
-
                     if (correcto == 1) {
                         mensajeT("CONSUMO NORMAL!", msgCorto);
                         if (giro_del_registro != 0)
                             variables.lactual -= potencia;
-
 
                         variables.estado = "3";
                         variables.lect2 = -1;
@@ -17072,7 +14540,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         return (1);  // CONSUMO NORMAL
                     }
-
                 } else if (estadoCritica == 3) {
                     variables.estado = "1"; // lectura muy baja
                     if (variables.lect2 == variables.lactual  || (variables.nveces >= 2)) {
@@ -17096,11 +14563,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     reporteEstadoCritica = "CONSUMO ALTO";
                     mensajeT("DESV. GRAVE X DEBAJO!", msgCorto);
-                  //  if (variables.cactual>2000) {
-                  //      variables.cactual = promedioMensualSinFactor();
 
-                  //      variables.consumoactual = variables.cactual;
-                  //  }
                     if (estadoCritica == 2) {
                         variables.estado = "7";
                         mensajeT("DESV. MUY GRAVE X ENCIMA!", msgCorto);
@@ -17127,7 +14590,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             variables.cactual =  (Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
                                                  * Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()) / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
                         }
-
                     }
                     if (giro_del_registro > 0)
                         variables.lactual -= potencia;
@@ -17142,36 +14604,26 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
                 if (lectura_act.length() > 0) {
                     if (variables.nveces >= 2) {
-
                         notificacion.setSmallIcon(android.R.drawable.stat_sys_warning);
                         notificacion.setContentTitle("Alerta");
                         notificacion.setTicker("Alerta!!!");
                         notificacion.setContentText("* ULTIMO INTENTO *");
                         nm.notify(NOTIF_ALERTA_ID, notificacion.build());
                         mensajeT("* ULTIMOS INTENTOS *", msgCorto);
-                        //Toast.makeText(getApplicationContext(), "* ULTIMO INTENTO *", Toast.LENGTH_SHORT).show();
-
                     } else if (l_cadena < diales) {
                         mensajeT("REVISE NRO RUEDAS", msgCorto);
-                        //  Toast.makeText(getApplicationContext(), "REVISE NRO RUEDAS", Toast.LENGTH_SHORT).show();
 
                         notificacion.setSmallIcon(android.R.drawable.stat_sys_warning);
                         notificacion.setContentTitle("Alerta");
                         notificacion.setTicker("Alerta!!!");
                         notificacion.setContentText("REVISE NRO RUEDAS");
                         nm.notify(NOTIF_ALERTA_ID, notificacion.build());
-
                     } else {
                         if (estadosanteriores == 1) {
                             mensajeT("VERIFIQUE  LECTURA POR CONSUMOS ANTERIORES ALTOS", msgLargo);
                         } else {
                             mensajeT("VERIFIQUE  LECTURA", msgCorto);
                         }
-//                        notificacion.setSmallIcon(android.R.drawable.stat_sys_warning);
-//                        notificacion.setContentTitle("Alerta");
-//                        notificacion.setTicker("Alerta!!!");
-//                        notificacion.setContentText("VERIFIQUE  LECTURA");
-//                        nm.notify(NOTIF_ALERTA_ID, notificacion.build());
                     }
                 }
                 if (variables.lect2 == -1)
@@ -17188,15 +14640,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } catch (Exception e) {
             Log.e("error", "critica " + e.getMessage());
             mensajeT("Problemas en el procedimiento de Critica", msgLargo);
-            // Toast.makeText(getApplicationContext(), "Problemas en el procedimiento de Critica", Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
         return 0;
-    }
-    private double promedioMensualSinFactor() {
-        double prom = parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim());
-        double factor = parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim());
-        return factor > 0 ? prom / factor : prom;
     }
     //se modifica esta analitica para maximo dos intentos de lecturas la otra se deja igual
     private int evaluarLecturaAnalitica(int primero, int N_veces, double l_actual, String Estado, String lectura_act, double c_actual) {
@@ -17216,7 +14662,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     variables.nveces = parseStringToInteger(infoRegistroSalida.gettablaRegistroSalida_INTENTOS());
             if (variables.nveces >= 9) {
                 mensajeT("INTENTO DE LECTURAS LLEGO A SU LIMITE", msgMedio);
-                //  Toast.makeText(getApplicationContext(), "INTENTO DE LECTURAS LLEGO A SU LIMITE", Toast.LENGTH_LONG).show();
                 return (0);
             }
 
@@ -17245,7 +14690,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
             if (diales == 0) {
                 mensajeT("MAL NUMERO ENTEROS", msgMedio);
-                // Toast.makeText(getApplicationContext(), "MAL NUMERO ENTEROS", Toast.LENGTH_LONG).show();
                 diales = 6;
             }
             reporteEstadoCritica = "";
@@ -17256,7 +14700,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 potencia = potencia * 10;
             }
             visualizarInformacionCliente(0);
-            //diferencia = (double) 0;
             if (variables.nveces < 10) {
                 if (lectura_act.length() == 0) // la lectura no debe ser cero
                 {
@@ -17272,7 +14715,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 l_cadena = Long.parseLong(cadena);
                 variables.lactual = parseStringToDouble(cadena);
 
-
                 if (infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA1().trim().equals("") || infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA1().trim().equals("0"))// variables.DESENCAPSULAR(infoRegistroSalida.SREGISTLECTURAMODIFICADA2,
                 // variables.CadenaEncapsulada)
                 {
@@ -17282,12 +14724,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 } else if (infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA2().trim().equals("") || infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA2().trim().equals("0"))// variables.DESENCAPSULAR(infoRegistroSalida.SREGISTLECTURAMODIFICADA2,
                 // variables.CadenaEncapsulada)
                 {
-                    //infoRegistroSalida.settablaRegistroSalida_lecturamodificada2(infoRegistroSalida.gettablaRegistroSalida_LECTURAMODIFICADA1().trim());
                     infoRegistroSalida.settablaRegistroSalida_lecturamodificada2(String.format("%1$10s", cadena.trim()));
                     Log.e("error", "escribe 8");
                     escribirTablasSalida();
                 }
-
 
                 // procurar que el consumo a evaluar sea correcto
                 if (variables.lactual < l_anterior) {
@@ -17297,7 +14737,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
 
                 extraerPuntoDecimal();
-
 
                 variables.consumoactual = variables.cactual;
                 Log.e("error2", "consumo " + variables.consumoactual + "-" + promedio);
@@ -17388,31 +14827,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
                 }
 
-
                 ultimaCriticaLectura = "  ";
                 //este proceso aqui se iria del la seccion
                 //creeria que si querevos ver el efecto de invertido asi el consumo sea correcto se retorna para el cobro por promedio
                 // procurar que el consumo a evaluar sea correcto
-
-             /*   if (variables.lactual < l_anterior) {
-                    marcarCritica(R.drawable.imagen_negativo);
-                    // Regla SIEC (ciclo 11: 151 de 153 cuentas): lectura menor a la anterior => 1 mes de promedio.
-                    // SIEC no liquida giro de registro.
-                    if (indicadorManual == 0 && variables.nveces < 2) {        // el lector confirma una vez
-                        variables.lect2 = variables.lactual;
-                        mensajeT("LECTURA MENOR A LA ANTERIOR. CONFIRME", msgCorto);
-
-                        return 0;
-                    }
-                    variables.cactual = promedioMensualSinFactor();             // se multiplica por el factor en la sumatoria
-                    variables.consumoactual = variables.cactual;
-                    variables.impresoraAnalitica = "LECT. MENOR P1";
-                    variables.estado = "8";
-                    variables.lect2 = -1;
-                    variables.lect3 = -1;
-                    escribirTablasSalida();
-                    return 1;
-                }*/
 
                 //fin de lo que primero se quitaria
 
@@ -17445,7 +14863,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         if (variables.lect2 == -1)
                             variables.lect2 = variables.lactual;
                         else {
-                            //variables.lect3 = variables.lect2;
                             variables.lect2 = variables.lactual;
                         }
                         return (0);
@@ -17456,13 +14873,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     giro_del_registro = 1;
                     variables.lactual += potencia;
                 }
-               // variables.cactual = variables.lactual - l_anterior;
                 extraerPuntoDecimal();
                 variables.consumoactual = variables.cactual;
                 int estadosanteriores = 0;
-
-
-
 
                 if (estadoCritica == 1) {
                     estadosanteriores = 1;
@@ -17481,7 +14894,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         return (1);  // CONSUMO NORMAL
                     }
-
                 } else if (estadoCritica == 3) {
                     variables.estado = "1"; // lectura muy baja
                     if ((variables.lect2 == variables.lactual)  || (variables.nveces >= 2)) {//&& variables.lect3 == variables.lactual)
@@ -17560,8 +14972,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         variables.consumoactual = (Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
                                 * Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())
                                 / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));// - promedio
-                        //variables.consumoactual = (Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_PRMDIO().trim()) / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));// - promedio
-
                     }
                     variables.lect2 = -1;
                     variables.lect3 = -1;
@@ -17570,25 +14980,20 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
                 if (lectura_act.length() > 0) {
                     if (variables.nveces >= 3) {
-
                         notificacion.setSmallIcon(android.R.drawable.stat_sys_warning);
                         notificacion.setContentTitle("Alerta");
                         notificacion.setTicker("Alerta!!!");
                         notificacion.setContentText("* ULTIMO INTENTO *");
                         nm.notify(NOTIF_ALERTA_ID, notificacion.build());
                         mensajeT("* ULTIMOS INTENTOS *", msgCorto);
-                        //Toast.makeText(getApplicationContext(), "* ULTIMO INTENTO *", Toast.LENGTH_SHORT).show();
-
                     } else if (l_cadena < diales) {
                         mensajeT("REVISE NRO RUEDAS", msgCorto);
-                        //  Toast.makeText(getApplicationContext(), "REVISE NRO RUEDAS", Toast.LENGTH_SHORT).show();
 
                         notificacion.setSmallIcon(android.R.drawable.stat_sys_warning);
                         notificacion.setContentTitle("Alerta");
                         notificacion.setTicker("Alerta!!!");
                         notificacion.setContentText("REVISE NRO RUEDAS");
                         nm.notify(NOTIF_ALERTA_ID, notificacion.build());
-
                     } else {
                         if (estadosanteriores == 1) {
                             mensajeT("VERIFIQUE  LECTURA POR CONSUMOS ANTERIORES ALTOS", msgLargo);
@@ -17602,7 +15007,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 else
                 // if (variables.lect3 == -1)
                 {
-                   // variables.lect3 = variables.lect2;
                     variables.lect2 = variables.lactual;
                 }
             } else {
@@ -17616,9 +15020,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return 0;
     }
 
-
     private void extraerPuntoDecimal() {
-
         String cadena = ("" + variables.cactual).trim();
         short pos = -1;
         for (short i = 0; i < cadena.length(); i++) {
@@ -17633,54 +15035,21 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-//    private int procesarEntregaFacturas(int tipoEntrega, int numero) {
 //
-//        variables.ultimoregistro = VariablesGlobales.registroactual;
-//        VariablesGlobales.registroactual = numero;
-//        leerInformacionUsuario(1);
 //
-//        if (infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA().trim().equals("")) {
-//            infoRegistroSalida.settablaRegistroSalida_causadenolectura("99");
-//        }
 //
-//        infoRegistroSalida.settablaRegistroSalida_lecturatomada("0000000000");
 //
-//        tomarFechaSistema("", "");
-//        infoClienteSalida.settablaClienteSalida_FECHAIMPRESION(variables.amd);
-//        infoClienteSalida.settablaClienteSalida_HORAIMPRESION(variables.hm);
-//        infoRegistroSalida.settablaRegistroSalida_fechalectura(variables.amd);
-//        infoRegistroSalida.settablaRegistroSalida_horalectura(variables.hm);
-//        medidorSalida.settablaContadorSalida_Fechalectura(variables.amd);
-//        medidorSalida.settablaContadorSalida_HORALECTURA(variables.hm);
 //
-//        infoClienteSalida.settablaClienteSalida_TERMINAL(terminal);
 //
-//        variables.estado = "5";
-//        infoRegistroSalida.settablaRegistroSalida_leido(variables.estado);
 //
-//        infoRegistroSalida.settablaRegistroSalida_lecturatomada(String.format("%1$10s", infoRegistroSalida.gettablaRegistroSalida_LECTURATOMADA().trim()));
-//        variables.estado = "5";
-//        variables.nveces++;
 //
-//        infoRegistroSalida.settablaRegistroSalida_intentos(("" + variables.nveces).trim());
 //
-//        ultimaLatitud = txtLatitud.getText().toString();
-//        ultimaLongitud = txtLongitud.getText().toString();
 //
-//        infoRegistroSalida.settablaRegistroSalida_leido(variables.estado);
 //
-//        infoClienteSalida.settablaClienteSalida_LECTOR(lector);
-//        infoClienteSalida.settablaClienteSalida_TERMINAL(variables.estado);
-//        infoClienteSalida.settablaClienteSalida_IMPRESORA(impresora);
 //
-//        escribirTablasSalida();
-//        leerInformacionUsuario(1);
 //
-//        return 1;
-//    }
 
     private boolean autorizacion() {
-
         Date dt = new Date();
         SimpleDateFormat df = new SimpleDateFormat("HHmm");
         String horaPuntual = df.format(dt.getTime());
@@ -17709,7 +15078,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 if (!archivoAdmin2.exists()) {
                     mensajeT("No Tiene Autorizacion\n Para trabajar en este Horario... \n Consulte con el Administrador", msgMedio);
-                    // Toast.makeText(getApplicationContext(), "No Tiene Autorizacion\n Para trabajar en este Horario... \n Consulte con el Administrador", Toast.LENGTH_LONG).show();
                     return false;
                 } else {
                     if (archivoAdmin2.exists()) {
@@ -17725,14 +15093,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             return true;
                         else {
                             mensajeT("Terminal con Autorizacion\n Desactualizada favor... \nAutorizar de nuevo", msgMedio);
-                            // Toast.makeText(getApplicationContext(), "Terminal con Autorizacion\n Desactualizada favor... \nAutorizar de nuevo", Toast.LENGTH_LONG).show();
                             return false;
                         }
                     }
                 }
             } catch (Exception e) {
                 mensajeT("Problemas en Validacion de Horario Permitido", msgMedio);
-                // Toast.makeText(getApplicationContext(), "Problemas en Validacion de Horario Permitido", Toast.LENGTH_LONG).show();
                 e.printStackTrace();
             }
         }
@@ -17746,7 +15112,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == DialogoInforme.REQUEST_VOZ) { // dictado del informe de la causal
             DialogoInforme.alResultadoVoz(resultCode, data);
@@ -17755,9 +15120,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (requestCode == TAKE_PICTURE) {//Respuesta Tomar fotos en liq.
 
             if (resultCode == RESULT_OK) {
-
                 if (data != null) {
-
                     if (data.hasExtra("output")) {
                         name = data.getParcelableExtra("output");
                     }
@@ -17775,22 +15138,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
 
                     public void onScanCompleted(String path, Uri uri) {
-                        //Log.d("heightDiff C", "uri:" + uri + " ,path: " + path);
                         msc.disconnect();
                     }
                 };
                 vecesImagen = 0;
                 exitoImagen = 1;
-                //AvanzarLecturas();
                 ejecutarProcesoDeFotoII(vecesImagen);//Ax: idealmente se tomo la foto
-
             } else {//Ax: No se tomo foto
                 Log.e("error", "resul foto nook " + vecesImagen);
                 if (vecesImagen > 0) {
                     mensajeT("No se tomo foto, pruebe de nuevo", msgMedio);
-                    // Toast.makeText(getApplicationContext(), "No se tomo foto, pruebe de nuevo", Toast.LENGTH_LONG).show();
                 }
-                //Log.d("heightDiff C", "No se tomo foto, veces:" + vecesImagen);
                 vecesImagen = 1;
                 ejecutarProcesoDeFotoII(vecesImagen);
             }
@@ -17817,9 +15175,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     if (verificaBarras) {//Fue llamado desde XXX   para verificar barras impresas en Rural.
                         verificaBarrasRural(barcode);
                     }
-//                    else {
-//                        setScannedInfo(barcode);//no se usa enerca
-//                    }
                 } else {
                     mensajeT("No se obtuvo ningun codigo...", msgCorto);
                 }
@@ -17842,17 +15197,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (barcodeMuestra != null && !barcodeMuestra.trim().isEmpty()) verificarBarrasMuestra(barcodeMuestra);
                 else mostrarDialogoFotoPendiente();
             } else if (resultCode == RESULT_OK && data != null) {
-
                 String barcode = data.getStringExtra("barcode");
 
                 if (barcode != null || !barcode.isEmpty()) {
-
                     mensajeT("Codigo leido: " + barcode, msgCorto);
 
                     if (verificaBarras) {//Fue llamado desde XXX   para verificar barras impresas en Rural.
                         verificaBarrasRural(barcode);
                     }
-
                 } else {
                     mensajeT("No se obtuvo ningun codigo...", msgCorto);
                 }
@@ -17860,22 +15212,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 mensajeT("No se obtuvo ningun codigo...", msgCorto);
             }
         } else if (requestCode == VariablesGlobales.REQUEST_CONNECT_DEVICE) {
-
             // When DeviceListActivity returns with a device to connect
             if (resultCode == Activity.RESULT_OK) {
-
                 VariablesGlobales.habilitadaimpresora = 1;
                 if (EsImpresora521 == 1)
                     pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
                 else
                     pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-                //imagenPrinter.setImageResource(R.drawable.impresora_ok);
 
                 addLog("resultCode==OK");
                 // Get the device MAC address
                 String address = data.getExtras().getString(DeviceListActivity.EXTRA_DEVICE_ADDRESS);
                 String mensajedes = data.getExtras().getString(DeviceListActivity.MENSAJE_DESASOCIAR);
-                //addLog("onActivityResult: got device=" + address);
                 // Get the BLuetoothDevice object
 
                 if (mensajedes.equals("SI")) {
@@ -17891,7 +15239,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
             VariablesGlobales.bDiscoveryStarted = false;
         } else if (requestCode == VariablesGlobales.REQUEST_ENABLE_BT) {
-
             addLog("requestCode==REQUEST_ENABLE_BT");
             // When the request to enable Bluetooth returns
             if (resultCode == Activity.RESULT_OK) {
@@ -17914,7 +15261,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 aplicarCausaElegida(data.getStringExtra("snumero"));
             }
         } else if (requestCode == BUSQUEDA_REQUEST_CODE) {
-
             if (resultCode != RESULT_OK || data == null) {
                 registrarResultadoBusqueda(false, true); // salio de la busqueda sin escoger
             }
@@ -17930,7 +15276,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     utils.Log(logfile, "[MenuDeLiquidacion]BUSQUEDA_REQUEST_CODE. " + ex.toString());
                 }
             }
-
         } else if (requestCode == ADICIONARNOVDAD_REQUEST_CODE) {//Modulo de Captura de Novedad de Lect
 
             if (resultCode == RESULT_OK && data != null) {//7855
@@ -17939,19 +15284,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     mensajeNovedad = "";// Ax: anterior: envioHilosNovedades();
 
                     envioHilos_CertPostal_Censo_Aforos_Novedades(false, true, false, false, false); // Se envian "novedades", "aforos"
-
                 } catch (Exception ex) {
                     utils.Log(logfile, "[MenuDeLiquidacion]ADICIONARNOVDAD_REQUEST_CODE. " + ex.toString());
                 }
             }
 
             VariablesGlobales.opcionmenuseleccion = 0;//**-*
-
         } else if (requestCode == CONSULTNONVIADS_REQUEST_CODE) {//Modulo de ConsultaNoEnviados
-            // Log.e("error", "CONSULTNONVIADS_REQUEST_CODE " + data);
 
             if (resultCode == RESULT_OK && data != null) {
-
                 try {
                     //esto si vamos a registrar si la foto se tomo o no se tomo
                     abrirArchivosDeFacturacion();
@@ -17960,18 +15301,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     } else {
                         ProbarWS();
                     }
-                    //  Log.e("error", "trata envia. ");
-
                 } catch (Exception ex) {
                     Log.e("error", "no envia " + ex.getMessage());
                     utils.Log(logfile, "[MenuDeLiquidacion]CONSULTNONVIADS_REQUEST_CODE. " + ex.toString());
                 }
             }
-
         } else if (requestCode == SELECCIONDELOTE_REQUEST_CODE) {//Modulo de Seleccion de lote
 
             if (resultCode == RESULT_OK && data != null) {
-
                 try {
                     if (VariablesGlobales.rangoinicialimpresion > 0 && VariablesGlobales.rangofinalimpresion > 0) {
                         // realizar proceso de impresion en lote
@@ -17987,7 +15324,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } else if (requestCode == ADICINRVERFCION_REQUEST_CODE) {//Modulo de Seleccion de adicion de verificacion (AuditoriaSupervisor)
 
             if (resultCode == RESULT_OK && data != null) {
-
                 try {
                     if (contadorCuentasGPS_346 == 1800) {//30min
                         contadorCuentasGPS_346 = 600;//30min
@@ -18005,20 +15341,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     mesUlt_foto = infoClienteEntrada.gettablaEntradaClientes_mes().trim();
                     ejecutarProcesoDeFoto(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + "_" + infoClienteEntrada.gettablaEntradaClientes_mes().trim(), 1, tipoFotoDigital, 0, "S", 1);
                     cerrarArchivosFacturacion();
-
                 } catch (Exception ex) {
                     utils.Log(logfile, "[MenuDeLiquidacion]ADICINRVERFCION_REQUEST_CODE. " + ex.toString());
                 }
             }
-
-//            if (nivelOperador.equals("S")) {
-//                esSupervisor = true;
-//            }
-
         } else if (requestCode == ADICINCERTIFCAD_REQUEST_CODE) {//documento certificado
 
             if (resultCode == RESULT_OK && data != null) {
-
                 try {
                     envioHilos_CertPostal_Censo_Aforos_Novedades(false, false, true, false, false);// Se envia  "certificado"
                 } catch (Exception ex) {
@@ -18036,7 +15365,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             }
         } else if (requestCode == CHATINSETAR_REQUEST_CODE) {//Chat mesajeria
 
-            // imagenChat.setImageResource(R.drawable.chat_msg_no); ////COMENTADO CHAT 0991
             banderaChat = true; //Ax: true = leyo msg
         }
         //kimberly nuevo
@@ -18046,13 +15374,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 abrirArchivosDeFacturacion();
                 Log.e("error", "entra en activity on 0 " + lecturaT);
                 procesarLectura(1, 0, lecturaT, "XY");
-                //procesarLectura(cc_indlectura, cc_primero,  txtLecturaActual.getText().toString().trim(), cc_causaact);
                 banderaCuentaContratada = 0;
                 Log.e("error", "entra en activity on 1");
-                //procesarLectura(0, 0, txtLecturaActual.getText().toString().trim(), "");
             }
         } else if (requestCode == CAMBIODIGITOS_REQUEST_CODE) {
-
             abrirArchivosDeFacturacion();
             infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
             Log.e("INFO", "RESULTE DESPUES DEL CAMBIO DE DIGITOS: " + VariablesGlobales.intcontroltexto);
@@ -18060,7 +15385,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a CAMBIO DIGITOS: " + VariablesGlobales.registroactual);
 
             if (VariablesGlobales.intcontroltexto != 0) {
-
                 variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";CAMBIO DIGITOS ;" + getPhoneDate() + "-" + getPhoneHour();
                 escribeResumenTiempo(variableResumenLiquidacion + " " + "CAMBIO DIGITOS: Posicion Actual|" + VariablesGlobales.registroactual);
                 infoRegistroSalida.settablaRegistroSalida_informe("CAMBIO DIGITOS:" + VariablesGlobales.intcontroltexto);
@@ -18110,12 +15434,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     // Si OCR vacío → operario ingresa manualmente
                     // Si fotoOcrObligatoria=true → txtLecturaActualKeyPress bloqueará ingreso manual
-
                 } catch (Exception ex) {
                     Log.e("ERROR", "[MenuDeLiquidacion]onActivityResult|CAMARA_LECTURA| " + ex.getMessage());
                     utils.Log(logfile, "[MenuDeLiquidacion]onActivityResult|CAMARA_LECTURA| " + ex.getMessage());
                 }
-
             } else {
                 esFotoMedidor = false;
                 Log.e("INFO", "CAMARA_LECTURA_REQUEST_CODE | RESULT_CANCELED");
@@ -18141,39 +15463,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-    private void mensajeKeyPress(int actionId, KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE) {
-//            txtInformeEscrito.setText("");
-//            txtInformeEscrito.setEnabled(false);
-            txtElectura.setEnabled(false);
-            txtElectura.setVisibility(TextView.VISIBLE);
-            txtElectura.setText("");
-            return;
-        }
-        if (event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
-//            if (txtInformeEscrito.getText().toString().trim().length() >= 3) {
-//                infoRegistroSalida.settablaRegistroSalida_informe(txtInformeEscrito.getText().toString().trim());
-//
-//                tomarFechaSistema(medidorSalida.gettablaContadorSalida_FECHALECTURA(), medidorSalida.gettablaContadorSalida_HORALECTURA());
-//
-//                medidorSalida.settablaContadorSalida_Fechalectura(variables.amd);
-//                medidorSalida.settablaContadorSalida_HORALECTURA(variables.hm);
-//
-//                Log.e("error", "escribe 12");
-//                escribirTablasSalida();
-//                txtInformeEscrito.setText(infoRegistroSalida.gettablaRegistroSalida_INFORME());
-//            } else
-//                txtInformeEscrito.setText("");
-            //  txtInformeEscrito.setEnabled(false);
-            txtElectura.setEnabled(true);
-            txtElectura.setVisibility(TextView.VISIBLE);
-            txtElectura.setText("");
-            return;
-        }
-    }
-
     private void Desasociar() {
-
         try { //Ax: esta parte trata de cerrar cualquier conexion, pero puede que no exista tal conexion
             ColaImpresion.esperarVacia(3000); // no cortar una factura en curso (< 5 s de ANR)
             VariablesGlobales.btPrintService.stop();
@@ -18182,64 +15472,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         utils.WriteLine(logPrint, "");
     }
 
-//    public void setScannedInfo(String barcode) {
-//        try {
 //
-//            txtLecturaActual.requestFocus();
-//            controlEdit = true;
 //
-//            if (barcode.length() > 0) {
-//                String buscador = barcode;
 //
-//                if (buscador.length() >= 9) {
 //
-//                    if (buscador.length() >= 45 && buscador.length() <= 59) {
-//                        if (buscador.length() >= 54 && buscador.length() <= 56) {
 //
-//                            valorLeidoFactura = buscador.substring(34, 44);
-//                            buscador = buscador.substring(21, 30);
-//                            variables.impresora = "LE3";
 //
-//                        } else {
-//                            valorLeidoFactura = "0";
-//                            buscador = buscador.substring(0, 9) + buscador.substring(31, 34);
-//                            variables.impresora = "LE1";
-//                        }
-//                    } else {
-//                        valorLeidoFactura = "" + (Double.parseDouble(VariablesGlobales.minimovalorentrega.trim()) + 1);//antes =0
-//                        buscador = buscador.substring(0, 9);
-//                        variables.impresora = "LE2";
-//                        if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("E")) {
 //
-//                            activaLectorBarras = false;
-//                            mensajeT("Debe leer el codigo de la Factura", msgMedio);
-//                            activaLectorBarras = true;
-//                            variables.impresora = "LE4";
-//                        }
-//                    }
-//                } else {
-//                    if (buscador.length() == 0) {
-//                        activaLectorBarras = false;
-//                        mensajeT("Codigo de Barras no Valido", msgCorto);
-//                        activaLectorBarras = true;
-//                        return;
-//                    }
-//                    variables.impresora = "   ";
-//                }
 //
-//                VariablesGlobales.tipodebusqueda = 2;
-//                activaLectorBarras = false;
-//                buscarCuentaMedidor(buscador, 2);
-//                activaLectorBarras = true;
-//            }
-//        } catch (Exception ex) {
-//            utils.Log(logfile, "[MenuDeLiquidacion]setScannedInfo(), error Leyendo codigo de barras. " + ex.toString());
-//            activaLectorBarras = false;
-//            mensajeT("Codigo de Barras no Valido por excepcion", msgMedio);
-//            //  Toast.makeText(getApplicationContext(), "Codigo de Barras no Valido por excepcion", Toast.LENGTH_LONG).show();
-//            activaLectorBarras = true;
-//        }
-//    }
 
     /**
      * Muestra la distancia entre la ultima posicion GPS y el predio de la cuenta en pantalla (verde dentro del
@@ -18271,10 +15511,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void muestraPosicionActual(Location loc) {
-//        Log.e("error", "no toma posicion0 ");
-
         if (loc == null) {// Si no se encuentra localizacion, se mostrar // "Desconocida"
-//            Log.e("error", "no toma posicion " + String.valueOf(loc.getLatitude()));
             txtLongitud.setText("0.0");//antes era "Desconocida"
             txtLatitud.setText("0.0");//antes era "Desconocida"
             velocidadGPS = "0";
@@ -18283,7 +15520,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             long horaFix = loc.getElapsedRealtimeNanos() / 1_000_000L;
             ultimaPosicionRecibidaMs = horaFix > 0 ? horaFix : android.os.SystemClock.elapsedRealtime();
             ultimaPosicionEvento = new Location(loc);
-//            Log.e("error", "toma posicion " + String.valueOf(loc.getLatitude()));
             txtLongitud.setText(String.valueOf(loc.getLatitude()));//Ax: antes txtLatitud
             txtLatitud.setText(String.valueOf(loc.getLongitude()));//Ax: antes txtLongitud
             velocidadGPS = String.valueOf(loc.getSpeed());
@@ -18297,12 +15533,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (LocationManager.GPS_PROVIDER.equals(loc.getProvider())) {
                 ultimaPosicionGps = new Location(loc);
             }
-
-           /* if (txtLatitud.getText().toString().trim().length() > 12) {
-                txtLatitud.setText(txtLatitud.getText().toString().trim().substring(0, 12));
-            }
-            if (txtLongitud.getText().toString().trim().length() > 12)
-                txtLongitud.setText(txtLongitud.getText().toString().trim().substring(0, 12));*/
 
             if ((int) loc.getLatitude() != 0) {
                 VariablesGlobales.coorTempLongitud = String.valueOf(loc.getLatitude());
@@ -18327,21 +15557,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 validarUbicacionContraPredioActual();
             }
             actualizarDistanciaPredio();
-
-
-
         }
     }
 
     private void generarTextosColillaFactura() {
-
         String nuevafecha;
         String formatopesos2;
         String comando = "";
         String formato_pesos_3;
 
         //imprimir aseo
-        //Variables.Amd=E_contador.E_CONTAD_FECHA_LECT_ANTERIOR;
         variables.amd = medidorSalida.gettablaContadorSalida_FECHALECTURA().substring(6, 8) + "/" + medidorSalida.gettablaContadorSalida_FECHALECTURA().substring(4, 6) + "/" + medidorSalida.gettablaContadorSalida_FECHALECTURA().substring(0, 4);
         convertirFormatoDeFecha(variables.amd, fechaanteriorenformato, mesenformato, "D/M/A");
         Log.e("error", "data amd " + variables.amd);
@@ -18351,11 +15576,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         //nuevo para el cambio de la fecha del aseo por lo cual hay que tenerlo del 01 al ultimo dia por ahora el 30
 
         //se comenta int UltimoDia = (int) variables.calcularNumerodeDias(variables.amd);
-        //comando=comando+Variables.Fecha_hoy;
         comando = comando + String.format("%1$2s", "30" + "").replace(" ", "0") + variables.fechahoy.substring(2, variables.fechahoy.length());
         //fin procedimiento
         //se clausura eso de abajo y se dejan enviando en blanco
-        //comando = "  " +  "\r\n" + " $ " + String.format("%1$10s", costoservicio.trim()) + "\r\n" + subsidiocontribucion + "\r\n" + aseo;//+"\r\n";
 //cambiar para ebsa
         String SubsContri = "         0";
         if (!infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION().trim().equals("0"))
@@ -18363,26 +15586,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         else
             SubsContri = infoClienteEntrada.gettablaEntradaClientes_MDDOR1SBSDIOCNTRBCION();
 //cambiar para ebsa
-  /*      if (infoClienteEntrada.getTablaEntradaClientes_TRC().contains("-")) {
-            comando = infoClienteEntrada.getTablaEntradaClientes_TRA().replace(".", ",") + "                " + infoClienteEntrada.getTablaEntradaClientes_CVA().replace(".", ",") + "\r\n" +//+  "                "+"         0"fcs infoClienteEntrada..getTablaEntradaClientes_CVNA()
-                    infoClienteEntrada.getTablaEntradaClientes_TRNA().replace(".", ",") + "                " + String.format("%10s", infoClienteEntrada.getTablaEntradaClientes_TRC().trim().replace(".", ",")) + "\r\n" +//+ "                "+infoClienteEntrada.getTablaEntradaClientes_CVA()
-                    "..." + "\r\n" +
-                    "...";//+"\r\n";
-        } else {
-            comando = infoClienteEntrada.getTablaEntradaClientes_TRA().replace(".", ",") + "                " + infoClienteEntrada.getTablaEntradaClientes_CVA().replace(".", ",") + "\r\n" +//+  "                "+"         0"fcs infoClienteEntrada..getTablaEntradaClientes_CVNA()
-                    infoClienteEntrada.getTablaEntradaClientes_TRNA().replace(".", ",") + "                " + "         0" + "\r\n" +//+ "                "+infoClienteEntrada.getTablaEntradaClientes_CVA()
-                    "..." + "\r\n" +
-                    "...";//+"AQUI IBA EL SUBSIDIO PERO SE QUITA\r\n";
-        }*/
         comando = "xxx1    " + "                " + "xxx2  " + "\r\n" +
                 "xxx3  " + "                " + "xxx 4" + "\r\n" +
                 "..." + "\r\n" +
                 "...";
 
-
         Log.e("error", "colilla1 " + comando);
         escribaTextoDeImpresion(comando);
-
 
         if (TieneConcepto51 == 1)
             comando = "  " + alumbrado.substring(1, 13);
@@ -18392,7 +15602,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         Log.e("error", alumbrado.length() + " colilla2 " + comando);
         escribaTextoDeImpresion(comando);
 
-        //formato_pesos_3 = String.Format("{0:#,###,###;###,###;0}", Convert.ToDouble(InfoClienteSalida.SCLIENTVALORFACTURADO)).ToString().PadLeft(14, ' ');
         //aqui cambie
         formato_pesos_3 = String.format("%1$10s", formateo(variables.valorconsumo2));
         comando = "     $" + formato_pesos_3;//+"\r\n";
@@ -18402,26 +15611,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (variables.tienedeuda == 0) {
             if (MensajeFoes == "") {
                 comando = infoClienteEntrada.gettablaEntradaClientes_Informacionadicional().substring(0, 60) + "-";//InfoClienteEntrada.ECLIENTINFORMACIONADICIONAL.Substring(0, 60) + "-";//+"\r\n";
-                // Log.e("error","colilla4 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = infoClienteEntrada.gettablaEntradaClientes_Informacionadicional().substring(60, 120);//InfoClienteEntrada.ECLIENTINFORMACIONADICIONAL.Substring(60, 60) + "-";//+"\r\n";
-                // Log.e("error","colilla5 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = infoClienteEntrada.gettablaEntradaClientes_Informacionadicional().substring(120, 180);//InfoClienteEntrada.ECLIENTINFORMACIONADICIONAL.Substring(120, 60) + "";//+"\r\n";
-                // Log.e("error","colilla6 "+comando);
-                //escribaTextoDeImpresion(comando);
             } else {
                 comando = MensajeFoes;
-                // Log.e("error","colilla7 "+comando);
                 escribaTextoDeImpresion(comando);
 
                 comando = infoClienteEntrada.gettablaEntradaClientes_Informacionadicional().substring(0, 60) + "-";//+"\r\n";
-                //  Log.e("error","colilla8 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = infoClienteEntrada.gettablaEntradaClientes_Informacionadicional().substring(60, 120) + "-";//+"\r\n";
-                //Log.e("error","colilla9 "+comando);
-                //escribaTextoDeImpresion(comando);
-
             }
             if (comando.trim().length() < 30) {
                 if (infoRegistroSalida.gettablaRegistroSalida_COMENTARIO2().equals("003"))
@@ -18442,10 +15642,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } else {
             if (MensajeFoes == "") {
                 comando = "SU CUENTA SE ENCUENTRA EN MORA, CANCELE INMEDIATAMENTE";//+"\r\n";
-                // Log.e("error","colilla10 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = "ESTA FACTURA Y EVITE LA SUSPENSION DEL SERVICIO.";//+"\r\n";
-                // Log.e("error","colilla11 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = "...";//+"\r\n";
 
@@ -18464,19 +15662,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             infoRegistroSalida.gettablaRegistroSalida_COMENTARIO2().equals("010"))
                         comando = comando.trim() + " NOTA: Desviacion Baja NO SE Visita";
                 }
-                //  Log.e("error","colilla12 "+comando);
                 escribaTextoDeImpresion(comando);
             } else {
                 comando = MensajeFoes;
-                // Log.e("error","colilla13 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = "SU CUENTA SE ENCUENTRA EN MORA, CANCELE INMEDIATAMENTE";//+"\r\n";
-                // Log.e("error","colilla14 "+comando);
                 escribaTextoDeImpresion(comando);
                 comando = "ESTA FACTURA Y EVITE LA SUSPENSION DEL SERVICIO.";//+"\r\n";
-                // Log.e("error","colilla15 "+comando);
                 escribaTextoDeImpresion(comando);
-
             }
         }
 
@@ -18494,17 +15687,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         comando = "Fecha Vence:" + nuevafecha
                 + "       Fecha Corte:" + variables.fechahoy;//+"\r\n";
 
-        // Log.e("error","colilla17 "+comando);
         escribaTextoDeImpresion(comando);
 
         comando = "41577099980080838020" + String.format("%1$10s", infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim()).replace(" ", "0") + "3900" + String.format("%1$10s", infoClienteSalida.gettablaClienteSalida_VALORFACTURADO().trim()).replace(" ", "0");
-        // Log.e("error","colilla18 "+comando);
         escribaTextoDeImpresion(comando);
         Log.e("error", "colilla19 " + comando);
         escribaTextoDeImpresion(comando);
 
         comando = "(415)7709998008083(8020)" + String.format("%1$10s", infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim()).replace(" ", "0") + "(3900)" + String.format("%1$10s", infoClienteSalida.gettablaClienteSalida_VALORFACTURADO().trim()).replace(" ", "0");//+"\r\n";
-        // Log.e("error","colilla20 "+comando);
         escribaTextoDeImpresion(comando);
 
         //este proceso se debe quitar con el tiempo
@@ -18522,7 +15712,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } else {
             formatopesos2 = "$" + String.format("%1$12s", formateo(sumarbloqueenergia) + "");
         }
-
 
         comando = variables.mesenformato + "                     " + formatopesos2;//+"\r\n";
         Log.e("error", "colilla21 " + comando);
@@ -18565,31 +15754,24 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         Log.e("error", LiquidacionConsumo1 + " colilla26 " + comando);
         escribaTextoDeImpresion(comando);
         try {
-
             //imprimir informacion de ASEO nuevos datos
             comando = "**imreime que1//";//String.format("%1$20s", infoClienteEntrada.gettablaEntradaClientes_perioperiodo_facturado().trim());//acomodar en el grafico
             Log.e("error", "colilla27 " + comando);
-            //escribaTextoDeImpresion(comando);
 
             comando = "imprime que 2 ";//infoClienteEntrada.getTablaEntradaClientes_CFT() + "       " + infoClienteEntrada.gettablaEntradaClientes_TRLU().replace(".", ",") + "                " + infoClienteEntrada.getTablaEntradaClientes_TAFNA();
             Log.e("error", "colilla28 " + comando);
-            //escribaTextoDeImpresion(comando);
 
             comando = "" + "imprime que 3";//infoClienteEntrada.getTablaEntradaClientes_CVNA();//
             Log.e("error", "colilla29 " + comando);
-            //escribaTextoDeImpresion(comando);
 
             comando = "" + "imprime que 4";//infoClienteEntrada.getTablaEntradaClientes_VBA();
             Log.e("error", "colilla30 " + comando);
-            //escribaTextoDeImpresion(comando);
 
             comando = "imprime que 5";//infoClienteEntrada.getTablaEntradaClientes_TRBL().replace(".", ",");
             Log.e("error", "colilla31 " + comando);
-            //escribaTextoDeImpresion(comando);
 
             comando = "imprime que 6";//String.format("%10s", infoClienteEntrada.getTablaEntradaClientes_TRRA().replace(".", ",")) + "                " + SubsContri;//toca mover+"                         "+SubsContri;//sera que aqui va el total del aseo
             Log.e("error", "colilla31 " + comando);
-            //escribaTextoDeImpresion(comando);
             int sub = 0;
             if (comandoconceptosAseo.length() > 0) {
                 sub = comandoconceptosAseo.length() - 2;
@@ -18598,7 +15780,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             //nuevos campos
             SeleccionarAcuerdo();
-
 
             comando = NroAcuerdo;//"       .......         .......";
             Log.e("error", "colilla32 " + comando);
@@ -18613,27 +15794,21 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             //cambiar para imprimir solo el valor de aseo//formateo(parseStringToDouble(infoClienteSalida.gettablaClienteSalida_VALORFACTURADO())
 //mirar para ebsa
-            //if (infoClienteEntrada.getTablaEntradaClientes_TRC().contains("-")) {
                 TotalAseo += 0;//parseStringToDouble(infoClienteEntrada.getTablaEntradaClientes_TRC().replace("-", ""));
-          //  }
             formatopesos2 = String.format("%1$12s", formateo(TotalAseo));
             comando = "  $ " + formatopesos2;//+"\r\n";
             Log.e("error", "colilla35 " + comando);
             escribaTextoDeImpresion(comando);
             Log.e("error", "colilla36 " + comando);
-            //escribaTextoDeImpresion("Version 21.12.17.1-Android Lect. " + infoClienteSalida.gettablaClienteSalida_LECTOR().trim() + " Cont.ElecroRedes");//se cambia a el 22
             if (EsImpresora521 == 1)
                 escribaTextoDeImpresion(VariablesGlobales.versionApp + " Lect.1" + infoClienteSalida.gettablaClienteSalida_LECTOR().trim() + " Cont.ATI  - ZQ-521");//ersion 24.11.29.A-11 Lect
             else
                 escribaTextoDeImpresion(VariablesGlobales.versionApp + " Lect.1" + infoClienteSalida.gettablaClienteSalida_LECTOR().trim() + " Cont.ATI  - RW-420");
-
         } catch (Exception e) {
             Log.e("error", "colilla " + e.getMessage());
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ERROR EN COLILLA ;" + e.getMessage().toString();
             escribeResumenTiempo(variableResumenLiquidacion + " " + " Finalizando Colilla: ");
-
         }
-
     }
 
     void GeneracionImpresionEnLote(int RangoInicial, int RangoFinal) {
@@ -18654,8 +15829,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         if (infoClienteEntrada.gettablaEntradaClientes_Facturadomiciliada().trim().equals("P")) {
                             if (generarArchivoTextoImpresion() > 0) {
                                 mensajeT("Se generara el TXT del Cliente .." + infoClienteSalida.gettablaClienteSalida_CUENTA(), msgMedio);
-                                //  Toast.makeText(getApplicationContext(), "fac 1", Toast.LENGTH_SHORT).show();
-                                // Log.e("errorf","factura1 "+procesoImpresionFactura(0));
                                 if (procesoImpresionFactura(0) > 0) {
                                     Log.e("error", "ind fact 3");
                                     infoClienteSalida.settablaClienteSalida_INDFACTURACION("F");
@@ -18669,8 +15842,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         }
                     } else if (generarArchivoTextoImpresion() > 0) {
                         mensajeT("Se generara el TXT del Cliente .." + infoClienteSalida.gettablaClienteSalida_CUENTA(), msgCorto);
-                        //   Log.e("errorf","factura2 "+procesoImpresionFactura(0));
-                        //   Toast.makeText(getApplicationContext(), "fac 2", Toast.LENGTH_SHORT).show();
 
                         if (procesoImpresionFactura(0) > 0) {
                             Log.e("error", "ind fact 4");
@@ -18705,7 +15876,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         // Initialize the array adapter for the conversation thread
 
         VariablesGlobales.mConversationArrayAdapter = new ArrayAdapter<String>(this, R.layout.activity_txt_remote_device);
-        //Log.d(TAG, "setupComm()");
         VariablesGlobales.btPrintService = new btPrintFile(this, mHandler);
         if (VariablesGlobales.btPrintService == null) {
             if (TAG.length() > 22) {
@@ -18744,8 +15914,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
             else
                 pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-            //imagenPrinter.setImageResource(R.drawable.impresora_ok);
-
         } else {
             VariablesGlobales.habilitadaimpresora = 0;
         }
@@ -18762,55 +15930,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-    //    void connectToDevice() {
-//        String remote = txtRemoteDevice2.getText().toString();
 //        if (remote.length() == 0)
-//            return;
-//        if (VariablesGlobales.btPrintService.getState() == btPrintFile.STATE_CONNECTED) {
-//            VariablesGlobales.btPrintService.stop();
-//            setConnectState(btPrintFile.STATE_DISCONNECTED);
-//            return;
-//        }
 //
-//        String sMacAddr = remote;
-//        if (sMacAddr.contains(":") == false && sMacAddr.length() == 12) {
 //            // If the MAC address only contains hex digits without the
 //            // ":" delimiter, then add ":" to the MAC address string.
-//            char[] cAddr = new char[17];
 //
-//            for (int i = 0, j = 0; i < 12; i += 2) {
-//                sMacAddr.getChars(i, i + 2, cAddr, j);
-//                j += 2;
-//                if (j < 17) {
-//                    cAddr[j++] = ':';
-//                }
-//            }
-//            sMacAddr = new String(cAddr);
-//        }
 //
-//        BluetoothDevice device;
-//        try {
-//            device = VariablesGlobales.mBluetoothAdapter.getRemoteDevice(sMacAddr);
-//        } catch (Exception e) {
-//            mensajeT("Invalid BT MAC address", msgCorto);
-//            // Toast.makeText(getApplicationContext(), "Invalid BT MAC address", Toast.LENGTH_LONG).show();
-//            // myToast("Invalid BT MAC address");
-//            device = null;
-//        }
 //
-//        if (device != null) {
-//            addLog("connecting to " + sMacAddr);
-//            VariablesGlobales.btPrintService.connect(device);
-//        } else {
-//            addLog("unknown remote device!");
-//        }
-//    }
 
     public void doWork() {
         runOnUiThread(new Runnable() {
             public void run() {
                 try {
-
                     if (salirse) return;
 
                     if (banderaWsOcupado) contocup++;
@@ -18824,36 +15955,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     contadorCuentasGPS++;
 
                     if (contadorCuentasGPS == 50) { //300 5min
-                        //Log.e("error", "entra al hilo");
                         contadorCuentasGPS = 0;
-                        // contadorCuentasGPS_ctrl += 60;//5min
-                        // contadorCuentasGPS_ctrl = 0;
                         verificaSupervisor();
                     }
-                    //    }
 
                     //envio cuentasGPS preguntar
                     contadorEnvioCuentasGPS++;
                     if (contadorEnvioCuentasGPS == 80) {
-                        //Log.e("error", "entra al hilo enviar cuentas GPS");
                         contadorEnvioCuentasGPS = 0;
                         envioHilos_CertPostal_Censo_Aforos_Novedades(false, false, false, false, true); // Se envian "novedades", "aforos"
                     }
 
-
 //                    //COMENTADO CHAT 0991
-//                    if (contadorChat == 120) {
-//                        if (comprobarconexiones(false)) {
-//                            contadorChat = 0;
-//                            procesandoenvioenHilos_chat = true;
-//                            chatAsyncall();
-//                        }
-//                    }
 
-                    //txtElectura.setText(txtElectura.getText());
-                    //}
-//                    String curTime = fecha + " - " + hours + ":" + mins + ":" + secs;
-//                    lblHoraFechaActual.setText(curTime);
                     ImpresoraStatus();
                 } catch (Exception e) {
                 }
@@ -18861,32 +15975,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
     }
 
-    private String fechafoto() {
-        Calendar calendar = Calendar.getInstance();
-
-        String fecha = calendar.get(Calendar.DAY_OF_MONTH) + "/" + (1 + (int) calendar.get(Calendar.MONTH)) + "/"
-                + calendar.get(Calendar.YEAR);
-        int hours = calendar.get(Calendar.HOUR_OF_DAY);
-        int minutes = calendar.get(Calendar.MINUTE);
-        int seconds = calendar.get(Calendar.SECOND);
-
-        String mins = "" + minutes;
-        String secs = "" + seconds;
-
-        if (minutes < 10) {
-            mins = "0" + mins;
-        }
-        if (seconds < 10) {
-            secs = "0" + secs;
-        }
-        return fecha + " - " + hours + ":" + mins + ":" + secs;
-    }
-
 //    /**
 //     * ATTENTION: This was auto-generated to implement the App Indexing API.
 //     * See https://g.co/AppIndexing/AndroidStudio for more information.
 //     */
-//    public Action getIndexApiAction() {
 //        Thing object = new Thing.Builder()
 //                .setName("MenuDeLiquidacion Page") // TODO: Define a title for the content shown.
 //                // TODO: Make sure this auto-generated URL is correct.
@@ -18896,7 +15988,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 //                .setObject(object)
 //                .setActionStatus(Action.STATUS_TYPE_COMPLETED)
 //                .build();
-//    }
 
     @Override
     public void onStart() {
@@ -18934,7 +16025,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void ProbarWS() {
-
         if (banderaWsOcupado) {
             mensajeT("Envios en proceso, espere 1 min.", msgLargo);
             return;
@@ -18942,30 +16032,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         try {
             metodo = "VALIDAR_CONEXION";
-//            AsyncCallWS task = new AsyncCallWS();
-//            task.execute("");
             TaskHelper.execute(new AsyncCallWS(), metodo);
             banderaWsOcupado = true;
-
         } catch (Exception ex) {
             Log.e("error", "probarws " + ex.getMessage());
             mensajeT(ex.getMessage(), msgLargo);
         }
     }
-
-    /*public boolean getParamsWs() {
-        try {
-            CrudComunicaciones crudComuni = new CrudComunicaciones(this);
-            BDComunicaciones bdc = crudComuni.getParams();
-            if (bdc != null) {
-                URL = "http://" + bdc.getURL();
-                paginaWs = bdc.getPaginaWs();
-                return true;
-            }
-        } catch (Exception ignored) {
-        }
-        return false;
-    }*/
 
     public boolean getParamsWs() {
         try {
@@ -18991,46 +16064,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
     // Ax:  este metodo se debe meter en clase y cambiar por el original. todo
-    /*private boolean seleccionUrl() {
-        try {
-            String nombreArchivo = VariablesGlobales.directorioactual + "/DIRECCIONEIP.TXT";
-            File file = new File(nombreArchivo);
-
-            if (!file.exists()) return false;
-
-            FileReader stream3 = new FileReader(nombreArchivo);
-            BufferedReader reader = new BufferedReader(stream3);
-            String linea = "";
-            String datoIP;
-            int cont = 0;
-
-            while ((linea = reader.readLine()) != null) {
-
-                datoIP = linea;
-
-                if (datoIP.substring(datoIP.length() - 1, datoIP.length()).trim().equals("A")) {
-                    URL = "http://" + datoIP.substring(0, 15).trim() + ":" + datoIP.substring(16, 20).trim();
-                    paginaWs = datoIP.substring(64, 157).trim();
-                    cont++;
-                    break;
-                }
-            }
-
-            reader.close();
-
-            if (cont < 1) return false;
-
-            URL = URL.replace(" ", "");
-
-            return true;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            mensajeT("Error, verificar Configuracion IP", msgMedio);
-        }
-        return false;
-    }
-*/
     //Ma: Crea los valores para la impresion de factura Temp, etc...
     private boolean crearvaloresImp() {
         try {
@@ -19053,7 +16086,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     //Ax: Lee y carga del archivo "Nombre" si existe
     private boolean cargarArchivoNombre() {
-
         String linea = "";
         String archivo_nombre = VariablesGlobales.directorioactual + "/DATOSDEENTRADA/NOMBRE";
         File file = new File(archivo_nombre);
@@ -19079,7 +16111,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 Seccion = linea.substring(8, 11);
                 Division = linea.substring(11, 12);
                 return true;
-
             } catch (Exception e) {
                 return false;
             }
@@ -19089,7 +16120,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private boolean CargarArchivoCarga() {
-
         String nombreArchivo = VariablesGlobales.directorioactual + "/ArchivosCarga.cfi";
         int contador = 0;
         try {
@@ -19098,7 +16128,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             String linea;
 
             while ((linea = reader.readLine()) != null) {
-
                 if (contador < 1) { // tomar la ruta del sistema administrativo
                     rutaAdministrador = linea.trim();
 
@@ -19112,10 +16141,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     esComprimido = linea.trim();
 
                     if (esComprimido.trim().equals("ZIP SI")) {
-
                         esComprimido = "1";
                     } else {
-
                         esComprimido = "0";
                     }
                 }
@@ -19129,22 +16156,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
 //    // Captura numero IMEI del telefono
-//    public String getSerialNumber() {
 //
-//        TelephonyManager tManager = (TelephonyManager) getBaseContext().getSystemService(Context.TELEPHONY_SERVICE);
-//        String deviceIMEI = tManager.getDeviceId();
-//        return deviceIMEI;
-//    }
 
     private void mensajeT(String msg, int dur) { //Ax: 1 segundo: 1000
-//        Toast toast = Toast.makeText(MenuDeLiquidacion.this, msg, dur);
-//        toast.setGravity(Gravity.TOP, 10, 170);
-//        toast.show();
 
         if (indicadorManual == 0) {
-
             final Toast toast = Toast.makeText(MenuDeLiquidacion.this, msg, dur);
-            //toast.setGravity(Gravity.TOP, 10, 170);
             toast.setDuration(dur);
             toast.show();
 
@@ -19155,7 +16172,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     toast.cancel();
                 }
             }, dur);
-
         }
     }
 
@@ -19169,7 +16185,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         public void onClick(DialogInterface dialog, int id) {
                             switch (metodos) {
                                 case "retomaFoto":
-                                    //capturaImagenFotografica();
                                     capturaImagenFotograficaII();
                                     break;
                             }
@@ -19180,26 +16195,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-    private void mostrarDialogoAlerta(String titulo, String mensaje) {
-        if (indicadorManual == 0) {
-            androidx.appcompat.app.AlertDialog.Builder builder = DialogosLectura.builder(this);
-            builder.setTitle(titulo);
-            builder.setMessage(mensaje);
-
-            builder.setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface dialog, int which) {
-                    Log.i("Dialogo Acerca De", "Boton Ok pulsado");
-                }
-            });
-            builder.show();
-        }
-    }
-
     public void ImpresoraStatus() {
-
         if (VariablesGlobales.habilitadaimpresora < 1) {
             pintarImpresora(R.drawable.impresora_ko);
-            // return;
         }
 
         switch (VariablesGlobales.btPrintService.getState()) {
@@ -19213,7 +16211,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
                 else
                     pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-                //imagenPrinter.setImageResource(R.drawable.impresora_ok);
 
                 conn = true;
                 break;
@@ -19221,19 +16218,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (prt) {
                     prt = false;
                     pintarImpresora(android.R.color.transparent);
-
                 } else {
                     prt = true;
                     if (EsImpresora521 == 1)
                         pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
                     else
                         pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-                    //imagenPrinter.setImageResource(R.drawable.impresora_ok);
-
-
                 }
                 conn = false;
-                // txtRemoteDevice.setText("CONECTANDO..... ");
                 break;
             case btPrintFile.STATE_IDLE:
                 pintarImpresora(R.drawable.impresora_ko);
@@ -19241,22 +16233,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 break;
             case btPrintFile.STATE_LISTEN:
 
-
                 if (EsImpresora521 == 1)
                     pintarImpresora(R.drawable.impresora_ok521);//.impresora_ok);
                 else
                     pintarImpresora(R.drawable.impresora_ok420);//.impresora_ok);
-                //imagenPrinter.setImageResource(R.drawable.impresora_ok);
 
-                //  txtRemoteDevice.setText("CONECTADO a " + macAdress);
                 break;
         }
     }
 
     public void ImpresoraStatusMsg(String msg) {
-
         switch (VariablesGlobales.btPrintService.getState()) {
-
             case btPrintFile.STATE_DISCONNECTED:
                 mensajeT(msg + "\n Estado: Desconectada", msgCorto);
                 break;
@@ -19279,7 +16266,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * Ax: trata de conectar a la impresora, obteniendo la mac guardada en archivo log
      */
     private void conexionForzadaImpresora() {
-
         String printer = utils.ReadLine(logPrint);
 
         if (!printer.equals("")) { //Ax: hay algun texto en el log
@@ -19289,12 +16275,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 BluetoothDevice device = VariablesGlobales.mBluetoothAdapter.getRemoteDevice(printer);
                 VariablesGlobales.printerMacAddress = device.getAddress();
                 connectToDevice(device);
-
             } catch (Exception ex) {
                 conn = true;
                 utils.Log(logfile, "[MenuLiquidacion] conexionForzadaImpresora()" + ex.getMessage());
                 VariablesGlobales.bDiscoveryStarted = false;
-
             }
         } else {
             if (VariablesGlobales.btPrintService.getState() == btPrintFile.STATE_DISCONNECTED || VariablesGlobales.btPrintService.getState() == btPrintFile.STATE_IDLE || VariablesGlobales.habilitadaimpresora == 0) {
@@ -19309,30 +16293,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (contadorCuentasGPS_ctrl == contadorCuentasGPS_346) {
                 String msg = "Supervisor Aun en actividad Liquidacion " + contadorCuentasGPS_346 / 60 + " minutos";
                 guardarCoordenadas(msg);
-            /*if (esSupervisor) {
-                esSupervisor = false; //evitar dowork lo levante
-                //  CensoSupervisor();
-            }*/
             } else {
                 guardarCoordenadas("");
             }
         }
     }
 
-//    public void chatAsyncall() {
 //
-//        try {
-//            metodo = "CHATRECIBE";
-//            taskChat = new AsyncCallChat();
-//            taskChat.execute("");
-//        } catch (Exception ex) {
-//            mensajeT("Ha ocurrido un error al Recibir mensajes", msgCorto);
-//            utils.Log(logfile, "[MenuDeLiquidacion]chatAsyncall()" + ex.getMessage());
-//        }
-//    }
 
     public String chatRecibirMensajes(String operario) {
-
         String respuestaWeb = "";
         if (indicadorManual == 0) {
             WSSoap wsoaps = new WSSoap(URL, paginaWs);
@@ -19348,7 +16317,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void separador(String cadena) {
-
         File tarjeta = Environment.getExternalStorageDirectory();
         File file = new File(tarjeta.getAbsolutePath(), "/DatosDeSalida/Mensajes.txt");
         String d = "";
@@ -19356,14 +16324,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         cadena = cadena.substring(8, cadena.length());
 
         for (int i = 0; i < cadena.length(); i++) {
-
             int c = cadena.indexOf("{", in);
             int cc = cadena.indexOf("}", c);
 
             if (c == -1 || cc == -1) {
                 break;
             } else {
-
                 d += cadena.substring(c + 1, cc) + "0" + "\n";
                 Log.e("bien", "sobbreescribe " + d);
                 c += 1;
@@ -19384,19 +16350,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 e.printStackTrace();
             }
         } else {
-
             try {
-
                 int r = d.indexOf("88888888888", 0);
                 if (r == -1) {
-
                     OutputStreamWriter osw = new OutputStreamWriter(new FileOutputStream(file));
                     osw.write(d);
                     osw.flush();
                     osw.close();
                     Log.e("bien", "Los datos fueron grabados correctamente");
                 }
-
             } catch (IOException ioe) {
                 Log.e("error", "Los datos no fueron grabados correctamente");
             }
@@ -19405,45 +16367,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
 //    // para celular unitech con el laser para leer codigo de barras
 //    @Override
-//    public boolean onKeyDown(int keyCode, KeyEvent event) {
-//        super.onKeyDown(keyCode, event);
-//        Log.e("error", "entra al evento tecla " + keyCode + " " + event);
-//        if (keyCode == 245) {
-//            controlEdit = false;
-//            editLector.requestFocus();
-//            if (!editLector.getText().toString().equals("")) {
-//                editLector.setText("");
-//            }
 //
-//            Log.e("error", "entra al evento");
 //
-//            return true;
-//        }
-//        if (keyCode == KeyEvent.KEYCODE_BACK) {
-//            finish();
-//            return true;
-//        } else {
-//            return false;
-//        }
-//    }
 //
 //    @Override
-//    public boolean onKeyUp(int keyCode, KeyEvent event) {
-//        super.onKeyUp(keyCode, event);
-//        Log.e("error", "entra al evento keyUp");
-//        if (keyCode == 245) {
-//            // editLector.requestFocus();
-//            if (event.getAction() == MotionEvent.ACTION_UP) {//release button
-//                Bundle bundle = new Bundle();
-//                bundle.putBoolean("scan", true);
-//                Intent mIntent = new Intent().setAction(SOFTWARE_SCANKEY).putExtras(bundle);
-//                sendBroadcast(mIntent);
-//            }
-//            return true;
-//        } else {
-//            return false;
-//        }
-//    }
 
     class Reloj3 implements Runnable {
         // @Override
@@ -19464,7 +16391,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     //Ax: permite llamado asincrono para ejecutar conexion al Ws
     private class AsyncCallWS extends AsyncTask<String, Integer, Void> {
-
         public String respuesta_ = "";
         ProgressDialog pDialog;
         public String asyncResponse = "";
@@ -19472,7 +16398,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         @Override
         protected Void doInBackground(String... params) {
-
             asynCallFrom = params[0];
 
             //nuevo para que el operador de administrativo no envie datos al servidor
@@ -19480,10 +16405,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 return null;
             }
 
-
             try {
                 switch (asynCallFrom) {
-
                     case "GOGO":
                         IncluirDatosEnModoAutomatico();
                         break;
@@ -19501,7 +16424,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
 
                     case "VALIDAR_CONEXION":
-                        //  Log.e("error", "valida conexion " + metodo);
                         WSSoap wsoapp = new WSSoap(URL, paginaWs);
                         respuesta_ = wsoapp.verificarWs(metodo);
                         break;
@@ -19520,7 +16442,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                     case "tryAll":
                         WSSoap wsoappx = new WSSoap(URL, paginaWs);
-                        //respuesta_ = wsoappx.tryAll("RetornoVigencia", serialPDA);
                         break;
 
                     case "ENVIOPOSICIONAMIENTO":
@@ -19532,22 +16453,16 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
                     case "liquidacionautomatica1":
                         respuesta_ = IncluirDatosEnModoAutomatico(); // del menu
-                        //respuesta_ = ValidarNoEnviados();
                         break;
                     case "liquidacionautomatica2":
                         respuesta_ = IncluirDatosEnModoAutomatico2(); // del menu
-                        //respuesta_ = ValidarNoEnviados();
                         break; // faltaba: seguia con IncluirDatosEnModoAutomatico3 (los tres son excluyentes)
                     case "liquidacionautomatica3":
                         respuesta_ = IncluirDatosEnModoAutomatico3(); // del menu
-                        //respuesta_ = ValidarNoEnviados();
                         break;
 
 //                    case "AvanzarLecturas":
-//                        respuesta_ = AvanzarLecturas();
-//                        break;
                 }
-
             } catch (Exception e) {
                 respuesta_ = "Error, valide conexion con Ws";
             }
@@ -19561,9 +16476,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             String msg = "";
 
             switch (metodo) {
-
                 case "EnviarFotosServer":
-                    //msg = respuesta_;
                     if (!respuesta_.equals("Proceso de Fotos Exitoso! ✓") || !respuesta_.contains("✓")) {
                         mensajeT("NO SE PUDO ENVIAR FOTOGRAFIAS", msgCorto);
                     }
@@ -19584,8 +16497,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     break;
 
                 case "tryAll":
-                    // Log.e("error", "tryall post " + respuesta_);
-                    /*tryAll(respuesta_);*/
                     banderaWsOcupado = false;
                     break;
 
@@ -19598,7 +16509,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         pintarRed(R.drawable.redactiva);
                         Enviar_CertPostal_Censo_Aforos_Novedades_3();
                     } else {
-
                         if (respuesta_.length() > 30) {
                             mensajeT("No hubo envio " + ";\n " + respuesta_.substring(0, 30), msgCorto);
                         } else {
@@ -19608,7 +16518,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     break;
 
                 case "ProcesaFotosAsync":
-                    //btnAdelante.performClick();
                     if (!asyncResponse.contains("✓") && asyncResponse.contains("|")) {
                         utils.Log(logfile, "[MenuDeLiquidacion]ProcesaFotosAsync(POS): " + asyncResponse);
                         String[] mss = asyncResponse.split("\\|");
@@ -19616,26 +16525,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         VariablesGlobales.datodebusqueda = capRegistroActual + "";
                         Log.e("INFO", "mss length: " + mss.length);
                         if (mss.length > 1) {
-
-                            /*if (!mss[1].trim().equals("") && mss[2].trim().equals("Problema Grabando Nombre de Foto")) {
-                                mensajeOk("DEBE TOMAR FOTO DE NUEVO\n\n" + "Verifique Datos de la Cuenta: " + mss[1] , "retomaFoto");
-                                //infoRegistroSalida.buscarSecuencial_TablaRegistroSalida_cuenta(mss[1]);
-                                //buscarCuentaMedidor("", 0);
-                            } else if(!mss[1].trim().equals("") && mss[2].trim().equals("Problema Grabando Nombre de Foto")){
-                                mensajeOk("DEBE TOMAR FOTO DE NUEVO\n\n" + "Verifique Datos de la Cuenta: " + mss[1]
-                                        + "\n Porfavor redirijase a la cuenta y realice la fotografia desde el menu de ayuda", "");
-                            }else {
-                                if (capRegistroActual > 0) {
-                                    //buscarCuentaMedidor("", 0);
-                                }
-                            }*/
                             if (!mss[1].trim().equals("") && mss[2].trim().equals("Problema Grabando Nombre de Foto")) {
                                 if (mss[1].trim().equals(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim())) {
                                     exigirFotoCuentaActual("foto no grabada, repetir");
                                 }
                                 mensajeOk("DEBE TOMAR FOTO DE NUEVO\n\n" + "Verifique Datos de la Cuenta: " + mss[1], "retomaFoto");
-                                //infoRegistroSalida.buscarSecuencial_TablaRegistroSalida_cuenta(mss[1]);
-                                //buscarCuentaMedidor("", 0);
                             }
                         }
                     } else {
@@ -19649,15 +16543,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                         pintarRed(R.drawable.redactiva);
                         MostrarAlertDialog("Envío al servidor", "La conexión está bien. ¿Activa el envío de las lecturas al servidor?", "validarconexion");
-
                     } catch (NumberFormatException e) {
-                        // Log.e("error", "sin conexion " + e.getMessage());
                         pintarRed(R.drawable.redinativa);
                         mensajeT("NO HAY CONEXION\n CON EL SERVIDOR...\n SE INACTIVO EL\n ENVIO AUTOMATICO", msgCorto);
                         conexionGPRSActiva = 0;
                         cerrarArchivosFacturacion();
                     } catch (Exception e) {
-                        // Log.e("error", "sin conexion2 " + e.getMessage());
                     }
                     procesandoenvioenHilos = 0;
                     banderaWsOcupado = false;
@@ -19677,7 +16568,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         if (!CuentasProblema.trim().equals("")) {
                             mensajeT("Cuentas Problema:\n" + CuentasProblema, msgLargo);
                         }
-
 
                         // El reenvio lee CO_COBRO.SDA directamente; ya no hace falta la copia CO_COBROHILOS.SDA.
                         Log.e("INFO", "PROCESO CONCLUIDO CON:\n" + "No Leidas: " + Noleidas + "\n" + "Recuperadas para Enviar: " + LeidasNoenviadas);
@@ -19703,25 +16593,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     break;
 //                case "AvanzarLecturas":
 //
-//                    String[] ms = null;
-//                    Log.e("INFO","Respuesta: " + respuesta_);
-//                    if (respuesta_.contains("|")) ms = respuesta_.split("\\|");
 //
-//                    if(respuesta_.contains("AvanzarLecturas|")){
-//                        switch (ms[1]) {
 //                            case "OK":
-//                                avanzapost();
-//                                break;
 //                            case "ERROR":
-//                                mensajeOk("Error avanzando de cliente porfavor contacteses con su supervisor","");
-//                                break;
-//                        }
-//                    }
-//                    break;
             }
 
             if (!msg.isEmpty()) {
-                // txtInformeEscrito.setText(msg + " ! " + txtInformeEscrito.getText());
                 mensajeT(msg, msgLargo);
             }
             respuesta_ = "";
@@ -19772,30 +16649,23 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private class AsyncCallChat extends AsyncTask<String, Integer, Void> {
-
         public String respuesta_;
 
         @Override
         protected Void doInBackground(String... params) {
-
             try {
                 switch (metodo) {
-
                     case "CHATRECIBE":
                         if (isCancelled()) break;
                         UtilsNet utilnet = new UtilsNet();
                         boolean hayI = utilnet.hayInternet(getApplicationContext());
                         if (!hayI) {
                             respuesta_ = "SINCONEXION";
-
                         } else {
                             respuesta_ = chatRecibirMensajes(lector);
-
                         }
                         break;
-
                 }
-
             } catch (Exception e) {
                 respuesta_ = "Error, valide conexion con Ws";
             }
@@ -19818,11 +16688,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     if (respuesta_.contains("No tiene Mensajes para leer")) {
                         pintarRed(R.drawable.redactiva);
                         if (banderaChat) {
-                            //  imagenChat.setImageResource(R.drawable.chat_msg_no);//COMENTADO CHAT 0991
                         }
                     } else {
                         if (!banderaChat) {
-                            //  imagenChat.setImageResource(R.drawable.chat_msg_si); //COMENTADO CHAT 0991
                         }
                         pintarRed(R.drawable.redactiva); //-1 si hay msg
                     }
@@ -19848,7 +16716,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File file = new File(ArchivoFormato);
 
             if (file.exists()) {
-
                 FileReader r = new FileReader(file);
                 BufferedReader reader = new BufferedReader(r);
                 String linea = "";
@@ -19863,10 +16730,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 r.close();
             }
             moverGrafico = Integer.parseInt(Valortexto2);
-
         } catch (Exception e) {
         }
-
     }
 
     public void lecturaActual() {
@@ -19881,18 +16746,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void tryAll() {
-
         if (tryAlL) return;
 
         if (banderaWsOcupado) return; //Ax: si hay una conexion abierta no hace nada
 
         try {
             metodo = "tryAll";
-//            AsyncCallWS task = new AsyncCallWS();
-//            task.execute("");
             TaskHelper.execute(new AsyncCallWS(), metodo);
             banderaWsOcupado = true;
-
         } catch (Exception ex) {
             utils.Log(logfile, "tryAll" + ex.getMessage());
             banderaWsOcupado = false;
@@ -19900,11 +16761,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void tryAll(String rest) {
-
         banderaWsOcupado = false;
         Printzpl xmlrest = new Printzpl(serialPDA);
         try {
-
             if (rest.length() < 120) {
                 if (xmlrest.isSerialPDA()) {
                     return;
@@ -19926,7 +16785,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             } else {
                 tryAlL = true;
             }
-
         } catch (Exception ex) {
             utils.Log(logfile, "tryAll" + ex.getMessage() + xmlrest.borrar + "...__");
             banderaWsOcupado = false;
@@ -19935,7 +16793,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     // Suma los dias recibidos a la fecha
     public Date sumarRestarDiasFecha(Date fecha, int dias) {
-
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(fecha); // Configuramos la fecha que se recibe
         calendar.add(Calendar.DAY_OF_YEAR, dias); // numero de dias a anniadir, o
@@ -19945,7 +16802,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private boolean abrirFestivos(String fechavence) {
-
         misFestivos.setArchivo_TablaFestivos(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/FESTIVOS.TXT");
         File file = new File(misFestivos.getArchivo_TablaFestivos());
 
@@ -19964,12 +16820,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return false;
     }
 
-
     private void SeleccionarAcuerdo() {
-
         String CadenaTomada = "";
-        //int contar = 1;
-        //int controlliquidacion = 1;
 
         String ArchivoAcuerdos = VariablesGlobales.directorioactual + "/DATOSDEENTRADA/acuerdos.txt";
         Log.e("error", "entra a acuerdos0 ");
@@ -19978,7 +16830,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File file = new File(ArchivoAcuerdos);
 
             if (file.exists()) {
-
                 abrirArchivosDeFacturacion();
                 FileReader leerImp = new FileReader(ArchivoAcuerdos);
                 BufferedReader reader = new BufferedReader(leerImp);
@@ -20005,7 +16856,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             TelAcuerdo = arr[i];
                         else
                             i = 100;
-
                     }
                     if (Integer.parseInt(String.format("%1$3s", MunAcuerdo.trim()).replace(" ", "0")) == Integer.parseInt(String.format("%1$3s", infoClienteEntrada.gettablaEntradaClientes_Municipio().trim()).replace(" ", "0"))) {
                         break;
@@ -20018,22 +16868,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 }
 
                 reader.close();
-
             }
-
         } catch (IOException e) {
             Log.e("error", "archivo acuerdos " + e.getMessage());
-            //  Toast.makeText(getApplicationContext(), "Error, lectura archivo acuerdos"+e.getMessage(), Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Log.e("error", "archivo acuerdos e " + e.getMessage());
-            //  Toast.makeText(getApplicationContext(), "Error, lectura archivo acuerdos"+e.getMessage(), Toast.LENGTH_LONG).show();
         }
-
     }
 
-
     private void consumos_historicos() {
-
         String consumo = "";
         String comando;
         int i, numlineas = 6, potencial = 10; //, mes=0
@@ -20043,25 +16886,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         int X, pot = 0;
         double valorincremento = 0;
 
-        /*consumo = infoRegistroEntrada.gettablaRegistroDeEntrada_CONSUMO1() + infoRegistroEntrada.gettablaRegistroDeEntrada_CONSUMO2()
-                + infoRegistroEntrada.gettablaRegistroDeEntrada_CONSUMO3() + infoRegistroEntrada.gettablaRegistroDeEntrada_CONSUMO4()
-                + infoRegistroEntrada.gettablaRegistroDeEntrada_CONSUMO5() + infoRegistroEntrada.gettablaRegistroDeEntrada_CONSUMO6();*/
-
         //talvez InfoRegistroSalida.SREGISTFECHALECTURA = Variables.Amd.Substring(6, 4) + Variables.Amd.Substring(3, 2) + Variables.Amd.Substring(0, 2);
 
         anosperiodos = "";
         mesesperiodos = "";
         consumosperiodos = "";
 
-/* antes de ebsa
-        mesesperiodos = variables.convertirMesLetras(infoRegistroEntrada.gettablaRegistroDeEntrada_periodo6().trim()) + "     ";
-        mesesperiodos += variables.convertirMesLetras(infoRegistroEntrada.gettablaRegistroDeEntrada_periodo5().trim()) + "     ";
-        mesesperiodos += variables.convertirMesLetras(infoRegistroEntrada.gettablaRegistroDeEntrada_periodo4().trim()) + "     ";
-        mesesperiodos += variables.convertirMesLetras(infoRegistroEntrada.gettablaRegistroDeEntrada_periodo3().trim()) + "     ";
-        mesesperiodos += variables.convertirMesLetras(infoRegistroEntrada.gettablaRegistroDeEntrada_periodo2().trim()) + "     ";
-        mesesperiodos += variables.convertirMesLetras(infoRegistroEntrada.gettablaRegistroDeEntrada_periodo1().trim()) + "     ";
-        mesesperiodos += variables.convertirMesLetras(infoRegistroSalida.gettablaRegistroSalida_FECHALECTURA().substring(4, 6)) + "   ";
-*/
         mesesperiodos = infoRegistroEntrada.gettablaRegistroDeEntrada_periodo6().trim() + "     ";
         mesesperiodos += infoRegistroEntrada.gettablaRegistroDeEntrada_periodo5().trim() + "     ";
         mesesperiodos += infoRegistroEntrada.gettablaRegistroDeEntrada_periodo4().trim() + "     ";
@@ -20070,12 +16900,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         mesesperiodos += infoRegistroEntrada.gettablaRegistroDeEntrada_periodo1().trim() + "     ";
         mesesperiodos += infoRegistroSalida.gettablaRegistroSalida_FECHALECTURA().substring(4, 6) + "   ";
 
-        /*anters
-        anosperiodos = "-" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano6().substring(2, 4) + "     -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano5().substring(2, 4) + "  " +
-                "   -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano4().substring(2, 4) + "     -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano3().substring(2, 4) + "  " +
-                "   -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano2().substring(2, 4) + "     -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano1().substring(2, 4) + "  " +
-                "   -" + infoRegistroSalida.gettablaRegistroSalida_FECHALECTURA().substring(2, 4);
-*/
         anosperiodos = "-" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano6() + "     -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano5() + "  " +
                 "   -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano4() + "     -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano3() + "  " +
                 "   -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano2() + "     -" + infoRegistroEntrada.gettablaRegistroDeEntrada_ano1() + "  " +
@@ -20095,7 +16919,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 consumosperiodos = consumosperiodos + String.format("%1$5s", (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) + Double.parseDouble(infoClienteSalida.gettablaClienteSalida_VALOR1().trim()))) + " Kwh";
             else
                 consumosperiodos = consumosperiodos + String.format("%1$5s", infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim().replace(".", ",")) + " Kwh";
-
         } else {
             consumosperiodos = consumosperiodos + "99999  Kwh";
         }
@@ -20113,14 +16936,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 consumo = consumo + String.format("%1$5s", (Double.parseDouble(infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim()) + Double.parseDouble(infoClienteSalida.gettablaClienteSalida_VALOR1().trim()))) + " Kwh";
             else
                 consumo = consumo + String.format("%1$5s", infoClienteSalida.gettablaClienteSalida_CONSUMO2().trim().replace(".", ",")) + " Kwh";
-
         } else {
             consumo = consumo + "99999";
         }
 
         Log.e("error", consumo + " texto consumo ");
         for (i = 0; i <= 6; i++) {
-
             int y = i * 5;
             if (Double.parseDouble(consumo.substring(y, (y + 5))) > consmax)
                 consmax = Double.parseDouble(consumo.substring(y, (y + 5)).trim());
@@ -20142,12 +16963,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
         while (i++ <= numlineas)
             escribirLineaEnBlanco(1);
-        // escribaTextoDeImpresion("");
-
-       /* comando = variables.convertirMesLetras(String.format("%1$2s", infoClienteEntrada.gettablaEntradaClientes_mes().trim())) + "  "
-                + String.format("%1$4s", (infoClienteSalida.getTablaClienteSalida_CONSUMOFACTURADO().trim().trim()));
-        escribaTextoDeImpresion(comando);*/
-
     }
 
     public void tomoLectura() {
@@ -20163,7 +16978,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 rFile.writeBytes(variables.totalregistrosleidos + "|" + variables.totalcausasnolectura + "|");
                 rFile.close();
             } catch (IOException ioe) {
-
                 try {
                     if (archivoT.exists())
                         archivoT.delete();
@@ -20174,23 +16988,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
-
     public void envioPosicionamiento() {
         // Bloque E: en modo API el seguimiento va por tracking/ubicaciones (el POSICIONAMIENTO del SOAP no guarda nada).
         if (ConfigSync.modoRest(this)) return;
         if (indicadorManual == 0) {
-
             SoapArrays soapA = new SoapArrays();
             soapA.execute("enviarP", getApplicationContext(), URL, paginaWs, "POSICIONAMIENTO", serialPDA, arma_cuentasGps[4], fechayHoraReportadaGPS.trim(), VariablesGlobales.coorTempLatitud, VariablesGlobales.coorTempLongitud, numeroDeSatelitesGPS.trim(), fechaSatelite, lector, "", acentsCic(Ciclo), (Municipio + Seccion + Division));
         }
-
     }
 
     private String acentsCic(String mns) {
         mns = mns.replace("O", "").replace("N", "").replace("D", "");
         return mns;
     }
-
 
     /** Una sola instancia por proceso: el hilo y el archivo abierto sobreviven a recrear la Activity. */
     private static final com.gsutil.BitacoraAsincrona bitacoraTiempos = new com.gsutil.BitacoraAsincrona("bitacora-tiempos");
@@ -20203,7 +17013,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         bitacoraTiempos.escribir(new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/RESUMENTIEMPO.SDA"), texto);
     }
 
-
     public void enviarLbls() {
         if (ConfigSync.modoRest(this)) { // API v1: los LBL van por la cola (encolarArchivoRest)
             SincronizacionService.solicitar(this);
@@ -20213,7 +17022,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("error3", "intenta enviar ");
             String respuesta;
             int cantLbls = 20;
-            //int contadorZipFotos = 1;
             RutaZip = VariablesGlobales.directorioactual + "/LBLS/" + "LBLS" + Municipio + Seccion + Division + ".ZIP";
             List<String> lbls = new ArrayList<String>(); //Ax: Contendra lista de solo  archivos JPG
             int desde = 51;
@@ -20229,7 +17037,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             while ((linea = reader.readLine()) != null) {
                 conteo++;
                 if (linea.substring(desde, hasta).equals("X") || linea.substring(desde, hasta).equals("_")) {
-
                     File fotop = new File(VariablesGlobales.directorioactual + "/LBLS/" + linea.substring(0, 50).trim());
 
                     if (fotop.exists() && !fotop.isDirectory()) {
@@ -20259,7 +17066,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 for (String x : lbls) { //Recorrer cada jpg encontrado para añadirlo
 
-
                     filestoZip.add(new File(x));
                 }
                 respuesta = utils.CreaZip(RutaZip, filestoZip);
@@ -20281,18 +17087,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 procesandoenvioenHilos_CPCAN = 1;
                 try {
                     metodo = "EnviarLblsServer";
-//                    AsyncCallWS task = new AsyncCallWS();
-//                    task.execute("");
                     TaskHelper.execute(new AsyncCallWS(), metodo);
                     banderaWsOcupado = true;
-
                 } catch (Exception ex) {
                     mensajeT(ex.getMessage(), msgLargo);
                     banderaWsOcupado = false;//Bandera conexion ocupada
                     utils.Log(logfile, "[Comunicaciones] EnviarLblsServer(): " + ex.getMessage());
                     procesandoenvioenHilos_CPCAN = 0;
                 }
-
             } else {
                 mensajeT("No hay fotografia(s) para enviar", msgLargo);
             }
@@ -20303,7 +17105,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public String EnviarLblsServerAsync() {
-
         File file = new File(RutaZip);
 
         try {
@@ -20379,38 +17180,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 utils.Log(logfile, "[Comunicaciones] actualizaLbls()..: " + ex.getMessage());
             }
             fileName.renameTo(fpath);
-
         } catch (Exception ex) {
             mensajeT("Error en la actualizacion de Lbls \n " + ex.getMessage(), msgLargo);
             utils.Log(logfile, "[Comunicaciones] actualizaLbls().: " + ex.getMessage());
         }
     }
-
-
-    /*public void escribirReactiva40() {
-
-        if (indicadorReactivo40 != 0 && activaCritica) {
-            variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-3 ;" + getPhoneDate() + "-" + getPhoneHour();
-            escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a escribirReactiva40()|indicadorReactivo40: " + indicadorReactivo40 + " |activaCritica: " + activaCritica);
-            Log.e("error2", "entra aqui1 ");
-            String cuentaActual = infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim();
-
-            infoRegistroSalida.lectura_TablaRegistroSalida(indicadorReactivo40);
-            if (cuentaActual.equals(infoRegistroSalida.gettablaRegistroSalida_CUENTA().trim())) {
-
-                variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";escribirReactiva40 ;" + getPhoneDate() + "-" + getPhoneHour();
-                escribeResumenTiempo(variableResumenLiquidacion + " " + "escribirReactiva40: Posicion Actual|" + VariablesGlobales.registroactual);
-                infoRegistroSalida.settablaRegistroSalida_causadenolectura("40");
-                infoRegistroSalida.escribir_TablaRegistroSalida(indicadorReactivo40);
-                variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";Escribio 40 aqui  6;" + getPhoneDate() + "-" + getPhoneHour();
-                escribeResumenTiempo(variableResumenLiquidacion + " " + "Ecbribio 40 aqui 6|" + VariablesGlobales.registroactual);
-
-            }
-            activaCritica = false;
-            indicadorReactivo40 = 0;
-            infoRegistroSalida.lectura_TablaRegistroSalida(VariablesGlobales.registroactual);
-        }
-    }*/
 
     public void apagarWifi() {
         try {
@@ -20419,57 +17193,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (wifiManager.isWifiEnabled()) {
                 wifiManager.setWifiEnabled(false);
             }
-
         } catch (Exception ex) {
             mensajeT("Error al Activar WIFI \n" + ex.getMessage(), msgLargo);
         }
     }
 
-    //create a file where the photo will be saved
-    private File createImageFile() throws IOException {
-        // Create an image file name
-
-        // File storageDir = new File(Environment.getExternalStorageDirectory() + "/DCIM/FOTOGRAFIASL");//getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-        // Log.e("error", namePhoto + " directorio " + storageDir + "/" + namePhoto + ".jpg");
-        /*File image = File.createTempFile(
-                namePhoto,  /* prefix
-                ".jpg",         /* suffix
-                storageDir      /* directory
-        );*/
-        // File image = new File(storageDir, "/" + namePhoto + ".jpg" /* directory */);
-        File image = new File(namePhoto);
-
-        // Save a file: path for use with ACTION_VIEW intents
-        // currentPhotoPath = image.getAbsolutePath();
-        return image;
-    }
-
-    //take picture
-    private void dispatchTakePictureIntent() {
-        Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        // Ensure that there's a camera activity to handle the intent
-        if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
-            // Create the File where the photo should go
-            File photoFile = null;
-            try {
-                photoFile = createImageFile();
-            } catch (IOException ex) {
-                // Error occurred while creating the File
-
-            }
-            // Continue only if the File was successfully created
-            if (photoFile != null) {
-                Uri photoURI = FileProvider.getUriForFile(this,
-                        "com.gselectroCaqueta.accesoyseguridad.fileprovider",
-                        photoFile);
-                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
-                startActivityForResult(takePictureIntent, TAKE_PICTURE);
-            }
-        }
-    }
-
     static class TaskHelper {
-
         public static <P, T extends AsyncTask<P, ?, ?>> void execute(T task) {
             execute(task, (P[]) null);
         }
@@ -20495,7 +17224,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             time.add(Calendar.DAY_OF_YEAR, -2);
 
             for (File file : files) {
-
                 if (file.isDirectory()) {
                     File[] files2 = file.listFiles();
                     if (files2.length == 0) {
@@ -20540,7 +17268,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             ArchivoNoEnviadosF.delete();
         }
         Log.e("errorev", "entra a borradoEnvios2");
-
     }
 
     public void crearArchivoO() {
@@ -20553,7 +17280,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      **/
 
     public void mensajeAdmCnf(Activity activity, String msg, String tittle, int color_tp) {
-
         final Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
@@ -20602,7 +17328,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     cerrarArchivosFacturacion();
                 }
-
             }
         });
 
@@ -20616,23 +17341,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         File general = new File(tablaEncabezado.getArchivo_TablaEncabezado());
         if (general.exists()) {
             if (tablaEncabezado.abrir_TablaEncabezado(tablaEncabezado.getArchivo_TablaEncabezado())) {
-
                 tablaEncabezado.lectura_TablaEncabezado(1);
                 variables.setGlobaloperario(tablaEncabezado.gettablaEncabezado_LECTOR());
                 VariablesGlobales.setDistanciagps(tablaEncabezado.getTablaEncabezado_distanciagps());
                 lector = variables.getGlobaloperario();
-                //VariablesGlobales.setDistanciagps(tablaEncabezado.getTablaEncabezado_distanciagps());
-                //VariablesGlobales.setNrodias(tablaEncabezado.getTablaEncabezado_nrodias());
-                //VariablesGlobales.setFechainicial(tablaEncabezado.getTablaEncabezado_fechainicial());
-                //VariablesGlobales.setFechafinal(tablaEncabezado.getTablaEncabezado_fechafinal());
-                //VariablesGlobales.setObligafotos(tablaEncabezado.getTablaEncabezado_obligafotos());
-                //VariablesGlobales.setObligabarras("0");//tablaEncabezado.getTablaEncabezado_obligabarras()
-                //VariablesGlobales.setMaximoregaenviar(tablaEncabezado.getTablaEncabezado_maximoregaenviar());
-                //VariablesGlobales.setTipoDeRuta(tablaEncabezado.getTablaEncabezado_tiporuta());
-                //VariablesGlobales.EvaluarCritica40 = Integer.parseInt(tablaEncabezado.getTablaEncabezado_obligabarras().trim());
                 tablaEncabezado.Cerrar_TablaEncabezado();
             }
-
         }
     }
 

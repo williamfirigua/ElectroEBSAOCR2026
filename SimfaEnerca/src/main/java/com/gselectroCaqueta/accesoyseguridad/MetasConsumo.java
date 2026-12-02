@@ -31,18 +31,91 @@ public final class MetasConsumo {
      */
     public static final int CONCEPTO_EXCESO = 997;
 
+    /** Ahorrar Paga (CREG 101 120, EBSA): penalizacion del programa de ahorro. Igual a ap_parametro_cobro_sitio. */
+    public static final int CONCEPTO_AHORRAR_PAGA = 530;
+
     /** kWh de ahorro. Nunca negativo. */
     public final int ahorroKwh;
     public final int excedenteKwh;
     public final long valorAdicional;
+    /** Ahorrar Paga: dias con que se calculo la meta (-1 si no aplica), meta y limite en kWh. */
+    public final int diasMeta;
+    /** Ahorrar Paga: dias reales entre lecturas, los que se reportan a EBSA (0 si no se pudieron calcular). */
+    public final int diasCiclo;
+    public final long metaKwh;
+    public final long limiteKwh;
+    /** Ahorrar Paga antes de la fecha de cobro real: se informa el excedente pero no se cobra. */
+    public final boolean pedagogico;
 
     private MetasConsumo(int ahorroKwh, int excedenteKwh, long valorAdicional) {
+        this(ahorroKwh, excedenteKwh, valorAdicional, -1, -1, 0, 0, false);
+    }
+
+    private MetasConsumo(int ahorroKwh, int excedenteKwh, long valorAdicional,
+                         int diasMeta, int diasCiclo, long metaKwh, long limiteKwh, boolean pedagogico) {
         this.ahorroKwh = ahorroKwh;
         this.excedenteKwh = excedenteKwh;
         this.valorAdicional = valorAdicional;
+        this.diasMeta = diasMeta;
+        this.diasCiclo = diasCiclo;
+        this.metaKwh = metaKwh;
+        this.limiteKwh = limiteKwh;
+        this.pedagogico = pedagogico;
     }
 
     public static final MetasConsumo NINGUNA = new MetasConsumo(0, 0, 0);
+
+    /** APLICAMETA = "AP": la cuenta esta en Ahorrar Paga (la web la marca desde ap_cobro_sitio). */
+    public static boolean esAhorrarPaga(String aplicaMeta) {
+        return aplicaMeta != null && aplicaMeta.trim().equalsIgnoreCase("AP");
+    }
+
+    /**
+     * Ahorrar Paga, formula de EBSA (verificada con 329.779 cuentas del ciclo de septiembre y con los planos
+     * del 30-11). Los campos de la meta llegan asi (ver app/Lm/MetasConsumo.php de la web):
+     *   MetaDiaria = meta diaria kWh, FactorMeta = umbral (1,10), CRO_Meta = tarifa de penalizacion por kWh,
+     *   Meta30 = dias minimos (30 residencial estratos 1-3, 0 los demas), Metames = AAAAMMDD de inicio del
+     *   cobro real. Solicitud de EBSA: estratos 1-3 usan MAX(dias, 30) para la meta, pero los dias que se
+     *   reportan (DIAS_CICLO) son siempre los reales entre lecturas.
+     *
+     *   dias      = max(dias entre lecturas, Meta30); si no se pueden calcular (0 o menos), 30 (supuesto)
+     *   meta      = round(MetaDiaria x dias)          limite = round(meta x umbral)
+     *   excedente = max(consumo - limite, 0)          cobro  = round(excedente x tarifa)
+     * Redondeo half-up al entero, en decimal exacto (4,35 x 30 = 130,5 -> 131, como EBSA).
+     * Sin consumo o con causal de no lectura no aplica. Antes de la fecha de cobro real: pedagogico,
+     * el excedente se informa y el cobro queda en 0.
+     *
+     * @param diasEntreLecturas dias desde la lectura anterior hasta hoy (0 o menos si no se sabe)
+     * @param hoyAAAAMMDD       fecha de la lectura, para comparar con el inicio del cobro real
+     */
+    public static MetasConsumo calcularAhorrarPaga(double consumo, String causaNoLectura, String metaDiaria,
+                                                   String umbral, String tarifaPenalizacion, String diasMinimos,
+                                                   String inicioCobroReal, int diasEntreLecturas, int hoyAAAAMMDD) {
+        String causa = causaNoLectura == null ? "" : causaNoLectura.trim();
+        if (causa.equals("0")) causa = "";
+        if (!causa.isEmpty() || consumo <= 0) return NINGUNA;
+
+        int dias = diasEntreLecturas > 0 ? diasEntreLecturas : 30;
+        dias = Math.max(dias, entero(diasMinimos));
+
+        java.math.BigDecimal meta = decimal(metaDiaria).multiply(java.math.BigDecimal.valueOf(dias))
+                .setScale(0, java.math.RoundingMode.HALF_UP);
+        java.math.BigDecimal u = decimal(umbral);
+        if (u.signum() <= 0) u = new java.math.BigDecimal("1.1");
+        java.math.BigDecimal limite = meta.multiply(u).setScale(0, java.math.RoundingMode.HALF_UP);
+        long excedente = Math.max((long) consumo - limite.longValue(), 0);
+        long cobro = java.math.BigDecimal.valueOf(excedente).multiply(decimal(tarifaPenalizacion))
+                .setScale(0, java.math.RoundingMode.HALF_UP).longValue();
+
+        boolean pedagogico = entero(inicioCobroReal) > 0 && hoyAAAAMMDD < entero(inicioCobroReal);
+        if (pedagogico) cobro = 0;
+        return new MetasConsumo(0, (int) excedente, cobro, dias, Math.max(diasEntreLecturas, 0),
+                meta.longValue(), limite.longValue(), pedagogico);
+    }
+
+    private static java.math.BigDecimal decimal(String s) {
+        return esNumero(s) ? new java.math.BigDecimal(normal(s)) : java.math.BigDecimal.ZERO;
+    }
 
     public boolean hayAlgo() {
         return ahorroKwh > 0 || excedenteKwh > 0;
@@ -83,6 +156,10 @@ public final class MetasConsumo {
                                        String meta30, String factorMeta, String croMeta) {
         List<String> a = new ArrayList<>();
         String ap = aplicaMeta == null ? "" : aplicaMeta.trim().toUpperCase();
+        if (ap.equals("AP")) {
+            if (numero(croMeta) <= 0) a.add("Ahorrar Paga sin tarifa de penalizacion: el cobro vale $0");
+            return a;
+        }
         if (!ap.isEmpty() && !ap.equals("SI") && !ap.equals("NO")) {
             a.add("APLICAMETA = '" + aplicaMeta.trim() + "' no es SI ni NO: no se aplica la meta");
         }
@@ -111,10 +188,16 @@ public final class MetasConsumo {
 
     /** Para el JSON de la lectura (lectura.metas): la web lo guarda en regis_lecturas. */
     public static Map<String, Object> json(String ahorro, String excedente, String valor) {
+        return json(ahorro, excedente, valor, -1);
+    }
+
+    /** Con Ahorrar Paga se agregan los dias reales del ciclo (diasCiclo >= 0), los que se reportan a EBSA. */
+    public static Map<String, Object> json(String ahorro, String excedente, String valor, int diasCiclo) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("consumo_ahorro", (long) numero(ahorro));
         m.put("consumo_excedente", (long) numero(excedente));
         m.put("valor_consumo_adicional", (long) numero(valor));
+        if (diasCiclo >= 0) m.put("dias_ciclo", diasCiclo);
         return m;
     }
 
