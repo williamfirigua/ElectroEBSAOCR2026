@@ -439,6 +439,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     String LECTURAFACTURADA = "";
     String CONSUMOLIQUIDADO = "";
     String CAUSANOLECTURA = "";
+    // Fecha de la lectura facturada que llega en el archivo de liquidación automática. Si viene vacía, la
+    // liquidación usa la fecha del equipo (hoy). Se fija por cada línea del archivo y se limpia al terminar.
+    String FECHAFACTURADA = "";
     String CuentaDiferencias = "";
     String altitudReportadaGPS = "0";
     String cadenaconceptosimpresos = "";
@@ -4688,6 +4691,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         LECTURAFACTURADA = arr[7];//11
                         CAUSANOLECTURA = arr[8];//12
                         CONSUMOLIQUIDADO = arr[9];//31
+                        FECHAFACTURADA = arr.length > 10 ? arr[10].trim() : "";//FECHA_FACTURADA (los días se calculan desde aquí)
 
 //cambiar la busqueda por ahora
                         CuentaDiferencias = PCODIGO.trim(); //tomar la lectura y enviarla a proceso de liquidar factura
@@ -4748,11 +4752,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } catch (IOException ex) {
             utils.Log(logfile, "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             MODO = ""; // tambien si la liquidacion automatica falla
+            FECHAFACTURADA = ""; // limpia la fecha facturada para no afectar lecturas manuales
             return "ERROR| Error -> " + ex.getMessage();
         }
         salirse = false;//evita el dowork
         indicadorManual = 0;//evita envios
         MODO = ""; // terminada la liquidacion automatica se vuelve al modo normal (si no, no vuelve a pedir foto)
+        FECHAFACTURADA = ""; // limpia la fecha facturada para no afectar lecturas manuales
         procesandoenvioenHilos_CPCAN = 0;
         procesandoenvioenHilos = 0;
         conexionGPRSActiva = 0;
@@ -4816,6 +4822,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         LECTURAFACTURADA = arr[10];//11
                         CAUSANOLECTURA = arr[11];//12
                         CONSUMOLIQUIDADO = arr[32];//31
+                        FECHAFACTURADA = "";//sin fecha facturada en este formato: la liquidación usa la fecha del equipo
 
                         CuentaDiferencias = PCODIGO.trim(); //tomar la lectura y enviarla a proceso de liquidar factura
 
@@ -4874,11 +4881,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("ERROR", "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             utils.Log(logfile, "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             MODO = ""; // tambien si la liquidacion automatica falla
+            FECHAFACTURADA = ""; // limpia la fecha facturada para no afectar lecturas manuales
             return "ERROR|Error -> " + ex.getMessage();
         }
         salirse = false;//evita el dowork
         indicadorManual = 0;//evita envios
         MODO = ""; // terminada la liquidacion automatica se vuelve al modo normal (si no, no vuelve a pedir foto)
+        FECHAFACTURADA = ""; // limpia la fecha facturada para no afectar lecturas manuales
         procesandoenvioenHilos_CPCAN = 0;
         procesandoenvioenHilos = 0;
         conexionGPRSActiva = 0;
@@ -4938,6 +4947,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         LECTURAFACTURADA = arr[11];//11
                         CAUSANOLECTURA = arr[12];//12
                         CONSUMOLIQUIDADO = arr[31];//31
+                        FECHAFACTURADA = "";//sin fecha facturada en este formato: la liquidación usa la fecha del equipo
 
                         if (LECTURAFACTURADA.trim().equals("") && CAUSANOLECTURA.trim().equals(""))
                         {
@@ -5000,11 +5010,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Log.e("ERROR", "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             utils.Log(logfile, "[MenuDeLiquidacion]IncluirDatosEnModoAutomatico(); " + ex.getMessage());
             MODO = ""; // tambien si la liquidacion automatica falla
+            FECHAFACTURADA = ""; // limpia la fecha facturada para no afectar lecturas manuales
             return "ERROR|Error -> " + ex.getMessage();
         }
         salirse = false;//evita el dowork
         indicadorManual = 0;//evita envios
         MODO = ""; // terminada la liquidacion automatica se vuelve al modo normal (si no, no vuelve a pedir foto)
+        FECHAFACTURADA = ""; // limpia la fecha facturada para no afectar lecturas manuales
         procesandoenvioenHilos_CPCAN = 0;
         procesandoenvioenHilos = 0;
         conexionGPRSActiva = 0;
@@ -14747,8 +14759,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 // La desviación se evalúa con el consumo normalizado al período (consumo * 30 * periodicidad / días de 24 h
                 // entre la lectura anterior y la actual): las bandas de SIEC vienen en la escala del período (1 o 3 meses).
                 int periodicidad = Math.max(1, parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()));
+                // En liquidación automática los días se cuentan hasta la FECHA_FACTURADA del archivo (p. ej. el
+                // corte de octubre), no hasta hoy. En lectura manual FECHAFACTURADA va vacía, así que se usa
+                // la fecha del equipo (hoy), igual que antes.
                 int diasPeriodo = EvaluadorDesviacion.diasTranscurridos(
-                        infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior(), new Date(), periodicidad);
+                        infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior(), FECHAFACTURADA, periodicidad);
                 EvaluadorDesviacion.Bandas bandas = new EvaluadorDesviacion.Bandas(
                         infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO(),
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_LI_BNDA_RES().trim()),

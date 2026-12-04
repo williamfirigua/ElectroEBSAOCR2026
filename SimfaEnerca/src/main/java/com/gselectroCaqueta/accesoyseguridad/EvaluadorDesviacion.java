@@ -118,6 +118,43 @@ public final class EvaluadorDesviacion {
         return diasTranscurridos(fechaLecturaAnterior, fechaLecturaActual, 1);
     }
 
+    /**
+     * Igual que {@link #diasTranscurridos(String, Date, int)} pero recibiendo la fecha actual como texto:
+     * la FECHA_FACTURADA que llega en la liquidación automática. Si ese texto viene vacío o no es una fecha
+     * válida se usa la fecha del equipo (hoy), de modo que la lectura manual —que no trae ese dato— sigue
+     * comportándose igual que antes.
+     */
+    public static int diasTranscurridos(String fechaLecturaAnterior, String fechaLecturaActual, int periodicidadMeses) {
+        Date actual = parsearFecha(fechaLecturaActual);
+        return diasTranscurridos(fechaLecturaAnterior, actual != null ? actual : new Date(), periodicidadMeses);
+    }
+
+    /**
+     * Parsea una fecha en los formatos aceptados ({@code dd/MM/yyyy} con u sin hora). Devuelve {@code null}
+     * si el texto viene vacío o no es una fecha válida. Si no trae hora se asumen las 12:00:00, igual que
+     * la fecha de la lectura anterior, para que los días salgan en periodos completos de 24 h.
+     */
+    public static Date parsearFecha(String texto) {
+        if (texto == null) {
+            return null;
+        }
+        String t = texto.trim();
+        if (t.isEmpty()) {
+            return null;
+        }
+        for (String formato : FORMATOS_FECHA) {
+            SimpleDateFormat sdf = new SimpleDateFormat(formato, Locale.ROOT);
+            sdf.setLenient(false);
+            try {
+                Date fecha = sdf.parse(t);
+                return formato.length() == 10 ? new Date(fecha.getTime() + MEDIODIA_MS) : fecha;
+            } catch (ParseException ignored) {
+                // siguiente formato
+            }
+        }
+        return null;
+    }
+
     private static int periodicidadValida(int periodicidadMeses) {
         return periodicidadMeses > 0 ? periodicidadMeses : 1;
     }
