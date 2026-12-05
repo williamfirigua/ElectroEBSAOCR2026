@@ -431,13 +431,14 @@ public class MenuPrincipal extends AppCompatActivity {
         }
         if (verificandoBorrado) return;
         boolean admin = esAdministrador();
+        boolean sinLeerTodo = TipoOperador.borraSinLeerTodo(nivelOperador); // Supervisor, Administrador, Global
         try {
             resultado.envios = EstadoEnvios.leer(this); // la cola cambia en segundo plano: leerla ahora
         } catch (RuntimeException ignored) {
             // se decide con la última lectura
         }
 
-        if (!admin && VariablesGlobales.totalprediosnofacturados > 0) {
+        if (!sinLeerTodo && VariablesGlobales.totalprediosnofacturados > 0) {
             utils.MensajeTime("LA RUTA NO SE HA LEIDO EN SU TOTALIDAD, FALTAN " + VariablesGlobales.totalprediosnofacturados
                     + " CLIENTES POR FACTURAR", "CLIENTES SIN FACTURAR!", this, 8);
             return;
@@ -460,8 +461,9 @@ public class MenuPrincipal extends AppCompatActivity {
         }
     }
 
+    /** Administrador o Global: borra sin verificar envíos (no sincroniza). */
     private boolean esAdministrador() {
-        return nivelOperador.trim().equals("A");
+        return TipoOperador.esAdministrador(nivelOperador);
     }
 
     /** Pregunta al servidor SOAP si la ruta ya se descargó (no debe existir TOMOLECTURA.TXT pendiente). */
@@ -523,7 +525,7 @@ public class MenuPrincipal extends AppCompatActivity {
     }
 
     public void validacionesElimina() {
-        if (VariablesGlobales.totalprediosnofacturados > 0 && !esAdministrador()) {
+        if (VariablesGlobales.totalprediosnofacturados > 0 && !TipoOperador.borraSinLeerTodo(nivelOperador)) {
             utils.MensajeTime("LA RUTA NO SE HA LEIDO EN SU TOTALIDAD, FALTAN CLIENTES POR FACTURAR", "CLIENTES SIN FACTURAR!", this, 8);
             return;
         }
@@ -764,7 +766,7 @@ public class MenuPrincipal extends AppCompatActivity {
     // ------------------------------------------------------------------ textos
 
     private String textoOperador() {
-        String rol = esAdministrador() ? "Administrador" : nivelOperador.trim().equals("S") ? "Supervisor" : "Lector";
+        String rol = TipoOperador.nombre(nivelOperador);
         String t = terminal.trim();
         String term = t.length() > 4 ? "…" + t.substring(t.length() - 4) : t;
         return "Código " + aforador.trim() + (term.isEmpty() ? "" : " · Terminal " + term) + " · " + rol;

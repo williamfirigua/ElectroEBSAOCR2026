@@ -85,6 +85,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import com.gselectroCaqueta.sync.ColaEnvioSqlite;
 import com.gselectroCaqueta.sync.ConfigSync;
+import com.gselectroCaqueta.sync.DescargaRuta;
 import com.gselectroCaqueta.sync.SincronizacionService;
 
 public class GuiAcceso extends AppCompatActivity {
@@ -190,9 +191,10 @@ public class GuiAcceso extends AppCompatActivity {
     public static boolean esMayor9 = false; //Indica si la version es 10 u otra
 
     TextView txtCodInterno;
-    String codigoSalida = "432";
-    String claveSalida = "56789";
-    String nivelOperador = "";
+    String nivelOperador = "";        // L, S, A o G: solo queda puesto cuando la clave ya se validó
+    String tipoDigitado = "";         // tipo del código digitado según LECTOR.TXT, antes de validar la clave
+    String codigoValidado = "";       // código que ya pasó por validarCodigoUsuario()
+    boolean validadoEnLinea = false;  // sin ruta: el servidor validó código y clave; Ingresar pasa a cargar la ruta
     String NombreOperador = "";
     String archivocargado = "";
     String telephoneSerialNumber = "";
@@ -278,6 +280,11 @@ public class GuiAcceso extends AppCompatActivity {
             finish();
         }
         txtCodInterno.setText(telephoneSerialNumber);
+        // El técnico de la licencia queda sugerido: solo digita la clave (otro puede borrar y poner el suyo).
+        if (licenciaActual.vigente() && licenciaActual.licencia != null && !licenciaActual.licencia.operador.isEmpty()) {
+            txtCodigo.setText(licenciaActual.licencia.operador);
+            txtClave.setEnabled(true);
+        }
 
 
         Runnable myRunnableThread = new Reloj();
@@ -418,21 +425,25 @@ public class GuiAcceso extends AppCompatActivity {
             @Override
             public void onClick(View v) {
 
-                if (null != txtCodigo.getText() && !txtCodigo.getText().toString().trim().equals("") && (Long.parseLong(codigoSalida.trim()) == Long.parseLong(txtCodigo.getText().toString().trim())) && (null != txtClave.getText() && !txtClave.getText().toString().trim().equals("") && Long.parseLong(claveSalida.trim()) == Long.parseLong(txtClave.getText().toString().trim())) || nivelOperador.equals("S") || nivelOperador.equals("A") || aforadorClaveCorrecto == 1) {
-
-                    ingresoPrincipal();
-                    txtCodigo.setText("");
-                    txtClave.setText("");
-                    btnSalir.setEnabled(false);
-                    btnIngresar.setEnabled(false);
-                    btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF5B6472")));
-                    Log.e("error", "boton 1");
-
-                } else {
+                if (aforadorClaveCorrecto != 1) {
                     mensajes("Acceso denegado.", 1000);
-                    txtNombreUsuario.setText("No existe el Usuario");
-                    System.out.println("Acceso Denegado.");
+                    txtNombreUsuario.setText("Digite su código y su clave");
+                    return;
                 }
+                if (validadoEnLinea) {
+                    // Sin ruta cargada: pasa directo a cargar la suya con la sesión que ya validó el servidor.
+                    new LicenciaTerminal(GuiAcceso.this).recordarOperador(txtCodigo.getText().toString());
+                    iniciarPanelComunicaciones(true);
+                    return;
+                }
+                ingresoPrincipal();
+                txtCodigo.setText("");
+                txtClave.setText("");
+                aforadorClaveCorrecto = 0;
+                codigoValidado = "";
+                nivelOperador = "";
+                btnSalir.setEnabled(false);
+                bloquearIngreso();
             }
         });
 
@@ -443,6 +454,10 @@ public class GuiAcceso extends AppCompatActivity {
 
                 if (actionId == 5 || actionId == 6) { //555
                     aforadorClaveCorrecto = 0;
+                    codigoValidado = "";
+                    nivelOperador = "";
+                    validadoEnLinea = false;
+                    bloquearIngreso();
 
                     // Ingreso por código o por usuario EBSA (pperez): el usuario se traduce al código con la
                     // lista que bajó con la licencia. El resto del ingreso sigue trabajando con el código.
@@ -462,52 +477,8 @@ public class GuiAcceso extends AppCompatActivity {
 
                     if (codigo.length() > 0) {
 
-                        if (Long.parseLong(codigo) == Long.parseLong(codigoSalida)) {//se sale
-                            // HardCoded by test!!!!
-
-                            // txtClave.setText("");//12282702
-
-                            //nuevo__________________________________________________________________________________
-                            tablaEncabezado.setArchivo_TablaEncabezado(VariablesGlobales.getDirectorioactual() + "/DATOSDEENTRADA/GENERAL.TXT");
-                            File general = new File(tablaEncabezado.getArchivo_TablaEncabezado());
-                            if (general.exists()) {
-                                if (tablaEncabezado.abrir_TablaEncabezado(tablaEncabezado.getArchivo_TablaEncabezado())) {
-
-                                    tablaEncabezado.lectura_TablaEncabezado(1);
-
-                                    //VariablesGlobales.setAdministrador(tablaEncabezado.getTablaEncabezado_administrador());  //[enerca] se dejan los valores predeterminados de la clase
-                                    // VariablesGlobales.setTotalimpresiones(tablaEncabezado.);
-                                    VariablesGlobales.setConsumoauditoria(tablaEncabezado.getTablaEncabezado_tiempoauditoria());
-                                    VariablesGlobales.setDistanciagps(tablaEncabezado.getTablaEncabezado_distanciagps());
-                                    VariablesGlobales.setNrodias(tablaEncabezado.getTablaEncabezado_nrodias());
-                                    VariablesGlobales.setFechainicial(tablaEncabezado.getTablaEncabezado_fechainicial());
-                                    VariablesGlobales.setFechafinal(tablaEncabezado.getTablaEncabezado_fechafinal());
-                                    VariablesGlobales.setObligafotos(tablaEncabezado.getTablaEncabezado_obligafotos());
-                                    Log.e("error", "obliga foto " + "yyy " + tablaEncabezado.getTablaEncabezado_obligafotos());
-                                    VariablesGlobales.setObligabarras("0");//tablaEncabezado.getTablaEncabezado_obligabarras()
-                                    Log.e("error", "obliga barra " + "xxx " + tablaEncabezado.getTablaEncabezado_obligabarras());
-                                    VariablesGlobales.setMaximoregaenviar(tablaEncabezado.getTablaEncabezado_maximoregaenviar());
-                                    VariablesGlobales.setTipoDeRuta(tablaEncabezado.getTablaEncabezado_tiporuta());
-                                    VariablesGlobales.EvaluarCritica40 = Integer.parseInt(tablaEncabezado.getTablaEncabezado_obligabarras().trim());
-                                    Log.e("error2", "++++obliga obliga40 " + "zzz " + tablaEncabezado.getTablaEncabezado_obligabarras());
-
-                                    // VariablesGlobales.diasvence = Integer.parseInt(tablaEncabezado.getTablaEncabezado_diasdecorte());
-                                    // VariablesGlobales.diascorte = Integer.parseInt(tablaEncabezado.getTablaEncabezado_diasdesuspencion());
-
-                                }
-                                //VariablesGlobales.EvaluarCritica40 = 1;
-
-                                // txtClave.requestFocus();
-                            }
-                            VariablesGlobales.diasvence = 7;
-                            VariablesGlobales.diascorte = 8;
-                            txtClave.setEnabled(true);
-                            txtClave.requestFocus();
-
-                        } else {
-                            validarCodigoUsuario();
-                            txtClave.requestFocus();
-                        }
+                        validarCodigoUsuario();
+                        txtClave.requestFocus();
                     }
                 }
                 return false;
@@ -519,49 +490,30 @@ public class GuiAcceso extends AppCompatActivity {
             @Override
             public boolean onEditorAction(TextView v, int keyCode, KeyEvent event) {
 
-                String codigo = txtCodigo.getText().toString().trim().length() > 0 ? txtCodigo.getText().toString().trim() : "0";
-                String clave = txtClave.getText().toString().trim().length() > 0 ? txtClave.getText().toString().trim() : "0";
+                String codigo = traducirUsuario(txtCodigo.getText().toString().trim());
+                String clave = txtClave.getText().toString().trim();
+                File lector = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/LECTOR.TXT");
 
-                if (codigo.length() > 0 && clave.length() > 0) {
-
-                    if (Long.parseLong(clave) > 0) {
-
-                        String claveFormateada = String.format("%11s", txtClave.getText().toString().trim());
-                        txtClave.setText(claveFormateada);
-
-                        if ((Long.parseLong(codigoSalida.trim()) == Long.parseLong(codigo)) && (Long.parseLong(claveSalida.trim()) == Long.parseLong(clave))) {
-
-                            // se deveria crear el archivo de administracion
-                            // crearArchivoAdministrado();
-                            nivelOperador = "A";
-                            btnIngresar.setEnabled(true);
-                            btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0047A0")));
-                            btnSalir.setEnabled(true);
-
-                        } else {
-
-                            File file = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/LECTOR.TXT");
-                            if (file.exists()) {
-                                procesoVerificacionClave();
-                            }else {
-                                mostrarDialogoAlerta("Advertencia", "Dispositivo no tiene Archivos\n Cargados... Favor Cargar Datos");
-                            }
-                        }
-                    } else {
-
-                        btnIngresar.setEnabled(true);
-                        btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0047A0")));
-                        btnSalir.setEnabled(true);
-                    }
-
-                } else {
-
-                    Log.e("error", "boton 2");
-                    btnIngresar.setEnabled(false);
-                    btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF5B6472")));
-                    btnSalir.setEnabled(false);
+                if (codigo.isEmpty() || clave.isEmpty() || !clave.matches("\\d+") || Long.parseLong(clave) <= 0) {
+                    bloquearIngreso();
+                    return true;
                 }
+                if (lector.exists() && !codigo.matches("\\d+")) {
+                    mensajes("Usuario no reconocido: " + codigo + "\nDigite el código o sincronice la licencia.", 1500);
+                    return true;
+                }
+                if (!codigo.equals(txtCodigo.getText().toString().trim())) txtCodigo.setText(codigo);
 
+                txtClave.setText(String.format("%11s", clave));
+
+                if (lector.exists()) {
+                    // Con ruta cargada se valida contra LECTOR.TXT, como siempre. El código pudo quedar puesto sin
+                    // pasar por su validación (lo sugiere la licencia).
+                    if (!codigo.equals(codigoValidado)) validarCodigoUsuario();
+                    if (codigo.equals(codigoValidado)) procesoVerificacionClave();
+                } else {
+                    validarEnLinea(codigo, clave);
+                }
                 return true;
             }
         });
@@ -990,6 +942,7 @@ public class GuiAcceso extends AppCompatActivity {
 
             case VariablesGlobales.REQUEST_COMUNICACIONES:
                 verificarArchivosAmayuscula();
+                despuesDeCargarRuta();
                 break;
 
             case VariablesGlobales.REQUEST_CONNECT_DEVICE:
@@ -1253,7 +1206,16 @@ public class GuiAcceso extends AppCompatActivity {
                     //}
                     // aqui nos damos cuenta que si existe el operador en la base de datos controlar el que esta realmente esta programado para la ruta
 
-                    nivelOperador = tablaAforadores.gettablaAforadores_ESTADO().trim();
+                    String rechazo = rechazoPorLicencia(txtCodigo.getText().toString().trim(), tablaAforadores.gettablaAforadores_ESTADO());
+                    if (rechazo != null) {
+                        tablaEncabezado.Cerrar_TablaEncabezado();
+                        tablaAforadores.Cerrar_TablaAforadores();
+                        rechazarIngreso(rechazo);
+                        return;
+                    }
+
+                    tipoDigitado = TipoOperador.normalizar(tablaAforadores.gettablaAforadores_ESTADO());
+                    codigoValidado = txtCodigo.getText().toString().trim();
                     txtNombreUsuario.setText(tablaAforadores.gettablaAforadores_DESCRIPCION().trim());
                     VariablesGlobales.setNombreLectorPDA(tablaAforadores.gettablaAforadores_DESCRIPCION());
                     txtClave.setEnabled(true);
@@ -1261,7 +1223,8 @@ public class GuiAcceso extends AppCompatActivity {
 
                 } else {
 
-                    nivelOperador = "";
+                    tipoDigitado = "";
+                    codigoValidado = "";
                     txtClave.setEnabled(false);
                     txtNombreUsuario.setText("Aforador/Super.. No Existe");
                     Toast.makeText(getApplicationContext(), "LECTOR PROGRAMADO \nNO EXISTE..." + txtCodigo.getText(), Toast.LENGTH_LONG).show();
@@ -1280,8 +1243,10 @@ public class GuiAcceso extends AppCompatActivity {
                 tablaEncabezado.Cerrar_TablaEncabezado();
             }
         } else {
-            mostrarDialogoAlerta("Advertencia", "Dispositivo no tiene Archivos\n Cargados... Favor Cargar Datos");
-            txtClave.setText("12282702");
+            // Sin ruta cargada no hay LECTOR.TXT: el código y la clave se validan con el servidor al digitar la clave.
+            tipoDigitado = "";
+            codigoValidado = "";
+            txtNombreUsuario.setText("Sin ruta cargada: se valida con el servidor");
             txtClave.setEnabled(true);
         }
     }
@@ -1556,8 +1521,8 @@ public class GuiAcceso extends AppCompatActivity {
      */
     private void recordarSesionSync() {
         try {
-            ConfigSync.recordarSesion(this, txtCodigo.getText().toString(), txtClave.getText().toString());
-            if (ColaEnvioSqlite.de(this).proximoIntento() >= 0) {
+            ConfigSync.recordarSesion(this, txtCodigo.getText().toString(), txtClave.getText().toString(), nivelOperador);
+            if (!TipoOperador.noSincroniza(nivelOperador) && ColaEnvioSqlite.de(this).proximoIntento() >= 0) {
                 SincronizacionService.vaciarCola(this);
             }
         } catch (Exception e) {
@@ -1568,60 +1533,158 @@ public class GuiAcceso extends AppCompatActivity {
     private void procesoVerificacionClave() {
 
         try {
-            String cadenaClave = tablaAforadores.gettablaAforadores_CLAVE(); // variables.desencapsular(tablaAforadores.gettablaAforadores_CLAVE(), datosEncriptados);
-            Integer claveDigitada = Integer.parseInt(txtClave.getText().toString().trim());
+            // Todos con su clave: ya no entra la clave 56789 ni el supervisor con cualquier clave.
+            String cadenaClave = tablaAforadores.gettablaAforadores_CLAVE();
+            long claveDigitada = Long.parseLong(txtClave.getText().toString().trim());
 
-            if (claveDigitada == Integer.parseInt(cadenaClave.trim()) && tablaAforadores.gettablaAforadores_ESTADO().equals("A")) {
-                Log.e("error", "boton 4");
+            if (claveDigitada == Long.parseLong(cadenaClave.trim())) {
                 txtClave.setEnabled(false);
                 aforadorClaveCorrecto = 1;
-                nivelOperador = tablaAforadores.gettablaAforadores_ESTADO();
+                nivelOperador = tipoDigitado;
                 btnSalir.setEnabled(true);
-                btnIngresar.setEnabled(true);
-                btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0047A0")));
+                habilitarIngreso();
                 btnSalir.requestFocus();
-                Toast.makeText(getApplicationContext(), "Ingreso como Administrador", Toast.LENGTH_LONG).show();
-
-                // crearArchivoAdministrado();
+                if (TipoOperador.esPrivilegiado(nivelOperador)) {
+                    Toast.makeText(getApplicationContext(), "Ingreso como " + TipoOperador.nombre(nivelOperador), Toast.LENGTH_LONG).show();
+                }
+                cargarImagenUsuario(txtCodigo.getText().toString().trim());
             } else {
 
-                // Buscar la clave en el archivo CLAVES.CSV para asi mirar si
-                // inicializa administrativamente ese registro
-                File claves = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/CLAVES.CSV	");
+                txtClave.setText("");
+                txtClave.setEnabled(false);
+                txtCodigo.setText("");
+                codigoValidado = "";
+                txtNombreUsuario.setText("Clave incorrecta para el: ");
 
-                if (claves.exists()) {
-
-                    // Todo: implementar
-                }
-
-                //antes S
-                if (claveDigitada == Long.parseLong(cadenaClave.trim()) || claveDigitada == Long.parseLong(claveSalida) || nivelOperador.equals("S")) {
-
-                    txtClave.setEnabled(false);
-                    aforadorClaveCorrecto = 1;
-                    btnSalir.setEnabled(true);
-                    btnIngresar.setEnabled(true);
-                    btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0047A0")));
-                    btnSalir.requestFocus();
-                } else {
-
-                    txtClave.setText("");
-                    txtClave.setEnabled(false);
-                    txtCodigo.setText("");
-                    txtNombreUsuario.setText("Clave incorrecta para el: ");
-
-                    Toast.makeText(getApplicationContext(), "CLAVE INCORRECTA DEL USUARIO...", Toast.LENGTH_LONG).show();
-                    btnSalir.setEnabled(false);
-                    Log.e("error", "boton 3");
-                    btnIngresar.setEnabled(false);
-                    btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF5B6472")));
-                    return;
-                }
-                cargarImagenUsuario("" + txtCodigo.getText().toString().trim());
+                Toast.makeText(getApplicationContext(), "CLAVE INCORRECTA DEL USUARIO...", Toast.LENGTH_LONG).show();
+                btnSalir.setEnabled(false);
+                bloquearIngreso();
             }
         } catch (Exception ex) {
             mensajes("Error con la Clave del lector... consulte con el Administrador...", 1000);
         }
+    }
+
+    // ------------------------------------------------------------------ ingreso único (tipos de técnico)
+
+    private void habilitarIngreso() {
+        btnIngresar.setEnabled(true);
+        btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF0047A0")));
+    }
+
+    private void bloquearIngreso() {
+        btnIngresar.setEnabled(false);
+        btnIngresar.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF5B6472")));
+    }
+
+    /** Usuario EBSA (pperez) -> código, con la lista que bajó la licencia; si no se conoce, queda igual. */
+    private String traducirUsuario(String digitado) {
+        if (digitado.isEmpty() || digitado.matches("\\d+")) return digitado;
+        String cod = new LicenciaTerminal(this).codigoDeUsuario(digitado);
+        return cod != null ? cod : digitado;
+    }
+
+    private static boolean mismoCodigo(String a, String b) {
+        try {
+            return Long.parseLong(a.trim()) == Long.parseLong(b.trim());
+        } catch (Exception e) {
+            return a.trim().equalsIgnoreCase(b.trim());
+        }
+    }
+
+    /**
+     * En un equipo licenciado solo entra el técnico de la licencia, un Supervisor, un Administrador o Global.
+     *
+     * @return null si puede entrar; si no, el motivo para mostrar
+     */
+    private String rechazoPorLicencia(String codigo, String tipo) {
+        if (TipoOperador.esPrivilegiado(tipo)) return null;
+        LicenciaTerminal.Revision rv = new LicenciaTerminal(this).revisar();
+        // La provisional (código temporal) no trae técnico confiable: se revisa al activarse en línea.
+        if (!rv.vigente() || rv.licencia == null || rv.licencia.provisional || rv.licencia.operador.isEmpty()) return null;
+        if (mismoCodigo(rv.licencia.operador, codigo)) return null;
+        String dueno = rv.licencia.nombre.isEmpty() ? rv.licencia.operador : rv.licencia.nombre + " (" + rv.licencia.operador + ")";
+        return "Este equipo está licenciado a " + dueno + ". Solo él, un supervisor, un administrador o Global pueden ingresar.";
+    }
+
+    private void rechazarIngreso(String motivo) {
+        aforadorClaveCorrecto = 0;
+        codigoValidado = "";
+        tipoDigitado = "";
+        nivelOperador = "";
+        validadoEnLinea = false;
+        txtNombreUsuario.setText("No puede ingresar en este equipo");
+        txtCodigo.setText("");
+        txtClave.setText("");
+        txtClave.setEnabled(false);
+        bloquearIngreso();
+        txtCodigo.requestFocus();
+        mostrarDialogoAlerta("Acceso denegado", motivo);
+    }
+
+    /**
+     * Sin ruta cargada (no hay LECTOR.TXT) el servidor valida el código y la clave y dice el tipo. Queda la sesión
+     * de la API: Comunicaciones ya no vuelve a pedir el técnico para bajar la ruta.
+     */
+    private void validarEnLinea(final String codigo, final String clave) {
+        if (!ConfigSync.modoRest(this)) {
+            mostrarDialogoAlerta("Advertencia", "Dispositivo no tiene Archivos\n Cargados... Favor Cargar Datos");
+            return;
+        }
+        txtNombreUsuario.setText("Validando con el servidor...");
+        txtClave.setEnabled(false);
+        bloquearIngreso();
+        new Thread(() -> {
+            final String falla = new DescargaRuta(GuiAcceso.this).iniciarSesion(codigo, clave);
+            final ConfigSync cfg = new ConfigSync(GuiAcceso.this);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (falla != null) {
+                    txtNombreUsuario.setText("No se pudo validar");
+                    txtClave.setText("");
+                    txtClave.setEnabled(true);
+                    mostrarDialogoAlerta("Ingreso", falla);
+                    return;
+                }
+                String cod = cfg.codOperador();
+                String tipo = cfg.tipoOperador();
+                String rechazo = rechazoPorLicencia(cod, tipo);
+                if (rechazo != null) {
+                    cfg.borrar();
+                    ConfigSync.recordarSesion(GuiAcceso.this, "", null);
+                    rechazarIngreso(rechazo);
+                    return;
+                }
+                txtCodigo.setText(cod);
+                codigoValidado = cod;
+                tipoDigitado = TipoOperador.normalizar(tipo);
+                nivelOperador = tipoDigitado;
+                validadoEnLinea = true;
+                aforadorClaveCorrecto = 1;
+                String nombre = cfg.nombreOperador().isEmpty() ? cod : cfg.nombreOperador();
+                txtNombreUsuario.setText(nombre);
+                VariablesGlobales.setNombreLectorPDA(nombre);
+                btnSalir.setEnabled(true);
+                habilitarIngreso();
+                Toast.makeText(getApplicationContext(), "Validado con el servidor (" + TipoOperador.nombre(tipoDigitado)
+                        + "). Al ingresar pasa a cargar la ruta.", Toast.LENGTH_LONG).show();
+            });
+        }, "ingreso-en-linea").start();
+    }
+
+    /** Volvió de Comunicaciones: si ya quedó la ruta, se valida como siempre contra LECTOR.TXT sin volver a digitar. */
+    private void despuesDeCargarRuta() {
+        if (!validadoEnLinea) return;
+        File lector = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/LECTOR.TXT");
+        if (!lector.exists()) return; // no cargó: sigue validado para intentarlo de nuevo
+        validadoEnLinea = false;
+        aforadorClaveCorrecto = 0;
+        nivelOperador = "";
+        codigoValidado = "";
+        bloquearIngreso();
+        if (txtCodigo.getText().toString().trim().isEmpty() || txtClave.getText().toString().trim().isEmpty()) return;
+        validarCodigoUsuario();
+        if (txtCodigo.getText().toString().trim().equals(codigoValidado)) procesoVerificacionClave();
     }
 
     private void ingresoPrincipal() {
@@ -1847,10 +1910,16 @@ public class GuiAcceso extends AppCompatActivity {
     }
 
     private void iniciarPanelComunicaciones() {
+        iniciarPanelComunicaciones(false);
+    }
+
+    /** @param cargarRuta entró sin ruta y el servidor ya lo validó: Comunicaciones abre de una vez Mi ruta */
+    private void iniciarPanelComunicaciones(boolean cargarRuta) {
 
         Bundle bundle = new Bundle();
 
         bundle.putString("NIVEL_OPERADOR", nivelOperador);
+        bundle.putBoolean("CARGAR_RUTA", cargarRuta);
         bundle.putString("CODIGO_INTERNO_PDA", txtCodInterno.getText().toString().trim());
 
         Intent comunicaciones = new Intent(this, Comunicaciones.class);

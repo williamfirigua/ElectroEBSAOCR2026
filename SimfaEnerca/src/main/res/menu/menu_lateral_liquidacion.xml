@@ -27,6 +27,8 @@
             <item android:id="@+id/nav_asociar_impresora" android:icon="@drawable/ic_nav_bluetooth" android:title="Des/Asociar Impresora" />
             <item android:id="@+id/nav_preimpreso" android:icon="@drawable/ic_nav_tune" android:title="Config. Preimpreso Fact" />
             <item android:id="@+id/nav_liquidacion_automatica" android:icon="@drawable/ic_nav_flash" android:title="Liquidación Automática" />
+            <!-- Solo Supervisor, Administrador y Global (MenuDeLiquidacion.menuSegunTipo). -->
+            <item android:id="@+id/nav_cerrar_automatico" android:icon="@drawable/ic_nav_warning" android:title="Cerrar Automático" android:visible="false" />
         </menu>
     </item>
 

@@ -131,7 +131,7 @@ public final class EvaluadorDesviacion {
      */
     public static int diasTranscurridos(String fechaLecturaAnterior, String fechaLecturaActual, int periodicidadMeses) {
         Date actual = parsearFecha(fechaLecturaActual);
-        return diasTranscurridos(fechaLecturaAnterior, actual != null ? actual : new Date(), periodicidadMeses);
+        return diasTranscurridos(fechaLecturaAnterior, actual != null ? actual : FechaTrabajo.hoy(), periodicidadMeses);
     }
 
     /**

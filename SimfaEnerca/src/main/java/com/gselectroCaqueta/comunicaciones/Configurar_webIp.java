@@ -120,7 +120,10 @@ public class Configurar_webIp extends AppCompatActivity implements AsyncResponse
 
         //getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        if (!nivelOperador.equals("432") && !nivelOperador.equals("S") && !nivelOperador.equals("A")) {// != "A"
+        // La dirección la cambian Supervisor, Administrador y Global (ya no el código 432). Sin ruta cargada nadie
+        // puede validarse sin señal y el ingreso necesita la dirección correcta: ahí queda abierta.
+        boolean hayRuta = new File(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/LECTOR.TXT").exists();
+        if (!com.gselectroCaqueta.accesoyseguridad.TipoOperador.esPrivilegiado(nivelOperador) && hayRuta) {
             txtDescServWeb.setEnabled(false);
             btnGrabarIp.setEnabled(false);
             txtdirWs.setEnabled(false);

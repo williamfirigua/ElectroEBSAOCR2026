@@ -211,6 +211,8 @@ public class Comunicaciones extends AppCompatActivity implements ConfigurarWEBFr
                 miRuta();
             }
         });
+        // Ingreso sin ruta: GuiAcceso ya validó al técnico con el servidor; se abre Mi ruta de una vez.
+        if (bundle.getBoolean("CARGAR_RUTA", false)) cargarRutaAlEntrar(0);
 
         btnEnviarFotos.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -697,11 +699,18 @@ public class Comunicaciones extends AppCompatActivity implements ConfigurarWEBFr
                 cerrar(espera);
                 descargandoRuta = false;
                 if (!lista.ok && lista.necesitaSesion) {
-                    pedirSesion(lista.mensaje);
+                    // El técnico se identifica una sola vez, en la pantalla de ingreso (allí se valida con el servidor).
+                    alerta("Mi ruta", lista.mensaje + "\n\nIngrese con su código y su clave en la pantalla de inicio: "
+                            + "sin ruta cargada se valida con el servidor y pasa directo a cargar la ruta.");
                     return;
                 }
                 if (!lista.ok) {
                     alerta("No se pudo consultar", lista.mensaje + "\n\nPuede usar la carga antigua (SOAP): digite el ciclo, Traer Ruta y Recibir Datos.");
+                    return;
+                }
+                if (!"soap".equals(lista.modo) && !lista.ciclos.isEmpty()) {
+                    // Supervisor, Administrador o Global: escoge el ciclo y cualquier ruta, asignada o no.
+                    escogerCiclo(lista);
                     return;
                 }
                 if ("soap".equals(lista.modo)) {
@@ -714,7 +723,6 @@ public class Comunicaciones extends AppCompatActivity implements ConfigurarWEBFr
                             .setMessage("El técnico " + new ConfigSync(Comunicaciones.this).codOperador() + " no tiene rutas asignadas para cargar.\n"
                                     + "Si la oficina ya se la asignó, debe volver a Generar el ciclo.")
                             .setPositiveButton("Aceptar", null)
-                            .setNeutralButton("Otro técnico", (d, w) -> pedirSesion(null))
                             .show();
                     return;
                 }
@@ -723,56 +731,56 @@ public class Comunicaciones extends AppCompatActivity implements ConfigurarWEBFr
         }, "mi-ruta").start();
     }
 
-    /**
-     * Sin ruta cargada el celular no tiene con qué validar al técnico (LECTOR.TXT viene con la ruta): el código y
-     * la clave se validan contra la web al iniciar la sesión de la API.
-     */
-    private void pedirSesion(String motivo) {
+    /** Espera a que termine la prueba de conexión del arranque (ocupa la bandera) y abre Mi ruta. */
+    private void cargarRutaAlEntrar(final int intentos) {
         if (isFinishing()) return;
-        android.widget.LinearLayout caja = new android.widget.LinearLayout(this);
-        caja.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad = (int) (16 * getResources().getDisplayMetrics().density);
-        caja.setPadding(pad, pad / 2, pad, 0);
-        final EditText cod = new EditText(this);
-        cod.setHint("Código o usuario");
-        cod.setSingleLine(true);
-        cod.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        final EditText clave = new EditText(this);
-        clave.setHint("Clave");
-        clave.setSingleLine(true);
-        clave.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        caja.addView(cod);
-        caja.addView(clave);
-        final DescargaRuta dr = new DescargaRuta(this);
-        cod.setText(dr.codigoSugerido());
-        if (cod.getText().length() > 0) clave.requestFocus();
+        if ((banderaWsOcupado || descargandoRuta) && intentos < 40) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> cargarRutaAlEntrar(intentos + 1), 500);
+            return;
+        }
+        miRuta();
+    }
 
+    /** Supervisor, Administrador y Global: escoge el ciclo (o las rutas ya asignadas) y luego cualquier ruta. */
+    private void escogerCiclo(final DescargaRuta.Lista lista) {
+        final String[] textos = new String[lista.ciclos.size() + 1];
+        textos[0] = "Rutas asignadas a técnicos (" + lista.rutas.size() + ")";
+        for (int i = 0; i < lista.ciclos.size(); i++) textos[i + 1] = lista.ciclos.get(i).descripcion();
         new AlertDialog.Builder(this)
-                .setTitle("Técnico de la ruta")
-                .setMessage(motivo != null ? motivo : "Digite el código y la clave del técnico.")
-                .setView(caja)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Entrar", (d, w) -> {
-                    final String c = cod.getText().toString().trim();
-                    final String k = clave.getText().toString().trim();
-                    if (c.isEmpty() || k.isEmpty()) {
-                        pedirSesion("Digite el código y la clave.");
-                        return;
+                .setTitle("Escoja el ciclo")
+                .setItems(textos, (d, i) -> {
+                    if (i > 0) {
+                        rutasDelCiclo(lista.ciclos.get(i - 1));
+                    } else if (lista.rutas.isEmpty()) {
+                        alerta("Mi ruta", "No hay rutas asignadas pendientes de cargar. Escoja un ciclo.");
+                    } else {
+                        escogerRuta(lista.rutas);
                     }
-                    final ProgressDialog espera = ProgressDialog.show(this, "Mi ruta", "Validando con el servidor...", true, false);
-                    new Thread(() -> {
-                        final String falla = dr.iniciarSesion(c, k);
-                        runOnUiThread(() -> {
-                            cerrar(espera);
-                            if (falla == null) {
-                                miRuta();
-                            } else {
-                                pedirSesion(falla);
-                            }
-                        });
-                    }, "sesion-ruta").start();
                 })
+                .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void rutasDelCiclo(final DescargaRuta.Ciclo c) {
+        if (descargandoRuta) return;
+        descargandoRuta = true;
+        final ProgressDialog espera = ProgressDialog.show(this, "Mi ruta", "Consultando las rutas del ciclo...", true, false);
+        new Thread(() -> {
+            final DescargaRuta.Lista l = new DescargaRuta(Comunicaciones.this).rutas(c.codCycle);
+            runOnUiThread(() -> {
+                cerrar(espera);
+                descargandoRuta = false;
+                if (!l.ok) {
+                    alerta("No se pudo consultar", l.mensaje);
+                    return;
+                }
+                if (l.rutas.isEmpty()) {
+                    alerta("Mi ruta", c.descripcion() + ": no tiene rutas generadas.");
+                    return;
+                }
+                escogerRuta(l.rutas);
+            });
+        }, "rutas-ciclo").start();
     }
 
     private void escogerRuta(final List<DescargaRuta.Ruta> rutas) {

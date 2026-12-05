@@ -528,7 +528,7 @@ public final class AdaptadorMovil {
      */
     private static int diasDesdeLecturaAnterior(DatosFactura d) {
         String hasta = Formatos.esVacio(d.fechaLecturaTomada)
-                ? new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()) : d.fechaLecturaTomada;
+                ? new SimpleDateFormat("yyyyMMdd", Locale.US).format(com.gselectroCaqueta.accesoyseguridad.FechaTrabajo.hoy()) : d.fechaLecturaTomada;
         int dias = Formatos.diasEntre(d.fechaLecturaAnterior, hasta);
         return dias > 0 && dias < 400 ? dias : 0;
     }

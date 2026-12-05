@@ -36,8 +36,11 @@ public final class ColaEnvioSqlite extends SQLiteOpenHelper implements ColaEnvio
         return c;
     }
 
+    private final Context app;
+
     private ColaEnvioSqlite(Context ctx) {
         super(ctx, BD, null, VERSION);
+        this.app = ctx;
         setWriteAheadLoggingEnabled(true);
     }
 
@@ -76,6 +79,8 @@ public final class ColaEnvioSqlite extends SQLiteOpenHelper implements ColaEnvio
 
     @Override
     public void encolar(String tipo, String uid, String datos, String archivo) {
+        // Administrador y Global hacen pruebas: nada de lo que hacen se envía al servidor.
+        if (ConfigSync.sinEnvio(app)) return;
         long ahora = System.currentTimeMillis();
         ContentValues v = new ContentValues();
         v.put("tipo", tipo);

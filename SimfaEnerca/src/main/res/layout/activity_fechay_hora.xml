@@ -102,6 +102,44 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
+            <!-- Fecha de trabajo: solo Administrador y Global (FechayHora la muestra, FechaTrabajo la guarda). -->
+            <LinearLayout
+                android:id="@+id/sis_fecha_trabajo"
+                style="@style/ComTarjeta"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/ComTituloSeccion"
+                    android:text="Fecha de trabajo" />
+
+                <TextView
+                    android:id="@+id/txtFechaTrabajo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/lec_texto"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/ComDescripcion"
+                    android:text="Para pruebas del administrador: la liquidación, los días del período y Ahorrar Paga toman esta fecha. Nada se envía al servidor." />
+
+                <Button
+                    android:id="@+id/btnFechaTrabajo"
+                    style="@style/ComBotonLleno"
+                    android:text="Cambiar fecha" />
+
+                <Button
+                    android:id="@+id/btnFechaHoy"
+                    style="@style/ComBotonAccion"
+                    android:gravity="center"
+                    android:text="Usar la fecha de hoy" />
+            </LinearLayout>
+
             <!-- Estado del equipo: solo indicadores, no responden al toque -->
             <TextView
                 style="@style/ComTituloSeccion"

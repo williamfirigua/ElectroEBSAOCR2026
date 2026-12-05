@@ -1143,12 +1143,27 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         });
 
         apagarWifi();
+        menuSegunTipo();
+        FechaTrabajo.cargar(this);
+        if (FechaTrabajo.rige()) {
+            mensajeT("Fecha de trabajo " + new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(FechaTrabajo.hoy())
+                    + " (" + TipoOperador.nombre(nivelOperador) + "): no se envía nada al servidor", msgLargo);
+        }
         // Respaldo en la tarjeta SD de lo trabajado (.SDA y fotos), cada 10 min en segundo plano.
         com.gselectroCaqueta.sync.RespaldoSd.iniciar(this);
     }// end_onCreate
 
     // Menu lateral (reemplaza el Spinner "MENU..."), como en la app de Lecturas.
     private androidx.drawerlayout.widget.DrawerLayout drawerLayout;
+
+    /** Cerrar automático no lo ve el lector (nivelOperador se conoce después de armar el menú). */
+    private void menuSegunTipo() {
+        com.google.android.material.navigation.NavigationView nav =
+                (com.google.android.material.navigation.NavigationView) findViewById(R.id.nav_view);
+        if (nav == null) return;
+        android.view.MenuItem cerrar = nav.getMenu().findItem(R.id.nav_cerrar_automatico);
+        if (cerrar != null) cerrar.setVisible(TipoOperador.esPrivilegiado(nivelOperador));
+    }
 
     private void configurarMenuLateral() {
         drawerLayout = (androidx.drawerlayout.widget.DrawerLayout) findViewById(R.id.drawer_layout);
@@ -1200,6 +1215,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         if (itemId == R.id.nav_reenvio) return 14;
         if (itemId == R.id.nav_no_enviadas) return 15;
         if (itemId == R.id.nav_liquidacion_automatica) return 16;
+        if (itemId == R.id.nav_cerrar_automatico) return 28;
         if (itemId == R.id.nav_enviar_fotos) return 17;
         if (itemId == R.id.nav_wifi) return 18;
         if (itemId == R.id.nav_mapa) return 19;
@@ -4324,8 +4340,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
         //preguntar por saltos de linea
         if (!infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("L") || !infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("")) {
-            Calendar calendar = new GregorianCalendar();
-            Date today = calendar.getTime();
+            Date today = FechaTrabajo.hoy(); // vencimiento y corte desde la fecha de trabajo (Administrador o Global)
             Log.e("error", "entra 1. ");
             dias_ahora = dias;
             Log.e("error", "entra 1.1 " + dias);
@@ -4637,6 +4652,120 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             mesenformato = mesenformato + "   " + variables.amd.substring(4, 6); // Se extraen los campos de annio, mes y dia de la variable amd
         }
         return 1;
+    }
+
+    // ------------------------------------------------------------------ cerrar automático
+
+    /** Causal con la que Cerrar automático cierra las cuentas sin leer. */
+    private String causalCierre = "";
+
+    /**
+     * Menú Cerrar automático (Supervisor, Administrador y Global): escoge una causal de no lectura y con ella
+     * liquida todas las cuentas de la ruta que siguen sin leer, igual que la liquidación automática hace con las
+     * cuentas que traen causal.
+     */
+    private void cerrarAutomatico() {
+        if (!TipoOperador.esPrivilegiado(nivelOperador)) {
+            mensajeT("Solo un supervisor, un administrador o Global puede cerrar la ruta", msgCorto);
+            return;
+        }
+        try {
+            DialogoCausas.mostrar(this, VariablesGlobales.directorioactual + "/DATOSDEENTRADA/CAUSA_NL.TXT",
+                    new DialogoCausas.Callback() {
+                        @Override
+                        public void alElegir(String snumero) {
+                            confirmarCierreAutomatico(snumero);
+                        }
+
+                        @Override
+                        public void alCancelar() {
+                        }
+                    });
+        } catch (Exception e) {
+            mensajeT("Error al abrir las causas de no lectura " + e.getMessage(), msgLargo);
+        }
+    }
+
+    private void confirmarCierreAutomatico(String snumero) {
+        String elegido = snumero == null ? "" : snumero;
+        if (AnomaliaDeNoLectura.normalizarCodigo(elegido).equals("0") || elegido.trim().isEmpty()) {
+            mensajeT("Escoja una causal de no lectura", msgCorto);
+            return;
+        }
+        AnomaliaDeNoLectura tabla = new AnomaliaDeNoLectura();
+        tabla.setArchivo_AnomaliaDeNoLectura(VariablesGlobales.directorioactual + "/DATOSDEENTRADA/CAUSA_NL.TXT");
+        if (tabla.abrir_AnomaliaDeNoLectura(tabla.getArchivo_AnomaliaDeNoLectura())) {
+            tabla.buscarbinario_AnomaliaDeNoLectura(elegido);
+            tabla.Cerrar_AnomaliaDeNoLectura();
+        }
+        if (tabla.getEncontro_AnomaliaDeNoLectura() == 0) {
+            mensajeT("Anomalia no existe en la Tabla" + System.lineSeparator() + elegido.trim(), msgCorto);
+            return;
+        }
+        final String causa = tabla.getanomaliaDeNoLectura_CODIGO().trim();
+        String descripcion = DialogosLectura.oracion(tabla.getanomaliaDeNoLectura_DESCRIPCION());
+        DialogosLectura.builder(this)
+                .setTitle("Cerrar automático")
+                .setMessage("Todas las cuentas que siguen sin leer se cierran con la causal " + causa + " · " + descripcion
+                        + "." + System.lineSeparator() + System.lineSeparator() + "No se puede deshacer. ¿Continuar?")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Cerrar cuentas", (d, w) -> {
+                    causalCierre = causa;
+                    escribeResumenTiempo("Cerrar automatico causa " + causa + "|" + nivelOperador);
+                    // Mismo arranque que la liquidación automática: sin impresión ni foto (MODO AUTO).
+                    MODO = "AUTO";
+                    myThread.interrupt();
+                    ColaImpresion.esperarVacia(3000);
+                    VariablesGlobales.btPrintService.stop();
+                    msgAdmon = "Cerrando cuentas sin leer";
+                    mensajeAdm(MenuDeLiquidacion.this);
+                    TaskHelper.execute(new AsyncCallWS(), "cerrarautomatico");
+                })
+                .show();
+    }
+
+    /** Recorre los medidores de la ruta y a los que siguen sin leer les pone la causal (en segundo plano). */
+    private String cerrarCuentasSinLeer(String causa) {
+        int cerradas = 0;
+        procesandoenvioenHilos_CPCAN = 1;//evita envios
+        procesandoenvioenHilos = 1;//evita envios
+        conexionGPRSActiva = 1;//evita envios
+        salirse = true;//evita el dowork
+        try {
+            abrirArchivosDeFacturacion();
+            int total = infoRegistroSalida.getTotal_TablaRegistroSalida();
+            for (int r = 1; r <= total; r++) {
+                VariablesGlobales.registroactual = r;
+                leerInformacionUsuario(1);
+                // Una vez por medidor, en su primer registro (como la automática busca cuenta + contador).
+                if (parseStringToInteger(infoMedidorEntrada.gettablaMedidorEntrada_primerregistro().trim()) != r) continue;
+                String ind = infoClienteSalida.gettablaClienteSalida_INDFACTURACION();
+                if (ind.equals("F") || ind.equals("K")) continue;
+                visualizarInformacionCliente(0);
+                variableTomarDatosLectura = false;
+                if (validarEstadoRegistro(VariablesGlobales.registroactual, "") != 0) continue;
+                limpiarTarifaReactivaSiCambiaCuenta(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim());
+                indicadorManual = 1;
+                if (ingresarAnomaliaNoLectura(0, causa) == 1) {
+                    procesarLectura(0, 0, "", causa);
+                    cerradas++;
+                }
+                variableTomarDatosLectura = false;
+            }
+            cerrarArchivosFacturacion();
+        } catch (Exception ex) {
+            utils.Log(logfile, "[MenuDeLiquidacion]cerrarCuentasSinLeer(); " + ex);
+            return "ERROR|No se terminó de cerrar: " + ex.getMessage() + System.lineSeparator() + "Cuentas cerradas: " + cerradas;
+        } finally {
+            salirse = false;
+            indicadorManual = 0;
+            MODO = "";
+            FECHAFACTURADA = "";
+            procesandoenvioenHilos_CPCAN = 0;
+            procesandoenvioenHilos = 0;
+            conexionGPRSActiva = 0;
+        }
+        return "INFO|Cuentas cerradas con la causal " + causa + ": " + cerradas;
     }
 
     private String IncluirDatosEnModoAutomatico() {//78000
@@ -5205,6 +5334,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private static String requerirTexto(String valor, String campo) throws DatoInvalidoException {
+
         final String limpio = valor == null ? "" : valor.trim();
         if (limpio.isEmpty()) {
             throw new DatoInvalidoException(campo + " vacío");
@@ -5334,7 +5464,6 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         resultado[1] = subsidioRaw;
         return 1;
     }
-
     /**
      * Liquidacion MENSUAL (la que ya tenias funcionando) -- ahora implementada
      * sobre calcularValorTarifaRaw, aplicando el ajuste al peso UNA vez, igual
@@ -5743,7 +5872,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             Date anterior = EvaluadorDesviacion.parsearFecha(infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior());
             if (anterior == null) return 0;
             Date actual = EvaluadorDesviacion.parsearFecha(FECHAFACTURADA);
-            long dias = EvaluadorDesviacion.diasEntreFechas(anterior, actual != null ? actual : new Date());
+            long dias = EvaluadorDesviacion.diasEntreFechas(anterior, actual != null ? actual : FechaTrabajo.hoy());
             return dias > 0 && dias < 400 ? (int) dias : 0;
         } catch (Exception e) {
             return 0;
@@ -5759,7 +5888,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             int diasCiclo = diasDesdeLecturaAnterior();
             diasCicloAhorrarPaga = diasCiclo;
             try {
-                int hoy = Integer.parseInt(new SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new Date()));
+                int hoy = Integer.parseInt(new SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(FechaTrabajo.hoy()));
                 m = MetasConsumo.calcularAhorrarPaga(
                         MetasConsumo.numero(infoClienteSalida.gettablaClienteSalida_CONSUMOFACTURADO()),
                         infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA(),
@@ -6669,8 +6798,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     private void tomarFechaSistema(String amd, String hm) {
-        Calendar cal = new GregorianCalendar();
-        Date date = cal.getTime();
+        Date date = FechaTrabajo.hoy(); // fecha de lectura: la de trabajo si es Administrador o Global
         SimpleDateFormat df = new SimpleDateFormat("yyyyMMdd");
         String formatteDate = df.format(date);
 
@@ -7274,7 +7402,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         // Con foto pendiente no se sale de la cuenta: anterior predio, buscar, utilidades, envios con consulta,
         // liquidacion automatica, mapa (navegar al siguiente) y volver.
         switch (item) {
-            case 3: case 6: case 12: case 15: case 16: case 19: case 21:
+            case 3: case 6: case 12: case 15: case 16: case 19: case 21: case 28:
                 if (bloqueadoPorFotoPendiente()) return;
                 break;
             default:
@@ -7502,6 +7630,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 limpiarMedidores();
                 break;
 
+            case 28: // Cerrar automático: una causal para todas las cuentas sin leer
+                code.setLength(0);
+                cerrarAutomatico();
+                break;
             case 16: // Liquidación Automática
                 code.setLength(0);
                 MostrarAlertDialog("Liquidación automática", "¿Cómo inicia el proceso?\n\nLa automática toma el primero que encuentre de estos archivos:\n1. RESUMEN_ENVIOSGPRS.TXT\n2. RESUMEN_REGISTRO.TXT\n3. RESUMEN_TABLADB.TXT", "liquidacionautomatica");
@@ -10618,6 +10750,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().substring(4, 6);
             } else {
                 Calendar calendar = Calendar.getInstance();
+                calendar.setTime(FechaTrabajo.hoy());
 
                 String dia = calendar.get(Calendar.DAY_OF_MONTH) + "";
                 String anno = calendar.get(Calendar.YEAR) + "";
@@ -11172,6 +11305,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     infoRegistroSalida.gettablaRegistroSalida_HORALECTURA().substring(4, 6));
                 } else {
                     Calendar calendar = Calendar.getInstance();
+                    calendar.setTime(FechaTrabajo.hoy());
 
                     String dia = calendar.get(Calendar.DAY_OF_MONTH) + "";
                     String anno = calendar.get(Calendar.YEAR) + "";
@@ -11315,6 +11449,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 if (temp4.equals("00000000")) {
                     Calendar calenda = Calendar.getInstance();
+                    calenda.setTime(FechaTrabajo.hoy());
 
                     String dia = calenda.get(Calendar.DAY_OF_MONTH) + "";
                     String anno = calenda.get(Calendar.YEAR) + "";
@@ -16437,8 +16572,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         protected Void doInBackground(String... params) {
             asynCallFrom = params[0];
 
-            //nuevo para que el operador de administrativo no envie datos al servidor
-            if (nivelOperador.trim().equals("A") || indicadorManual == 1) {
+            //nuevo para que el operador de administrativo no envie datos al servidor. La liquidación automática
+            // y Cerrar automático son locales: corren para todos (lo que liquidan no se envía si es Administrador o Global).
+            boolean local = asynCallFrom.startsWith("liquidacionautomatica") || asynCallFrom.equals("cerrarautomatico");
+            if (!local && (TipoOperador.noSincroniza(nivelOperador) || indicadorManual == 1)) { // Administrador y Global
                 return null;
             }
 
@@ -16496,6 +16633,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break; // faltaba: seguia con IncluirDatosEnModoAutomatico3 (los tres son excluyentes)
                     case "liquidacionautomatica3":
                         respuesta_ = IncluirDatosEnModoAutomatico3(); // del menu
+                        break;
+                    case "cerrarautomatico":
+                        respuesta_ = cerrarCuentasSinLeer(causalCierre);
                         break;
 
 //                    case "AvanzarLecturas":
@@ -16612,6 +16752,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     } else {
                         mensajeOk(respuesta_, "");
                     }
+                    break;
+                case "cerrarautomatico":
+                    dialogloading.dismiss();
+                    indicadorManual = 0;
+                    mensajeOk(respuesta_.contains("|") ? respuesta_.substring(respuesta_.indexOf('|') + 1) : respuesta_, "");
                     break;
                 case "liquidacionautomatica1":
                 case "liquidacionautomatica2":

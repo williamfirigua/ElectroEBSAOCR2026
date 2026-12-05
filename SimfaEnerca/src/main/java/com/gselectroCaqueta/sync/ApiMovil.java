@@ -173,6 +173,11 @@ public class ApiMovil {
         return json("GET", "rutas", null, true, LEER_MS);
     }
 
+    /** Supervisor, Administrador y Global: todas las rutas generadas del ciclo (CIC + año + mes + ciclo). */
+    public Respuesta rutasDelCiclo(String codCycle) {
+        return json("GET", "rutas?cycle=" + codCycle.trim().replaceAll("[^A-Za-z0-9]", ""), null, true, LEER_MS);
+    }
+
     /** Avance de una descarga (bytes ya en el archivo, total). Se llama desde el hilo de la descarga. */
     public interface Progreso {
         void avance(long bytes, long total);

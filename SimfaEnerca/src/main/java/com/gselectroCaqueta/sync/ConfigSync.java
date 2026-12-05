@@ -26,6 +26,8 @@ public final class ConfigSync implements MotorSincronizacion.Credenciales, Motor
     private static final String K_VERSION = "version_app";
     private static final String K_TOKEN = "token";
     private static final String K_TOKEN_OPERADOR = "token_operador";
+    private static final String K_TIPO = "tipo_operador";
+    private static final String K_NOMBRE = "nombre_operador";
 
     private static volatile String clave;
 
@@ -55,7 +57,38 @@ public final class ConfigSync implements MotorSincronizacion.Credenciales, Motor
     public static void recordarSesion(Context ctx, String codOperador, String claveDigitada) {
         String cod = limpio(codOperador);
         clave = limpio(claveDigitada).isEmpty() ? null : limpio(claveDigitada);
-        new ConfigSync(ctx).p.edit().putString(K_OPERADOR, cod).apply();
+        ConfigSync c = new ConfigSync(ctx);
+        SharedPreferences.Editor e = c.p.edit().putString(K_OPERADOR, cod);
+        // El tipo y el nombre eran del técnico anterior.
+        if (!cod.equals(c.codOperador())) e.remove(K_TIPO).remove(K_NOMBRE);
+        e.commit();
+    }
+
+    /** GuiAcceso, al ingresar con LECTOR.TXT: además del código y la clave, el tipo (L, S, A o G). */
+    public static void recordarSesion(Context ctx, String codOperador, String claveDigitada, String tipo) {
+        recordarSesion(ctx, codOperador, claveDigitada);
+        new ConfigSync(ctx).p.edit().putString(K_TIPO, limpio(tipo).toUpperCase(java.util.Locale.US)).commit();
+    }
+
+    /** Lo que devolvió el login del servidor (código real si entró con el usuario, nombre y tipo). */
+    void datosOperador(String codOperador, String nombre, String tipo) {
+        SharedPreferences.Editor e = p.edit();
+        if (!limpio(codOperador).isEmpty()) e.putString(K_OPERADOR, limpio(codOperador));
+        e.putString(K_NOMBRE, limpio(nombre)).putString(K_TIPO, limpio(tipo).toUpperCase(java.util.Locale.US)).commit();
+    }
+
+    /** L, S, A o G del técnico de la sesión; vacío si no se sabe (se trata como lector). */
+    public String tipoOperador() {
+        return p.getString(K_TIPO, "");
+    }
+
+    public String nombreOperador() {
+        return p.getString(K_NOMBRE, "");
+    }
+
+    /** Administrador o Global: lo que lee no se envía al servidor (ni se encola). */
+    public static boolean sinEnvio(Context ctx) {
+        return com.gselectroCaqueta.accesoyseguridad.TipoOperador.noSincroniza(new ConfigSync(ctx).tipoOperador());
     }
 
     /** MenuDeLiquidacion, al arrancar el servicio (lo que el servicio necesita sin una Activity viva). */

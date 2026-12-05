@@ -28,6 +28,8 @@ public final class DescargaRuta {
     /** Una ruta asignada al técnico, como la manda GET /rutas. */
     public static final class Ruta {
         public String codCycle, carpeta, ruta, municipio, seccion, division, estadoNombre, asignadaEn, cargadaEn;
+        /** Técnico asignado (la lista lo trae cuando entra un Supervisor, Administrador o Global). */
+        public String lector, lectorNombre;
         public int estado, descargas;
         public Integer registros;
 
@@ -36,8 +38,23 @@ public final class DescargaRuta {
             StringBuilder sb = new StringBuilder();
             sb.append(ruta).append("  ·  ciclo ").append(carpeta);
             if (registros != null) sb.append("  ·  ").append(registros).append(" reg.");
+            if (lectorNombre != null && !lectorNombre.isEmpty()) sb.append("\n").append(lectorNombre);
+            else if (lector != null && !lector.isEmpty()) sb.append("\nTécnico ").append(lector);
             if (estado >= 2) sb.append("\n(ya cargada").append(cargadaEn != null ? " " + cargadaEn : "").append(")");
             return sb.toString();
+        }
+    }
+
+    /** Ciclo abierto (la lista lo trae cuando entra un Supervisor, Administrador o Global). */
+    public static final class Ciclo {
+        public String codCycle, carpeta, ciclo;
+        public int anno, mes;
+
+        public String descripcion() {
+            String[] meses = {"", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                    "septiembre", "octubre", "noviembre", "diciembre"};
+            String m = mes >= 1 && mes <= 12 ? meses[mes] + " " + anno : codCycle;
+            return "Ciclo " + (ciclo != null ? ciclo : carpeta) + "  ·  " + m;
         }
     }
 
@@ -47,6 +64,8 @@ public final class DescargaRuta {
         public final String modo;       // api | soap
         public final List<Ruta> rutas;
         public final String mensaje;
+        /** Solo para Supervisor, Administrador y Global: ciclos abiertos para cargar cualquier ruta. */
+        public final List<Ciclo> ciclos = new ArrayList<>();
         /** Falta (o no sirvió) el código y la clave del técnico: la pantalla los pide. */
         public boolean necesitaSesion;
 
@@ -145,6 +164,11 @@ public final class DescargaRuta {
     // ------------------------------------------------------------------ lista
 
     public Lista rutas() {
+        return rutas(null);
+    }
+
+    /** @param codCycle null = las asignadas; un ciclo = todas sus rutas (Supervisor, Administrador y Global) */
+    public Lista rutas(String codCycle) {
         if (config.baseApi().isEmpty()) return new Lista(false, "api", new ArrayList<>(), "No hay URL de la API configurada (Configurar Web/IP).");
         String falla = asegurarSesion();
         if (falla != null) {
@@ -152,7 +176,7 @@ public final class DescargaRuta {
             l.necesitaSesion = faltaSesion;
             return l;
         }
-        ApiMovil.Respuesta r = api.rutas();
+        ApiMovil.Respuesta r = codCycle == null ? api.rutas() : api.rutasDelCiclo(codCycle);
         if (r.codigo == 401) {
             String f2 = renovarSesion();
             if (f2 != null) {
@@ -160,7 +184,7 @@ public final class DescargaRuta {
                 l.necesitaSesion = faltaSesion;
                 return l;
             }
-            r = api.rutas();
+            r = codCycle == null ? api.rutas() : api.rutasDelCiclo(codCycle);
         }
         if (r.codigo == ApiMovil.SIN_RED) return new Lista(false, "api", new ArrayList<>(), "Sin conexión con el servidor.");
         if (!r.ok() || r.cuerpo == null) return new Lista(false, "api", new ArrayList<>(), "El servidor no respondió la lista de rutas (" + r.codigo + ").");
@@ -181,6 +205,8 @@ public final class DescargaRuta {
                 x.estadoNombre = Json.texto(m, "estado_nombre");
                 x.asignadaEn = Json.texto(m, "asignada_en");
                 x.cargadaEn = Json.texto(m, "cargada_en");
+                x.lector = Json.texto(m, "lector");
+                x.lectorNombre = Json.texto(m, "lector_nombre");
                 x.estado = entero(Json.texto(m, "estado"), 0);
                 x.descargas = entero(Json.texto(m, "descargas"), 0);
                 String reg = Json.texto(m, "registros");
@@ -189,7 +215,22 @@ public final class DescargaRuta {
             }
         }
         String modo = "soap".equalsIgnoreCase(r.campo("modo")) ? "soap" : "api";
-        return new Lista(true, modo, rutas, null);
+        Lista resultado = new Lista(true, modo, rutas, null);
+        Object ciclos = r.cuerpo.get("ciclos");
+        if (ciclos instanceof List) {
+            for (Object o : (List<?>) ciclos) {
+                if (!(o instanceof Map)) continue;
+                @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
+                Ciclo c = new Ciclo();
+                c.codCycle = Json.texto(m, "cod_cycle");
+                c.carpeta = Json.texto(m, "carpeta");
+                c.ciclo = Json.texto(m, "ciclo");
+                c.anno = entero(Json.texto(m, "anno"), 0);
+                c.mes = entero(Json.texto(m, "mes"), 0);
+                if (c.codCycle != null) resultado.ciclos.add(c);
+            }
+        }
+        return resultado;
     }
 
     // ------------------------------------------------------------------ descarga
@@ -440,6 +481,11 @@ public final class DescargaRuta {
         }
         ApiMovil.Respuesta r = api.login(config.codOperador(), clave, config.serialTerminal(), config.versionApp());
         if (r.ok() && r.campo("token") != null) {
+            Object op = r.cuerpo != null ? r.cuerpo.get("operador") : null;
+            if (op instanceof Map) {
+                @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) op;
+                config.datosOperador(Json.texto(m, "cod_operador"), Json.texto(m, "nombre"), Json.texto(m, "tipo"));
+            }
             config.guardar(r.campo("token"));
             api.token(r.campo("token"));
             return null;

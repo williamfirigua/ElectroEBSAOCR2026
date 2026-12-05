@@ -103,6 +103,8 @@ public class FechayHora extends AppCompatActivity {
             }
         });
 
+        configurarFechaTrabajo();
+
         //Ax: para regresar
         findViewById(R.id.btnRegresarfecha).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -111,6 +113,30 @@ public class FechayHora extends AppCompatActivity {
                 // startActivity(new Intent(FechayHora.this, com.globalsolutions.accesoyseguridad.MenuPrincipal.class));
             }
         });
+    }
+
+    /** Fecha de trabajo: solo la ven y la cambian el Administrador y Global. */
+    private void configurarFechaTrabajo() {
+        if (!TipoOperador.esAdministrador(new com.gselectroCaqueta.sync.ConfigSync(this).tipoOperador())) return;
+        findViewById(R.id.sis_fecha_trabajo).setVisibility(View.VISIBLE);
+        mostrarFechaTrabajo();
+        findViewById(R.id.btnFechaTrabajo).setOnClickListener(v -> {
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.setTime(FechaTrabajo.hoy());
+            new android.app.DatePickerDialog(this, (picker, anno, mes, dia) -> {
+                FechaTrabajo.guardar(this, String.format(java.util.Locale.US, "%04d%02d%02d", anno, mes + 1, dia));
+                mostrarFechaTrabajo();
+            }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show();
+        });
+        findViewById(R.id.btnFechaHoy).setOnClickListener(v -> {
+            FechaTrabajo.guardar(this, "");
+            mostrarFechaTrabajo();
+        });
+    }
+
+    private void mostrarFechaTrabajo() {
+        String f = FechaTrabajo.guardada(this);
+        ((TextView) findViewById(R.id.txtFechaTrabajo)).setText(f.isEmpty() ? "Hoy (fecha del equipo)" : FechaTrabajo.texto(f));
     }
 
     public void ProbarConn() {
