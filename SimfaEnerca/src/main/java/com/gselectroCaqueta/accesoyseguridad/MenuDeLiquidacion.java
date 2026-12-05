@@ -4768,6 +4768,109 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return "INFO|Cuentas cerradas con la causal " + causa + ": " + cerradas;
     }
 
+    /** Registros de la cuenta en REGISTRO.SDA (quedan seguidos), en orden. */
+    private java.util.List<Integer> registrosDeLaCuenta(String cuenta) {
+        java.util.List<Integer> lista = new java.util.ArrayList<>();
+        String buscada = cuentaSinCeros(cuenta);
+        if (buscada.isEmpty()) return lista;
+        infoRegistroSalida.buscarSecuencial_TablaRegistroSalida_cuenta(buscada);
+        int total = infoRegistroSalida.getTotal_TablaRegistroSalida();
+        for (int r = infoRegistroSalida.encontro_TablaRegistroSalida; r > 0 && r <= total; r++) {
+            infoRegistroSalida.lectura_TablaRegistroSalida(r);
+            if (!cuentaSinCeros(infoRegistroSalida.gettablaRegistroSalida_CUENTA()).equals(buscada)) break;
+            lista.add(r);
+        }
+        return lista;
+    }
+
+    private static String cuentaSinCeros(String cuenta) {
+        return cuenta == null ? "" : cuenta.trim().replaceFirst("^0+(?=.)", "");
+    }
+
+    /** Lectura anterior del registro cargado como entero; 0 si viene vacía o no es número. */
+    private int lecturaAnteriorRegistro() {
+        try {
+            String anterior = infoRegistroEntrada.gettablaRegistroDeEntrada_Lecturaanterior().trim();
+            return anterior.isEmpty() ? 0 : parseStringToInteger(anterior);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /**
+     * Cuenta directa (medidor X): al cerrar la directa se cierran también los demás registros de la cuenta que siguen
+     * sin leer (la reactiva). Con causal, la misma causal y el mismo informe; sin causal (Liquidar medida), con su
+     * lectura anterior, es decir, consumo 0. Se hace antes de procesar la directa para que ella sea el último
+     * registro: la cuenta se liquida, toma la foto e imprime en el flujo normal. Deja cargada otra vez la directa.
+     * Si el registro cargado no es una directa no hace nada.
+     */
+    private void cerrarRegistrosDeCuentaDirecta(String causa) {
+        if (!infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("X")) return;
+        final int directa = VariablesGlobales.registroactual;
+        final String cuenta = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim();
+        final String conCausa = causa == null ? "" : causa.trim();
+        final int manualAntes = indicadorManual;
+        java.util.List<Integer> otros = registrosDeLaCuenta(cuenta);
+        otros.remove(Integer.valueOf(directa));
+        if (otros.isEmpty()) return;
+        try {
+            for (int r : otros) {
+                VariablesGlobales.registroactual = r;
+                leerInformacionUsuario(1);
+                visualizarInformacionCliente(0);
+                variableTomarDatosLectura = false;
+                if (validarEstadoRegistro(r, "") != 0) continue;
+                limpiarTarifaReactivaSiCambiaCuenta(cuenta);
+                indicadorManual = 1; // sin dialogos ni foto: la foto e impresion son de la directa
+                if (conCausa.isEmpty()) {
+                    int anterior = lecturaAnteriorRegistro();
+                    procesarLectura(1, 0, String.valueOf(anterior), "XY");
+                    escribeResumenTiempo(cuenta + ";directa: registro " + r + " cerrado con la lectura anterior " + anterior);
+                } else if (ingresarAnomaliaNoLectura(0, conCausa) == 1) {
+                    procesarLectura(0, 0, "", conCausa);
+                    if (informeCausalPendiente != null) { // el informe solo se graba en modo manual: se copia
+                        infoRegistroSalida.lectura_TablaRegistroSalida(r);
+                        infoRegistroSalida.settablaRegistroSalida_informe(informeCausalPendiente);
+                        infoRegistroSalida.escribir_TablaRegistroSalida(r);
+                    }
+                    escribeResumenTiempo(cuenta + ";directa: registro " + r + " cerrado con la causal " + conCausa);
+                }
+                variableTomarDatosLectura = false;
+            }
+        } catch (Exception e) {
+            utils.Log(logfile, "[MenuDeLiquidacion]cerrarRegistrosDeCuentaDirecta(" + cuenta + "): " + e);
+        } finally {
+            indicadorManual = manualAntes;
+            variableTomarDatosLectura = false;
+            VariablesGlobales.registroactual = directa;
+            leerInformacionUsuario(1);
+            visualizarInformacionCliente(0);
+        }
+    }
+
+    /**
+     * Liquidacion automatica: las directas (medidor X) de la cuenta que siguen sin leer se cierran con lectura 0.
+     * SIEC no manda linea para ellas (en la ruta su consecutivo es X; la linea de SIEC trae el de la reactiva) y la
+     * cuenta quedaba incompleta. La reactiva conserva lo que trae SIEC.
+     */
+    private void cerrarDirectasPendientes(String cuenta) {
+        for (int r : registrosDeLaCuenta(cuenta)) {
+            VariablesGlobales.registroactual = r;
+            leerInformacionUsuario(1);
+            if (!infoMedidorEntrada.gettablaMedidorEntrada_Tipomedidor().trim().equals("X")) continue;
+            String ind = infoClienteSalida.gettablaClienteSalida_INDFACTURACION();
+            if (ind.equals("F") || ind.equals("K")) return;
+            visualizarInformacionCliente(0);
+            variableTomarDatosLectura = false;
+            if (validarEstadoRegistro(r, "") != 0) continue;
+            limpiarTarifaReactivaSiCambiaCuenta(cuenta);
+            indicadorManual = 1;
+            procesarLectura(1, 0, "0", "XY");
+            variableTomarDatosLectura = false;
+            escribeResumenTiempo(cuenta + ";automatica: directa del registro " + r + " cerrada con lectura 0");
+        }
+    }
+
     private String IncluirDatosEnModoAutomatico() {//78000
 
         int contar = 1;
@@ -4870,6 +4973,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                                     variableTomarDatosLectura = false;
                                     txt_Lectura_Actual = "";
+                                    cerrarDirectasPendientes(PCODIGO); // directas sin linea de SIEC: lectura 0
                                 }
                             }
                         }
@@ -4999,6 +5103,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                                     variableTomarDatosLectura = false;
                                     txt_Lectura_Actual = "";
+                                    cerrarDirectasPendientes(PCODIGO); // directas sin linea de SIEC: lectura 0
                                 }
                             }
                         }
@@ -8884,6 +8989,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         VariablesGlobales.datodebusqueda = anomalia.substring(0, 3).trim();
 
         if (VariablesGlobales.datodebusqueda.trim().length() > 0) {
+            String codigo = VariablesGlobales.datodebusqueda.trim();
+            cerrarRegistrosDeCuentaDirecta(codigo); // cuenta directa: la misma causal en la reactiva
+            VariablesGlobales.datodebusqueda = codigo;
             if (ingresarAnomaliaNoLectura(0, VariablesGlobales.datodebusqueda.trim()) == 1) {
                 yaTomoFotoOcr = false;
                 procesarLectura(0, 0, "", VariablesGlobales.datodebusqueda.trim());
@@ -9083,17 +9191,21 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
 
                     case "ProcesarCuentaDirecta": // [SI] liquidar medida: lo mismo que hacia el retorno de AlertaCuentaD
-                        banderaCuentaContratada = 1;
                         abrirArchivosDeFacturacion();
+                        cerrarRegistrosDeCuentaDirecta(""); // la reactiva de la directa se cierra con consumo 0
+                        banderaCuentaContratada = 1;
                         procesarLectura(1, 0, lecturaT, "XY");
                         banderaCuentaContratada = 0;
                         break;
 
-                    case "ProcesarLectura":
-                        procesarLectura(1, 0, txtElectura.getText().toString().trim(), "XY");
+                    case "ProcesarLectura": {
+                        String lecturaDigitada = txtElectura.getText().toString().trim();
+                        cerrarRegistrosDeCuentaDirecta(""); // la reactiva de la directa se cierra con consumo 0
+                        procesarLectura(1, 0, lecturaDigitada, "XY");
                         activaLectorBarras = true;
                         cerrarArchivosFacturacion();
                         break;
+                    }
 
                     case "procesarLectura2": //Para Cuenta Contratada
                         banderaCuentaContratada = 1;
