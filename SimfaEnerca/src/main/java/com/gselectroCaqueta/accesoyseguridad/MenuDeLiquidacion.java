@@ -323,6 +323,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     String nrocontadordb = "";
     int apuntadortarifaactiva = 1;
     int apuntadortarifaCT = 0;
+    /** Cuenta de la liquidacion automatica a la que corresponde la tarifa de reactiva puesta. */
+    private String cuentaTarifasAutomatica = "";
     int apuntadortarifareactiva = 0;
     int banderaadicionarNovedad = 0; //Ax: para saber que ya se contesto un alert dialog
     int banderaCuentaContratada = 0; //Ax: para saber que ya se contesto un alert dialog
@@ -4722,6 +4724,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     txt_Lectura_Actual = parseStringToInteger(LECTURAFACTURADA.trim()) + "";
                                     variableTomarDatosLectura = false;
 
+                                    limpiarTarifaReactivaSiCambiaCuenta(PCODIGO);
                                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "") == 0) {
                                         if ((String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00") ) {
                                             indicadorManual = 1;
@@ -4850,6 +4853,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     txt_Lectura_Actual = parseStringToInteger(LECTURAFACTURADA.trim()) + "";
                                     variableTomarDatosLectura = false;
 
+                                    limpiarTarifaReactivaSiCambiaCuenta(PCODIGO);
                                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "") == 0) {
                                         if ((String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00") || CAUSANOLECTURA.trim().equals("40")) {
                                             indicadorManual = 1;
@@ -4979,6 +4983,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                     txt_Lectura_Actual = parseStringToInteger(LECTURAFACTURADA.trim()) + "";
                                     variableTomarDatosLectura = false;
 
+                                    limpiarTarifaReactivaSiCambiaCuenta(PCODIGO);
                                     if (validarEstadoRegistro(VariablesGlobales.registroactual, "") == 0) {
                                         if ((String.format("%1$2s", CAUSANOLECTURA.trim()).replace(" ", "0")).equals("00")|| CAUSANOLECTURA.trim().equals("40")) {
                                             indicadorManual = 1;
@@ -5366,7 +5371,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } catch (Exception e) {
             mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
             String[] time = getTimeError().split("\\|");
-            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|" +
+            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(0, 3) + "|" +
                     infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
                     serialPDA + "|" + "[MenuDeLiquidacion]liquidarConsumoConTarifas()|" + e.getMessage() + "|" + time[0] + "|" + time[1] + "|");
             if (abriotarifas == 1) {
@@ -5487,7 +5492,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     private void registrarError(String metodo, Exception e) {
         try {
             String[] time = getTimeError().split("\\|");
-            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|"
+            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(0, 3) + "|"
                     + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|"
                     + serialPDA + "|[MenuDeLiquidacion]" + metodo + "()|" + e + "|" + time[0] + "|" + time[1] + "|");
         } catch (Exception ignored) {
@@ -5683,7 +5688,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } catch (Exception e) {
             mensajeT("Problemas procesando Tabla Tarifas", msgMedio);
             String[] time = getTimeError().split("\\|");
-            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|" + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
+            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(0, 3) + "|" + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
                     serialPDA + "|" + "[MenuDeLiquidacion]AbrirLeeryCerrarTarifas()|" + e.getMessage() + "|" + time[0] + "|" + time[1] + "|");
             if (abriotarifas==1)
             {    tablaTarifa.Cerrar_TablaTarifas();}
@@ -5728,16 +5733,17 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     private int diasCicloAhorrarPaga = -1;
 
     /** Dias desde la lectura anterior (dd/MM/yyyy del medidor) hasta hoy; 0 si la fecha no sirve. */
+    /**
+     * Dias del ciclo para Ahorrar Paga: dias de calendario (sin la hora) desde la fecha de la lectura anterior
+     * hasta la FECHA_FACTURADA en la liquidacion automatica, o hasta hoy en la lectura manual. Igual que
+     * EvaluadorDesviacion. 0 si la fecha anterior no es valida (vacia o en ceros).
+     */
     private int diasDesdeLecturaAnterior() {
         try {
-            String f = infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior().trim();
-            if (f.length() < 10) return 0;
-            SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US);
-            df.setLenient(false);
-            Date anterior = df.parse(f.substring(0, 10));
-            Calendar hoy = Calendar.getInstance();
-            hoy.set(Calendar.HOUR_OF_DAY, 0); hoy.set(Calendar.MINUTE, 0); hoy.set(Calendar.SECOND, 0); hoy.set(Calendar.MILLISECOND, 0);
-            long dias = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(hoy.getTimeInMillis() - anterior.getTime() + 43200000L);
+            Date anterior = EvaluadorDesviacion.parsearFecha(infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior());
+            if (anterior == null) return 0;
+            Date actual = EvaluadorDesviacion.parsearFecha(FECHAFACTURADA);
+            long dias = EvaluadorDesviacion.diasEntreFechas(anterior, actual != null ? actual : new Date());
             return dias > 0 && dias < 400 ? (int) dias : 0;
         } catch (Exception e) {
             return 0;
@@ -6488,6 +6494,22 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return 0;
     }
 
+    /**
+     * Liquidacion automatica: al pasar a otra cuenta se borra la tarifa de reactiva. avanzarRegistro y
+     * retrocedeRegistro recorren registros de otras cuentas y validarEstadoRegistro deja puesta la tarifa de
+     * cualquier registro "R" que cruce; la cuenta siguiente, sin reactiva, quedaba pidiendo MDDOR2VLORKWH y no se
+     * liquidaba (sin conceptos en CO_COBRO). Si la cuenta si trae reactiva, validarEstadoRegistro la vuelve a poner
+     * al validar su registro "R".
+     */
+    private void limpiarTarifaReactivaSiCambiaCuenta(String cuenta) {
+        String c = cuenta == null ? "" : cuenta.trim();
+        if (!c.equals(cuentaTarifasAutomatica)) {
+            apuntadortarifareactiva = 0;
+            apuntadortarifaCT = 0;
+            cuentaTarifasAutomatica = c;
+        }
+    }
+
     private int validarEstadoRegistro(int numero, String tipovalidacion) {
         //descomentar infoClienteEntrada.abrir_TablaEntradaClientes(infoClienteEntrada.getArchivo_TablaEntradaClientes());
         Log.e("INFO", "validarEstadoRegistro|numero: " + numero + "| variables.clienteactual : " + variables.clienteactual);
@@ -7223,7 +7245,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             return formatteDate + "|" + formatteHour;
         } catch (Exception e) {
-            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(6, 9) + "|" + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
+            utils.Log(logfile, infoClienteEntrada.gettablaEntradaClientes_Cuenta() + "|" + Ciclo.substring(0, 3) + "|" + infoClienteEntrada.gettablaEntradaClientes_mes() + "|" + infoClienteEntrada.gettablaEntradaClientes_anio() + "|" +
                     serialPDA + "|" + "[MenuDeLiquidacion]getTimeError()|" + e + "|" + "2023-01-05" + "|" + "09:27:15" + "|");
             return "2023-01-05" + "|" + "09:27:15";
         }
@@ -14756,7 +14778,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 // Consumo medido con factor: es el que se factura si la decisión es REAL.
                 int diferencia2 = (int) (variables.consumoactual * Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
 
-                // La desviación se evalúa con el consumo normalizado al período (consumo * 30 * periodicidad / días de 24 h
+                // La desviación se evalúa con el consumo normalizado al período (consumo * 30 * periodicidad / días de calendario
                 // entre la lectura anterior y la actual): las bandas de SIEC vienen en la escala del período (1 o 3 meses).
                 int periodicidad = Math.max(1, parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()));
                 // En liquidación automática los días se cuentan hasta la FECHA_FACTURADA del archivo (p. ej. el

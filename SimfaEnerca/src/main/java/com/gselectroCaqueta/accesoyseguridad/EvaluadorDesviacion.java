@@ -2,6 +2,7 @@ package com.gselectroCaqueta.accesoyseguridad;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
@@ -9,7 +10,7 @@ import java.util.Locale;
  * Evaluación de desviaciones significativas (Res. CREG 105 007 + analítica EBSA) para el medidor 1 (activa).
  *
  * El consumo se evalúa normalizado al período de facturación: consumo * (30 * periodicidad) / días transcurridos,
- * donde los días son periodos completos de 24 horas entre la lectura anterior y la actual y la periodicidad son
+ * donde los días son días de calendario entre la fecha de la lectura anterior y la actual (la hora no cuenta) y la periodicidad son
  * los meses del ciclo (1 mensual, 3 trimestral). Las bandas de lm_suscriptor_dsvcion vienen en esa misma escala
  * (en rutas trimestrales equivalen a 3 meses). El consumo que se factura cuando la decisión es REAL sigue siendo
  * el consumo medido, sin normalizar.
@@ -22,9 +23,8 @@ public final class EvaluadorDesviacion {
     /** Días por mes de periodicidad por encima de los cuales la fecha anterior se considera no confiable (p. ej. fecha por defecto). */
     public static final int DIAS_MAXIMOS_POR_MES = 100;
     private static final long MS_DIA = 24L * 60 * 60 * 1000;
-    private static final String[] FORMATOS_FECHA = {"dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm", "dd/MM/yyyy"};
-    /** Hora que se asume cuando la fecha de la lectura anterior no la trae. */
-    private static final long MEDIODIA_MS = 12L * 60 * 60 * 1000;
+    private static final String[] FORMATOS_FECHA = {"dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm", "dd/MM/yyyy",
+            "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd"};
 
     public enum Decision {
         /** Cuenta estacionaria o nueva: se liquida por diferencia (paso 2/3 → 8). */
@@ -87,30 +87,35 @@ public final class EvaluadorDesviacion {
     }
 
     /**
-     * Periodos completos de 24 h entre la lectura anterior y la actual. Si la fecha anterior no trae hora se asumen
-     * las 12:00:00. Devuelve los días base del período (30 * periodicidad, equivale a no normalizar) si la fecha
-     * no es válida, si el resultado no es positivo o si supera {@link #DIAS_MAXIMOS_POR_MES} por mes del período.
+     * Días de calendario entre la fecha de la lectura anterior y la actual: solo cuenta la fecha, no la hora
+     * (del 18/09 a cualquier hora al 14/10 a cualquier hora son 26 días). Devuelve los días base del período
+     * (30 * periodicidad, equivale a no normalizar) si la fecha anterior no es válida (vacía o en ceros), si el
+     * resultado no es positivo o si supera {@link #DIAS_MAXIMOS_POR_MES} por mes del período.
      */
     public static int diasTranscurridos(String fechaLecturaAnterior, Date fechaLecturaActual, int periodicidadMeses) {
         int meses = periodicidadValida(periodicidadMeses);
         int diasBase = DIAS_BASE * meses;
-        if (fechaLecturaAnterior == null || fechaLecturaActual == null) {
+        Date anterior = parsearFecha(fechaLecturaAnterior);
+        if (anterior == null || fechaLecturaActual == null) {
             return diasBase;
         }
-        String texto = fechaLecturaAnterior.trim();
-        for (String formato : FORMATOS_FECHA) {
-            SimpleDateFormat sdf = new SimpleDateFormat(formato, Locale.ROOT);
-            sdf.setLenient(false);
-            try {
-                Date anterior = sdf.parse(texto);
-                long inicio = formato.length() == 10 ? anterior.getTime() + MEDIODIA_MS : anterior.getTime();
-                long dias = (fechaLecturaActual.getTime() - inicio) / MS_DIA;
-                return dias > 0 && dias <= (long) DIAS_MAXIMOS_POR_MES * meses ? (int) dias : diasBase;
-            } catch (ParseException ignored) {
-                // siguiente formato
-            }
-        }
-        return diasBase;
+        long dias = diasEntreFechas(anterior, fechaLecturaActual);
+        return dias > 0 && dias <= (long) DIAS_MAXIMOS_POR_MES * meses ? (int) dias : diasBase;
+    }
+
+    /** Días de calendario de una fecha a otra, sin tener en cuenta la hora. */
+    static long diasEntreFechas(Date desde, Date hasta) {
+        return Math.round((inicioDelDia(hasta) - inicioDelDia(desde)) / (double) MS_DIA);
+    }
+
+    private static long inicioDelDia(Date fecha) {
+        Calendar c = Calendar.getInstance();
+        c.setTime(fecha);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
     }
 
     /** Ruta mensual. */
@@ -130,9 +135,9 @@ public final class EvaluadorDesviacion {
     }
 
     /**
-     * Parsea una fecha en los formatos aceptados ({@code dd/MM/yyyy} con u sin hora). Devuelve {@code null}
-     * si el texto viene vacío o no es una fecha válida. Si no trae hora se asumen las 12:00:00, igual que
-     * la fecha de la lectura anterior, para que los días salgan en periodos completos de 24 h.
+     * Parsea una fecha en los formatos aceptados ({@code dd/MM/yyyy} o {@code yyyy-MM-dd}, con o sin hora).
+     * Devuelve {@code null} si el texto viene vacío, en ceros o no es una fecha válida. La hora no se usa para
+     * contar los días.
      */
     public static Date parsearFecha(String texto) {
         if (texto == null) {
@@ -146,8 +151,7 @@ public final class EvaluadorDesviacion {
             SimpleDateFormat sdf = new SimpleDateFormat(formato, Locale.ROOT);
             sdf.setLenient(false);
             try {
-                Date fecha = sdf.parse(t);
-                return formato.length() == 10 ? new Date(fecha.getTime() + MEDIODIA_MS) : fecha;
+                return sdf.parse(t);
             } catch (ParseException ignored) {
                 // siguiente formato
             }
