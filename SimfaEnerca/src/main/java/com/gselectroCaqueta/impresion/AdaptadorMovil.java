@@ -1,5 +1,6 @@
 package com.gselectroCaqueta.impresion;
 
+import com.gselectroCaqueta.accesoyseguridad.MetasConsumo;
 import com.gselectroCaqueta.accesoyseguridad.VariablesGlobales;
 import com.gselectroCaqueta.tablas.TablaClienteSalida;
 import com.gselectroCaqueta.tablas.TablaCobrosRealizados;
@@ -508,10 +509,28 @@ public final class AdaptadorMovil {
 
     /** Metas de consumo: la meta del mes (CLIENTE.TXT) y lo que dejo la liquidacion en CLIENTE.SDA. */
     private void leerMetas(DatosFactura d) {
-        d.metaMes = Formatos.redondear(Formatos.numero(cliente.getTablaEntradaClientes_METAMES()));
+        if (MetasConsumo.esAhorrarPaga(cliente.getTablaEntradaClientes_APLICAMETA())) {
+            // Ahorrar Paga: Metames trae la fecha de inicio del cobro (AAAAMMDD), no kWh. La meta es la que
+            // calcula la liquidacion: MetaDiaria x dias desde la lectura anterior hasta la de esta factura.
+            d.metaMes = MetasConsumo.metaAhorrarPaga(cliente.getTablaEntradaClientes_METADIARIA(),
+                    cliente.getTablaEntradaClientes_META30(), diasDesdeLecturaAnterior(d));
+        } else {
+            d.metaMes = Formatos.redondear(Formatos.numero(cliente.getTablaEntradaClientes_METAMES()));
+        }
         d.kwhAhorro = Formatos.redondear(Formatos.numero(clienteSalida.gettablaClienteSalida_CONSUMOAHORRO()));
         d.kwhExcedente = Formatos.redondear(Formatos.numero(clienteSalida.gettablaClienteSalida_CONSUMOEXCEDENTE()));
         d.valorExceso = Formatos.redondear(Formatos.numero(clienteSalida.gettablaClienteSalida_VALORCONSUMOADICIONAL()));
+    }
+
+    /**
+     * Dias de calendario de la lectura anterior a la de esta factura (hoy si aun no hay fecha de lectura),
+     * con el mismo rango que la liquidacion (1 a 399); fuera de el, 0 y la meta toma 30.
+     */
+    private static int diasDesdeLecturaAnterior(DatosFactura d) {
+        String hasta = Formatos.esVacio(d.fechaLecturaTomada)
+                ? new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()) : d.fechaLecturaTomada;
+        int dias = Formatos.diasEntre(d.fechaLecturaAnterior, hasta);
+        return dias > 0 && dias < 400 ? dias : 0;
     }
 
     private static int entero(String s) {

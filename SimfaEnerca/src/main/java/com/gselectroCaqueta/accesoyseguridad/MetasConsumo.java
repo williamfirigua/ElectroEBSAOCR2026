@@ -95,11 +95,8 @@ public final class MetasConsumo {
         if (causa.equals("0")) causa = "";
         if (!causa.isEmpty() || consumo <= 0) return NINGUNA;
 
-        int dias = diasEntreLecturas > 0 ? diasEntreLecturas : 30;
-        dias = Math.max(dias, entero(diasMinimos));
-
-        java.math.BigDecimal meta = decimal(metaDiaria).multiply(java.math.BigDecimal.valueOf(dias))
-                .setScale(0, java.math.RoundingMode.HALF_UP);
+        int dias = diasMetaAhorrarPaga(diasMinimos, diasEntreLecturas);
+        java.math.BigDecimal meta = java.math.BigDecimal.valueOf(metaAhorrarPaga(metaDiaria, diasMinimos, diasEntreLecturas));
         java.math.BigDecimal u = decimal(umbral);
         if (u.signum() <= 0) u = new java.math.BigDecimal("1.1");
         java.math.BigDecimal limite = meta.multiply(u).setScale(0, java.math.RoundingMode.HALF_UP);
@@ -111,6 +108,21 @@ public final class MetasConsumo {
         if (pedagogico) cobro = 0;
         return new MetasConsumo(0, (int) excedente, cobro, dias, Math.max(diasEntreLecturas, 0),
                 meta.longValue(), limite.longValue(), pedagogico);
+    }
+
+    /** Dias con que se calcula la meta de Ahorrar Paga: max(dias entre lecturas o 30 si no se saben, Meta30). */
+    public static int diasMetaAhorrarPaga(String diasMinimos, int diasEntreLecturas) {
+        int dias = diasEntreLecturas > 0 ? diasEntreLecturas : 30;
+        return Math.max(dias, entero(diasMinimos));
+    }
+
+    /**
+     * Meta de Ahorrar Paga en kWh: round(MetaDiaria x dias). La misma que usa la liquidacion; la factura la
+     * imprime como "Meta de Consumo Mensual" (Metames en estas cuentas es la fecha de inicio del cobro, no kWh).
+     */
+    public static long metaAhorrarPaga(String metaDiaria, String diasMinimos, int diasEntreLecturas) {
+        return decimal(metaDiaria).multiply(java.math.BigDecimal.valueOf(diasMetaAhorrarPaga(diasMinimos, diasEntreLecturas)))
+                .setScale(0, java.math.RoundingMode.HALF_UP).longValue();
     }
 
     private static java.math.BigDecimal decimal(String s) {
