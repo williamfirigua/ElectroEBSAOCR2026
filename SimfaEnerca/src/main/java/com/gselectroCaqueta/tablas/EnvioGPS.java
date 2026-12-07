@@ -14,7 +14,9 @@ import java.util.Map;
 import static com.gselectroCaqueta.tablas.UtilPlanos.LATIN1;
 
 /// <summary>
-/// ENVIOSGPRS.SDA / CopiaRespaldoLecturas.sda - registro fijo de 583 bytes, solo se AGREGAN lineas.
+/// ENVIOSGPRS.SDA / CopiaRespaldoLecturas.sda - registro fijo de 587 bytes, solo se AGREGAN lineas.
+/// - 2026-12: al final va DIASFACTURADOS (3, dias del periodo de la cuenta). Las lineas de 583 se
+///   convierten solas al abrir el archivo (DIASFACTURADOS en blanco); el servidor acepta los tres formatos.
 /// - 2026-10: MARCALEIDO (version de la app) pasa de 12 a 15 posiciones para llevar la version completa
 ///   ("Ver0.0.1-261013"). Los archivos con el formato anterior (580) se convierten solos al abrirlos
 ///   por primera vez (ver migrarFormatoAnterior); el servidor acepta los dos formatos.
@@ -28,7 +30,10 @@ import static com.gselectroCaqueta.tablas.UtilPlanos.LATIN1;
 public class EnvioGPS {
 
     private static final String TAG = "ENVIOGPRS";
-    static final int LONGITUD_REGISTRO = 583; // 581 de datos + CRLF (580 antes de ampliar MARCALEIDO)
+    static final int LONGITUD_REGISTRO = 587; // 585 de datos + CRLF (583 antes de DIASFACTURADOS, 580 antes de ampliar MARCALEIDO)
+    static final int ANCHO_DIASFACTURADOS = 3;
+    /** Formato de 583: 581 de datos; se le agrega DIASFACTURADOS en blanco y su separador al final. */
+    private static final int LARGO_DATOS_SIN_DIAS = 581;
     static final int ANCHO_MARCALEIDO = 15;
     /** Formato anterior: 578 de datos; MARCALEIDO de 12 en 528, se insertan 3 espacios en 540. */
     private static final int LARGO_DATOS_ANTERIOR = 578;
@@ -110,6 +115,7 @@ public class EnvioGPS {
     String EnvioGPS_IDREGISTRO;
     String EnvioGPS_NROCONTADORDB;
     String EnvioGPS_ValorFacturadoAseo;
+    String EnvioGPS_DiasFacturados;   // dias del periodo de la cuenta (CLIENTE.SDA); en blanco si no se conocen
 
     String EnvioGPS_CRNL;
     BufferedReader fin;                                         // sin uso, se conserva por compatibilidad
@@ -633,6 +639,14 @@ public class EnvioGPS {
         this.EnvioGPS_ValorFacturadoAseo = valorFacturadoAseo;
     }
 
+    public String getEnvioGPS_DIASFACTURADOS() {
+        return EnvioGPS_DiasFacturados;
+    }
+
+    public void setEnvioGPS_DIASFACTURADOS(String diasFacturados) {
+        this.EnvioGPS_DiasFacturados = diasFacturados;
+    }
+
 
 
     // ------------------------------------------------------------------ apertura / cierre
@@ -661,27 +675,23 @@ public class EnvioGPS {
     }
 
     /**
-     * Convierte un archivo con lineas de 580 (MARCALEIDO de 12) al formato de 583: inserta 3 espacios al
-     * final de MARCALEIDO en cada linea vieja. Las lineas ya nuevas quedan igual (un archivo puede tener
-     * de las dos si se agrego despues de actualizar la app). Escribe a un temporal y lo cambia por el
-     * original solo si todo salio bien; ante cualquier error deja el archivo como estaba y lo registra.
-     * Se llama una vez por archivo y proceso, dentro del candado y antes de abrirlo, asi que ningun otro
-     * objeto lo tiene abierto en ese momento.
+     * Convierte las lineas de formatos anteriores al de 587, una por una (un archivo puede tener de varios si
+     * se agrego despues de actualizar la app):
+     *   - 580 (578 de datos, MARCALEIDO de 12): 3 espacios al final de MARCALEIDO y luego como la de 583.
+     *   - 583 (581 de datos): DIASFACTURADOS en blanco y su separador al final.
+     * Las lineas ya nuevas quedan igual. Escribe a un temporal y lo cambia por el original solo si todo salio
+     * bien; ante cualquier error deja el archivo como estaba y lo registra. Se llama una vez por archivo y
+     * proceso, dentro del candado y antes de abrirlo, asi que ningun otro objeto lo tiene abierto en ese momento.
      */
     static void migrarFormatoAnterior(java.io.File f) {
         if (!f.exists() || f.length() == 0) return;
         try {
             byte[] todo = java.nio.file.Files.readAllBytes(f.toPath());
-            if (todo.length % LONGITUD_REGISTRO == 0 && todo.length >= LONGITUD_REGISTRO
-                    && todo[LONGITUD_REGISTRO - 2] == '\r' && todo[LONGITUD_REGISTRO - 1] == '\n'
-                    && todo[todo.length - 2] == '\r' && todo[todo.length - 1] == '\n') {
-                boolean viejo = false;
-                for (int i = LARGO_DATOS_ANTERIOR; i + 1 < todo.length; i += LONGITUD_REGISTRO) {
-                    if (todo[i] == '\r' && todo[i + 1] == '\n') { viejo = true; break; }
-                }
-                if (!viejo) return; // ya esta en el formato nuevo
-            }
-            java.io.ByteArrayOutputStream salida = new java.io.ByteArrayOutputStream(todo.length + todo.length / 100 + 16);
+            if (todasDelLargoActual(todo)) return;
+            byte[] sinDias = new byte[ANCHO_DIASFACTURADOS + 1];
+            java.util.Arrays.fill(sinDias, (byte) ' ');
+            sinDias[ANCHO_DIASFACTURADOS] = ';';
+            java.io.ByteArrayOutputStream salida = new java.io.ByteArrayOutputStream(todo.length + todo.length / 50 + 16);
             int convertidas = 0, desde = 0;
             while (desde < todo.length) {
                 int fin = desde;
@@ -692,6 +702,11 @@ public class EnvioGPS {
                     salida.write(todo, desde, FIN_MARCALEIDO_ANTERIOR);
                     salida.write(new byte[]{' ', ' ', ' '});
                     salida.write(todo, desde + FIN_MARCALEIDO_ANTERIOR, largo - FIN_MARCALEIDO_ANTERIOR);
+                    salida.write(sinDias);
+                    convertidas++;
+                } else if (conSalto && largo == LARGO_DATOS_SIN_DIAS) {
+                    salida.write(todo, desde, largo);
+                    salida.write(sinDias);
                     convertidas++;
                 } else {
                     salida.write(todo, desde, largo); // nueva, o final incompleto (se reemplaza al agregar)
@@ -707,6 +722,15 @@ public class EnvioGPS {
         } catch (Exception e) {
             UtilPlanos.evento(TAG, "No se pudo actualizar el formato de " + f.getName() + ": " + e.getMessage());
         }
+    }
+
+    /** true si todas las lineas miden LONGITUD_REGISTRO (CRLF justo al final de cada registro). */
+    private static boolean todasDelLargoActual(byte[] todo) {
+        if (todo.length % LONGITUD_REGISTRO != 0) return false;
+        for (int i = LONGITUD_REGISTRO - 2; i + 1 < todo.length; i += LONGITUD_REGISTRO) {
+            if (todo[i] != '\r' || todo[i + 1] != '\n') return false;
+        }
+        return true;
     }
 
     public void Cerrar_EnvioGPS() {
@@ -809,6 +833,7 @@ public class EnvioGPS {
                 + sep + EnvioGPS_IDREGISTRO
                 + sep + EnvioGPS_NROCONTADORDB
                 + sep + EnvioGPS_ValorFacturadoAseo
+                + sep + EnvioGPS_DiasFacturados
                 + sep + EnvioGPS_CRNL;
         if (linea.length() != LONGITUD_REGISTRO) {
             UtilPlanos.evento(TAG, "CADENA DAÑADA ENVIOGPRS (longitud " + linea.length() + "):\r\n" + linea);
@@ -913,6 +938,7 @@ public class EnvioGPS {
         String aseo = EnvioGPS_ValorFacturadoAseo == null ? "" : EnvioGPS_ValorFacturadoAseo.trim();
         if (aseo.length() == 0 || aseo.equalsIgnoreCase("null")) aseo = "0";
         EnvioGPS_ValorFacturadoAseo = fmt("%-10s", aseo);
+        EnvioGPS_DiasFacturados = UtilPlanos.numeroAncho(EnvioGPS_DiasFacturados, ANCHO_DIASFACTURADOS);
         EnvioGPS_CRNL = "\r\n";
     }
 
@@ -986,7 +1012,8 @@ public class EnvioGPS {
             EnvioGPS_IDREGISTRO = new String(b, 557, 10, LATIN1);
             EnvioGPS_NROCONTADORDB = new String(b, 568, 1, LATIN1);
             EnvioGPS_ValorFacturadoAseo = new String(b, 570, 10, LATIN1);
-            EnvioGPS_CRNL = new String(b, 581, 2, LATIN1);
+            EnvioGPS_DiasFacturados = new String(b, 581, ANCHO_DIASFACTURADOS, LATIN1);
+            EnvioGPS_CRNL = new String(b, 585, 2, LATIN1);
             ultimo_EnvioGPS = registro;
         }
     }

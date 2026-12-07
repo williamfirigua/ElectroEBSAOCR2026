@@ -13,15 +13,20 @@ import java.io.RandomAccessFile;
 import static com.gselectroCaqueta.tablas.UtilPlanos.LATIN1;
 
 /// <summary>
-/// S_CLIENT (CLIENTE.SDA de salida) - registro fijo de 294 bytes (TOTALFACTURAASEO y las metas de consumo).
+/// S_CLIENT (CLIENTE.SDA de salida) - registro fijo de 298 bytes (TOTALFACTURAASEO, las metas de consumo y
+/// DIASFACTURADOS). Un archivo con el formato anterior (294) se convierte solo al abrirlo (ver migrarFormatoAnterior).
 /// - Buffer reutilizable + readFully + Latin-1, acceso synchronized.
 /// - Antes de escribir verifica en disco que la posicion sea de la MISMA cuenta.
 /// - lectura_TablaClienteSalidaII (estadistica) sigue leyendo solo CUENTA e INDFACTURACION, sin crear buffers.
 /// </summary>
 public class TablaClienteSalida {
     private static final String TAG = "CLIENTE_SALIDA";
-    // 252 + 11 de TOTALFACTURAASEO + 31 de metas de consumo (ahorro 8, excedente 8, valor adicional 12 y separadores).
-    public static final int LONGITUD_REGISTRO = 252 + 11 + 31;
+    // 252 + 11 de TOTALFACTURAASEO + 31 de metas de consumo (ahorro 8, excedente 8, valor adicional 12 y separadores)
+    // + 4 de DIASFACTURADOS (3 y separador).
+    public static final int LONGITUD_REGISTRO = 252 + 11 + 31 + 4;
+    /** Formato anterior (294): sin DIASFACTURADOS. */
+    static final int LONGITUD_SIN_DIAS = 294;
+    static final int ANCHO_DIASFACTURADOS = 3;
 
     String sep = ";";
     String tablaClienteSalida_ANIO;
@@ -54,6 +59,7 @@ public class TablaClienteSalida {
     String tablaClienteSalida_ConsumoAhorro;         // metas: kWh por debajo de la meta
     String tablaClienteSalida_ConsumoExcedente;      // metas: kWh por encima del 110 %
     String tablaClienteSalida_ValorConsumoAdicional; // metas: valor cobrado por el exceso
+    String tablaClienteSalida_DiasFacturados;        // dias del periodo facturado (de la lectura anterior a la actual)
     String tablaClienteSalida_FIN;
 
     BufferedReader fin;                                         // sin uso, se conserva por compatibilidad
@@ -136,6 +142,8 @@ public class TablaClienteSalida {
     public void settablaClienteSalida_ConsumoExcedente(String v) { this.tablaClienteSalida_ConsumoExcedente = v; }
     public String gettablaClienteSalida_VALORCONSUMOADICIONAL() { return tablaClienteSalida_ValorConsumoAdicional; }
     public void settablaClienteSalida_ValorConsumoAdicional(String v) { this.tablaClienteSalida_ValorConsumoAdicional = v; }
+    public String gettablaClienteSalida_DIASFACTURADOS() { return tablaClienteSalida_DiasFacturados; }
+    public void settablaClienteSalida_DiasFacturados(String v) { this.tablaClienteSalida_DiasFacturados = v; }
     public String gettablaClienteSalida_FIN() { return tablaClienteSalida_FIN; }
     public void settablaClienteSalida_FIN(String v) { this.tablaClienteSalida_FIN = v; }
     public String getArchivo_TablaClienteSalida() { return archivo_TablaClienteSalida; }
@@ -148,6 +156,7 @@ public class TablaClienteSalida {
     public synchronized Boolean abrir_TablaClienteSalida(String nombreArchivo) {
         if (nombreArchivo == null || nombreArchivo.length() == 0) return false;
         cerrarSilencioso();
+        migrarFormatoAnterior(new java.io.File(nombreArchivo));
         try {
             rFile = new RandomAccessFile(nombreArchivo, "rw");
             archivo_TablaClienteSalida = nombreArchivo;
@@ -247,6 +256,7 @@ public class TablaClienteSalida {
         tablaClienteSalida_ConsumoAhorro = new String(b, 261, 8, LATIN1);
         tablaClienteSalida_ConsumoExcedente = new String(b, 270, 8, LATIN1);
         tablaClienteSalida_ValorConsumoAdicional = new String(b, 279, 12, LATIN1);
+        tablaClienteSalida_DiasFacturados = new String(b, 292, ANCHO_DIASFACTURADOS, LATIN1);
         tablaClienteSalida_FIN = "\r\n";
         ultimo_TablaClienteSalida = registro;
     }
@@ -328,7 +338,8 @@ public class TablaClienteSalida {
                 + tablaClienteSalida_consumo2 + sep + tablaClienteSalida_consumo3 + sep + tablaClienteSalida_valor1 + sep + tablaClienteSalida_valor2 + sep + tablaClienteSalida_valor3 + sep
                 + tablaClienteSalida_fechavence + sep + tablaClienteSalida_fechacorte + sep + tablaClienteSalida_nombrefoto + sep + tablaClienteSalida_distanciacalculada + sep
                 + tablaClienteSalida_VALORFACTURADOASEO + sep + tablaClienteSalida_ConsumoAhorro + sep
-                + tablaClienteSalida_ConsumoExcedente + sep + tablaClienteSalida_ValorConsumoAdicional + sep + tablaClienteSalida_FIN;
+                + tablaClienteSalida_ConsumoExcedente + sep + tablaClienteSalida_ValorConsumoAdicional + sep
+                + tablaClienteSalida_DiasFacturados + sep + tablaClienteSalida_FIN;
         if (linea.length() != LONGITUD_REGISTRO) {
             UtilPlanos.evento(TAG, "CADENA DAÑADA CLIENTE (longitud " + linea.length() + ", posicion " + posicion + "):\r\n" + linea);
             return false;
@@ -380,7 +391,59 @@ public class TablaClienteSalida {
         tablaClienteSalida_ConsumoAhorro = String.format("%-8s", tablaClienteSalida_ConsumoAhorro);
         tablaClienteSalida_ConsumoExcedente = String.format("%-8s", tablaClienteSalida_ConsumoExcedente);
         tablaClienteSalida_ValorConsumoAdicional = String.format("%-12s", tablaClienteSalida_ValorConsumoAdicional);
+        tablaClienteSalida_DiasFacturados = UtilPlanos.numeroAncho(tablaClienteSalida_DiasFacturados, ANCHO_DIASFACTURADOS);
         tablaClienteSalida_FIN = "\r\n";
+    }
+
+    // ------------------------------------------------------------------ formato anterior
+
+    /**
+     * CLIENTE.SDA de 294 (ruta generada por un servidor sin DIASFACTURADOS, o cargada antes de actualizar la
+     * app): agrega DIASFACTURADOS en blanco y su separador al final de cada registro, asi la ruta cargada se
+     * sigue trabajando sin volver a descargarla. Solo convierte si el archivo entero es del formato anterior;
+     * escribe a un temporal y lo cambia por el original al final. Ante cualquier error deja el archivo como
+     * estaba (y abrir_TablaClienteSalida lo rechaza por formato, como antes). Lo usa tambien ResumenRuta.
+     */
+    public static synchronized void migrarFormatoAnterior(java.io.File f) {
+        if (f == null || !f.isFile() || f.length() == 0) return;
+        try {
+            long largo = f.length();
+            if (!delFormato(f, largo, LONGITUD_SIN_DIAS) || delFormato(f, largo, LONGITUD_REGISTRO)) return;
+            byte[] todo = java.nio.file.Files.readAllBytes(f.toPath());
+            int n = todo.length / LONGITUD_SIN_DIAS;
+            byte[] salida = new byte[n * LONGITUD_REGISTRO];
+            int datos = LONGITUD_SIN_DIAS - 2;
+            for (int r = 0; r < n; r++) {
+                int de = r * LONGITUD_SIN_DIAS, a = r * LONGITUD_REGISTRO;
+                System.arraycopy(todo, de, salida, a, datos);
+                for (int k = 0; k < ANCHO_DIASFACTURADOS; k++) salida[a + datos + k] = ' ';
+                salida[a + datos + ANCHO_DIASFACTURADOS] = ';';
+                salida[a + LONGITUD_REGISTRO - 2] = '\r';
+                salida[a + LONGITUD_REGISTRO - 1] = '\n';
+            }
+            java.io.File tmp = new java.io.File(f.getPath() + ".migrando");
+            java.nio.file.Files.write(tmp.toPath(), salida);
+            java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            UtilPlanos.evento(TAG, "Formato CLIENTE.SDA actualizado a " + LONGITUD_REGISTRO + ": " + f.getName() + ", " + n + " registros\r\n");
+        } catch (Exception e) {
+            UtilPlanos.evento(TAG, "No se pudo actualizar el formato de " + f.getName() + ": " + e.getMessage() + "\r\n");
+        }
+    }
+
+    /**
+     * true si el archivo es de registros de {@code largo} bytes: multiplo exacto y CR LF al final del primero y
+     * del ultimo (la misma revision que UtilPlanos.errorFormato; corre en cada apertura, debe ser barata).
+     */
+    private static boolean delFormato(java.io.File f, long total, int largo) throws IOException {
+        if (total % largo != 0) return false;
+        try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
+            return terminaEnCrLf(r, largo) && terminaEnCrLf(r, total);
+        }
+    }
+
+    private static boolean terminaEnCrLf(RandomAccessFile r, long fin) throws IOException {
+        r.seek(fin - 2);
+        return r.read() == '\r' && r.read() == '\n';
     }
 
     // ------------------------------------------------------------------ busqueda (por LECTOR, como la original)

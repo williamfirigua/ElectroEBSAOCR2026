@@ -173,6 +173,8 @@ public final class ResumenRuta {
         if (!registro.isFile()) throw new IOException("No existe " + registro.getName() + ": no hay ruta cargada");
         if (!clienteSda.isFile()) throw new IOException("No existe DATOSDESALIDA/" + clienteSda.getName());
         // Plano con otra longitud de registro (p. ej. CLIENTE.SDA de 252): los conteos saldrian cruzados.
+        // El CLIENTE.SDA de 294 (sin DIASFACTURADOS) se convierte primero, como al abrirlo para liquidar.
+        com.gselectroCaqueta.tablas.TablaClienteSalida.migrarFormatoAnterior(clienteSda);
         String formato = UtilPlanos.errorFormato(registro, LONGITUD_REGISTRO);
         if (formato == null) formato = UtilPlanos.errorFormato(clienteSda, LONGITUD_CLIENTE_SDA);
         if (formato != null) throw new IOException(formato);

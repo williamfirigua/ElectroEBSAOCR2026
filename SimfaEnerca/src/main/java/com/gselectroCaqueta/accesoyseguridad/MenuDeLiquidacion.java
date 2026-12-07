@@ -5295,6 +5295,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ejecutarReliquidacionConceptos ;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion + "  Entra a ejecutarReliquidacionConceptos()");
 
+            guardarDiasFacturados();
             aplicarMetasConsumo();
             ejecutarReliquidacionConceptos(variables.pesosenergia);
 
@@ -5982,6 +5983,18 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    /**
+     * Dias facturados de la cuenta: los mismos dias reales que usa Ahorrar Paga (de la fecha de la lectura
+     * anterior a la FECHA_FACTURADA en la automatica, o a hoy en la manual). Quedan en CLIENTE.SDA y de ahi
+     * pasan a cada linea de ENVIOSGPRS y al JSON. En blanco si la fecha anterior no sirve (0). Solo informa:
+     * la liquidacion no los usa.
+     */
+    private void guardarDiasFacturados() {
+        int dias = diasDesdeLecturaAnterior();
+        infoClienteSalida.settablaClienteSalida_DiasFacturados(dias > 0 ? String.valueOf(dias) : "");
+        escribeResumenTiempo(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";dias facturados " + (dias > 0 ? dias : "sin fecha anterior"));
     }
 
     private void aplicarMetasConsumo() {
@@ -11625,6 +11638,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 misenvios.setEnvioGPS_NROCONTADORDB(TipoEnergia);
                 //nuevo campo
                 misenvios.setEnvioGPS_ValorFacturadoASEO("" + infoClienteSalida.gettablaClienteSalida_VALORFACTURADOASEO());
+                misenvios.setEnvioGPS_DIASFACTURADOS(infoClienteSalida.gettablaClienteSalida_DIASFACTURADOS());
                 misenvios.setEnvioGPS_CRNL("\r\n");
 
                 misenvios.archivo_EnvioGPS = variables.directorioactual + "/DATOSDESALIDA/ENVIOSGPRS.SDA";

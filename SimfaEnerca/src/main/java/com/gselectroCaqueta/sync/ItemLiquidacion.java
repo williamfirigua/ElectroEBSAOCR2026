@@ -116,6 +116,7 @@ public final class ItemLiquidacion {
         l.put("numero_medidores", t(e.getEnvioGPS_NMEDIDORES()));
         l.put("numero_registradores", t(e.getEnvioGPS_NREGISTRADORES()));
         l.put("valor_aseo", t(e.getEnvioGPS_VALORFACTURADOASEO()));
+        l.put("dias_facturados", t(e.getEnvioGPS_DIASFACTURADOS())); // vacio si no se conocen
 
         Map<String, Object> gps = new LinkedHashMap<>();
         gps.put("longitud", t(e.getEnvioGPS_LONGITUD()));

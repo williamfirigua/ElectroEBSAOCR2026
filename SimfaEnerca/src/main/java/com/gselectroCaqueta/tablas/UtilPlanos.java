@@ -40,6 +40,19 @@ public final class UtilPlanos {
         return normalizar(a).equals(normalizar(b));
     }
 
+    /**
+     * Entero sin signo alineado a la derecha en {@code ancho} posiciones. Vacio, no numerico o mas largo que el
+     * campo -> espacios (no se conoce): asi la linea nunca cambia de largo y nunca se rechaza por este campo.
+     */
+    static String numeroAncho(String valor, int ancho) {
+        String v = normalizar(valor);
+        boolean valido = v.length() > 0 && v.length() <= ancho;
+        for (int i = 0; valido && i < v.length(); i++) {
+            if (!Character.isDigit(v.charAt(i))) valido = false;
+        }
+        return String.format("%" + ancho + "s", valido ? v : "");
+    }
+
     /** Deja constancia en LOGEVENTOS.LOG (y en logcat). Nunca lanza excepciones. */
     static void evento(String tag, String mensaje) {
         // Un bloqueo es una escritura fuera de lugar: se anota quién la pidió para encontrarla en el flujo.
