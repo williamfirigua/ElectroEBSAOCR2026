@@ -99,7 +99,7 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Indicadores (registros) -->
+    <!-- Indicadores (cuentas) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -118,7 +118,7 @@
 
             <TextView
                 style="@style/ResIndicadorEtiqueta"
-                android:text="Registros" />
+                android:text="Cuentas" />
         </LinearLayout>
 
         <LinearLayout
@@ -188,7 +188,7 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
-    <!-- Filtros (cuentan registros) -->
+    <!-- Filtros (cuentan cuentas) -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

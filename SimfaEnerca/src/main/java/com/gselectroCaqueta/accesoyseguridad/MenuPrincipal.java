@@ -245,12 +245,13 @@ public class MenuPrincipal extends AppCompatActivity {
         if (r.hayRuta()) {
             ResumenRuta s = r.resumen;
             panelAvance.setVisibility(View.VISIBLE);
-            barAvance.setProgress(s.getAvance());
-            txtAvance.setText("Leídos " + s.getClientesProcesados() + " de " + s.getTotalClientes()
-                    + " · Pendientes " + s.getClientesPendientes() + " · Anomalías " + s.getClientesConCausa());
+            // Por cuenta, como el Resumen y la web: leida con cualquiera de sus registradores.
+            barAvance.setProgress(s.getAvanceCuentas());
+            txtAvance.setText("Leídas " + s.getCuentasProcesadas() + " de " + s.getCuentas()
+                    + " · Pendientes " + s.getCuentasPendientes() + " · Anomalías " + s.getCuentasConCausa());
             String ultima = s.getUltimaLectura();
-            txtMenuUltima.setText(s.getAvance() + "% de avance"
-                    + (s.getClientesHoy() > 0 ? " · " + s.getClientesHoy() + " clientes hoy" : "")
+            txtMenuUltima.setText(s.getAvanceCuentas() + "% de avance"
+                    + (s.getClientesHoy() > 0 ? " · " + s.getClientesHoy() + (s.getClientesHoy() == 1 ? " cuenta hoy" : " cuentas hoy") : "")
                     + (ultima.length() >= 12 ? " · última " + ultima.substring(8, 10) + ":" + ultima.substring(10, 12) : "")
                     + (s.getClientesPendientes() == 0 ? " · ruta terminada" : ""));
         } else {

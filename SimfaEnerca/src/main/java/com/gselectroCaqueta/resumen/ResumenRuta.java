@@ -146,6 +146,22 @@ public final class ResumenRuta {
     private int clientesConCausa;
     private int clientesHoy;
 
+    // ------------------------------------------------------------------ por cuenta (índice = cliente, 1..)
+    // Lo que se le muestra al técnico va por CUENTA, como la web (una fila de regis_lecturas por cuenta):
+    // una cuenta con activa y reactiva es una sola. Está leída si tiene algún registrador procesado (la web
+    // la marca leída con la primera lectura que llega) y su crítica es la del primer registrador procesado.
+    // Los contadores por registrador siguen igual: la liquidación los usa (CargaResumen.publicarGlobales).
+    private int[] primerRegistroCliente = new int[0];   // posición 1..registros; 0 = sin registradores
+    private int[] registrosCliente = new int[0];
+    private int[] registroCriticaCliente = new int[0];  // primer registrador procesado; 0 = cuenta pendiente
+    private int[] registroCausaCliente = new int[0];    // primer registrador con causa; 0 = sin causa
+    private int cuentas;
+    private int cuentasProcesadas;
+    private int cuentasConComentario;
+    private int cuentasConInforme;
+    private final int[] porCriticaCuenta = new int[Critica.values().length];
+    private int primerRegistroCuentaPendiente;
+
     private int primerRegistroPendiente;
     private int primerClientePendiente;
 
@@ -266,6 +282,8 @@ public final class ResumenRuta {
         Map<String, java.util.BitSet> clientesPorCausa = new HashMap<>();
         java.util.BitSet clientesCausa = new java.util.BitSet();
         java.util.BitSet deHoy = new java.util.BitSet();
+        java.util.BitSet clientesComentario = new java.util.BitSet();
+        java.util.BitSet clientesInforme = new java.util.BitSet();
         byte[] rec = new byte[LONGITUD_REGISTRO];
         String minimo = null, maximo = null;
 
@@ -310,8 +328,15 @@ public final class ResumenRuta {
                         b.set(cliente[i]);
                     }
                 }
-                if (!vacio(rec, R_COMENTARIO, R_COMENTARIO_L)) registrosConComentario++;
-                if (!vacio(rec, R_INFORME, R_INFORME_L)) registrosConInforme++;
+                if (!vacio(rec, R_COMENTARIO, R_COMENTARIO_L)) {
+                    registrosConComentario++;
+                    // Por cuenta, como la web: "000" no es una observación.
+                    if (cliente[i] > 0 && !soloCeros(rec, R_COMENTARIO, R_COMENTARIO_L)) clientesComentario.set(cliente[i]);
+                }
+                if (!vacio(rec, R_INFORME, R_INFORME_L)) {
+                    registrosConInforme++;
+                    if (cliente[i] > 0) clientesInforme.set(cliente[i]);
+                }
 
                 String fecha = texto(rec, R_FECHA, R_FECHA_L);
                 String hora = texto(rec, R_HORA, R_HORA_L);
@@ -331,6 +356,9 @@ public final class ResumenRuta {
 
         clientesConCausa = clientesCausa.cardinality();
         clientesHoy = deHoy.cardinality();
+        cuentasConComentario = clientesComentario.cardinality();
+        cuentasConInforme = clientesInforme.cardinality();
+        contarPorCuenta();
         primeraLectura = minimo == null ? "" : minimo;
         ultimaLectura = maximo == null ? "" : maximo;
 
@@ -363,6 +391,132 @@ public final class ResumenRuta {
         Collections.sort(lista, (a, b) -> a.clientes != b.clientes ? b.clientes - a.clientes
                 : a.cantidad != b.cantidad ? b.cantidad - a.cantidad : compararCodigo(a.codigo, b.codigo));
         causas = Collections.unmodifiableList(lista);
+    }
+
+    private void contarPorCuenta() {
+        int nc = Math.max(totalClientes, indicador.length);
+        for (int i = 0; i < registros; i++) nc = Math.max(nc, cliente[i]);
+        primerRegistroCliente = new int[nc + 1];
+        registrosCliente = new int[nc + 1];
+        registroCriticaCliente = new int[nc + 1];
+        registroCausaCliente = new int[nc + 1];
+        for (int i = 0; i < registros; i++) {
+            int c = cliente[i];
+            if (c <= 0) continue;
+            int pos = i + 1;
+            if (primerRegistroCliente[c] == 0) primerRegistroCliente[c] = pos;
+            registrosCliente[c]++;
+            if (!pendiente[i] && registroCriticaCliente[c] == 0) registroCriticaCliente[c] = pos;
+            if (causa[i] != null && registroCausaCliente[c] == 0) registroCausaCliente[c] = pos;
+        }
+        for (int c = 1; c <= nc; c++) {
+            if (primerRegistroCliente[c] == 0) continue; // sin registradores: no es una cuenta de la ruta
+            cuentas++;
+            if (registroCriticaCliente[c] > 0) {
+                cuentasProcesadas++;
+                porCriticaCuenta[criticaDe(registroCriticaCliente[c]).ordinal()]++;
+            } else {
+                porCriticaCuenta[Critica.PENDIENTE.ordinal()]++;
+                if (primerRegistroCuentaPendiente == 0) primerRegistroCuentaPendiente = primerRegistroCliente[c];
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ consultas por cuenta
+
+    /**
+     * Una posición por cuenta que cumple el filtro, en orden de ruta: la de su primer registrador (en
+     * ANOMALIAS, la del primer registrador con la causa). La búsqueda mira todos sus registradores.
+     */
+    public int[] filtrarCuentas(Filtro filtro, String soloCausa, String texto) {
+        String q = texto == null ? "" : texto.trim().toUpperCase(Locale.ROOT);
+        if (!q.isEmpty() && soloDigitos(q)) q = sinCeros(q);
+        int[] r = new int[cuentas];
+        int k = 0;
+        for (int c = 1; c < primerRegistroCliente.length; c++) {
+            int p = primerRegistroCliente[c];
+            if (p == 0) continue;
+            int mostrar = p;
+            switch (filtro) {
+                case PROCESADAS:
+                    if (registroCriticaCliente[c] == 0) continue;
+                    break;
+                case PENDIENTES:
+                    if (registroCriticaCliente[c] != 0) continue;
+                    break;
+                case ANOMALIAS:
+                    mostrar = registroConCausa(c, soloCausa);
+                    if (mostrar == 0) continue;
+                    break;
+                default:
+                    break;
+            }
+            if (!q.isEmpty() && !coincide(c, q)) continue;
+            r[k++] = mostrar;
+        }
+        int[] exacto = new int[k];
+        System.arraycopy(r, 0, exacto, 0, k);
+        return exacto;
+    }
+
+    public int contarCuentas(Filtro filtro) {
+        switch (filtro) {
+            case PROCESADAS: return cuentasProcesadas;
+            case PENDIENTES: return cuentas - cuentasProcesadas;
+            case ANOMALIAS: return clientesConCausa;
+            default: return cuentas;
+        }
+    }
+
+    /** Estado de la cuenta del registrador: la crítica de su primer registrador procesado, o Pendiente. */
+    public Critica criticaCuentaDe(int posicion) {
+        int c = cliente[posicion - 1];
+        if (c <= 0 || c >= registroCriticaCliente.length) return criticaDe(posicion);
+        return registroCriticaCliente[c] == 0 ? Critica.PENDIENTE : criticaDe(registroCriticaCliente[c]);
+    }
+
+    /** Causa de la cuenta del registrador (la del primer registrador que tenga una) o null. */
+    public String causaCuentaDe(int posicion) {
+        int c = cliente[posicion - 1];
+        if (c <= 0 || c >= registroCausaCliente.length) return causaDe(posicion);
+        return registroCausaCliente[c] == 0 ? null : causa[registroCausaCliente[c] - 1];
+    }
+
+    /** Cuántos registradores tiene la cuenta del registrador (activa, reactiva...). */
+    public int registradoresDe(int posicion) {
+        int c = cliente[posicion - 1];
+        return c <= 0 || c >= registrosCliente.length ? 1 : registrosCliente[c];
+    }
+
+    /** Registradores de la cuenta c: desde el primero, mientras sigan siendo de c (van seguidos). */
+    private int registroConCausa(int c, String soloCausa) {
+        for (int i = primerRegistroCliente[c] - 1; i < registros && cliente[i] == c; i++) {
+            if (causa[i] != null && (soloCausa == null || soloCausa.equals(causa[i]))) return i + 1;
+        }
+        return 0;
+    }
+
+    private boolean coincide(int c, String q) {
+        for (int i = primerRegistroCliente[c] - 1; i < registros && cliente[i] == c; i++) {
+            if (cuenta[i].contains(q) || medidor[i].toUpperCase(Locale.ROOT).contains(q)) return true;
+        }
+        return false;
+    }
+
+    public int getCuentas() { return cuentas; }
+    public int getCuentasProcesadas() { return cuentasProcesadas; }
+    public int getCuentasPendientes() { return cuentas - cuentasProcesadas; }
+    /** Cuentas con causa de no lectura en alguno de sus registradores. */
+    public int getCuentasConCausa() { return clientesConCausa; }
+    public int getCuentasConComentario() { return cuentasConComentario; }
+    public int getCuentasConInforme() { return cuentasConInforme; }
+    public int getPorCriticaCuenta(Critica c) { return porCriticaCuenta[c.ordinal()]; }
+    /** Primer registrador de la primera cuenta sin nada procesado (0 = ninguna). */
+    public int getPrimerRegistroCuentaPendiente() { return primerRegistroCuentaPendiente; }
+
+    /** Porcentaje de cuentas con algún registrador procesado (0..100). */
+    public int getAvanceCuentas() {
+        return cuentas <= 0 ? 0 : (int) Math.min(100, (cuentasProcesadas * 100L) / cuentas);
     }
 
     // ------------------------------------------------------------------ consultas
@@ -499,6 +653,14 @@ public final class ResumenRuta {
     private static boolean vacio(byte[] b, int desde, int largo) {
         for (int i = desde; i < desde + largo; i++) {
             if (b[i] != ' ' && b[i] != 0) return false;
+        }
+        return true;
+    }
+
+    /** Solo ceros, espacios o nulos. */
+    private static boolean soloCeros(byte[] b, int desde, int largo) {
+        for (int i = desde; i < desde + largo; i++) {
+            if (b[i] != '0' && b[i] != ' ' && b[i] != 0) return false;
         }
         return true;
     }

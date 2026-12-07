@@ -11684,7 +11684,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                                 infoClienteSalida.gettablaClienteSalida_CONSUMOAHORRO(),
                                 infoClienteSalida.gettablaClienteSalida_CONSUMOEXCEDENTE(),
                                 infoClienteSalida.gettablaClienteSalida_VALORCONSUMOADICIONAL(),
-                                diasCicloAhorrarPaga));
+                                diasCicloAhorrarPaga),
+                                infoRegistroSalida.gettablaRegistroSalida_INFORME()); // solo por JSON: no esta en ENVIOGPRS
 
                         misenvios.Cerrar_EnvioGPS();
                         //crea la copia de seguridad del archivo de lecturas

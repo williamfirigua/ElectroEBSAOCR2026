@@ -43,6 +43,14 @@ public final class ColectorLiquidacion {
 
     /** Igual, con las metas de consumo de la cuenta (objeto metas del JSON: ahorro, exceso y valor). */
     public void agregar(EnvioGPS e, Map<String, Object> calidadGps, Map<String, Object> metas) {
+        agregar(e, calidadGps, metas, null);
+    }
+
+    /**
+     * Igual, con el informe del técnico (INFORME de REGISTRO.SDA, 30 caracteres). No está en la línea de
+     * ENVIOGPRS: va solo en el JSON, y vacío no se manda.
+     */
+    public void agregar(EnvioGPS e, Map<String, Object> calidadGps, Map<String, Object> metas, String informe) {
         if (texto(e.getEnvioGPS_IDCONTADOR()).isEmpty()) return;
         if (lecturas.isEmpty()) {
             primerConcepto = entero(e.getEnvioGPS_PRIMERCONCEPTO());
@@ -51,6 +59,8 @@ public final class ColectorLiquidacion {
         }
         Map<String, Object> l = ItemLiquidacion.lectura(e, calidadGps);
         if (metas != null && !metas.isEmpty()) l.put("metas", metas);
+        String inf = texto(informe);
+        if (!inf.isEmpty()) l.put("informe", inf);
         lecturas.add(l);
     }
 

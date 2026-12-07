@@ -264,33 +264,36 @@ public class ResumenEstadistico extends Activity {
         }
     }
 
-    /** Todo en una sola unidad: REGISTROS (registradores), igual que los filtros y la lista. */
+    /**
+     * Todo en una sola unidad: CUENTAS, igual que la web y la pantalla de inicio (una cuenta con activa y
+     * reactiva es una). Los filtros y la lista también van por cuenta.
+     */
     private void pintarIndicadores() {
-        txtTotal.setText(String.valueOf(resumen.getRegistros()));
-        txtLeidos.setText(String.valueOf(resumen.getRegistrosProcesados()));
-        txtPendientes.setText(String.valueOf(resumen.getRegistrosPendientes()));
-        txtAnomalias.setText(String.valueOf(resumen.getRegistrosConCausa()));
-        barAvance.setProgress(resumen.getAvanceRegistros());
+        txtTotal.setText(String.valueOf(resumen.getCuentas()));
+        txtLeidos.setText(String.valueOf(resumen.getCuentasProcesadas()));
+        txtPendientes.setText(String.valueOf(resumen.getCuentasPendientes()));
+        txtAnomalias.setText(String.valueOf(resumen.getCuentasConCausa()));
+        barAvance.setProgress(resumen.getAvanceCuentas());
 
         StringBuilder b = new StringBuilder();
-        b.append(resumen.getAvanceRegistros()).append("% de los registros");
-        if (resumen.getProcesadosHoy() > 0) b.append(" · ").append(resumen.getProcesadosHoy()).append(" hoy");
+        b.append(resumen.getAvanceCuentas()).append("% de las cuentas");
+        if (resumen.getClientesHoy() > 0) b.append(" · ").append(resumen.getClientesHoy()).append(" hoy");
         if (!resumen.getUltimaLectura().isEmpty()) b.append(" · última ").append(hora(resumen.getUltimaLectura()));
         txtAvance.setText(b);
 
-        optTodas.setText("Todas " + resumen.contar(ResumenRuta.Filtro.TODAS));
-        optProcesadas.setText("Procesadas " + resumen.contar(ResumenRuta.Filtro.PROCESADAS));
-        optPendientes.setText("Pendientes " + resumen.contar(ResumenRuta.Filtro.PENDIENTES));
-        optAnomalias.setText("Anomalías " + resumen.contar(ResumenRuta.Filtro.ANOMALIAS));
+        optTodas.setText("Todas " + resumen.contarCuentas(ResumenRuta.Filtro.TODAS));
+        optProcesadas.setText("Procesadas " + resumen.contarCuentas(ResumenRuta.Filtro.PROCESADAS));
+        optPendientes.setText("Pendientes " + resumen.contarCuentas(ResumenRuta.Filtro.PENDIENTES));
+        optAnomalias.setText("Anomalías " + resumen.contarCuentas(ResumenRuta.Filtro.ANOMALIAS));
     }
 
     private void prepararCausas() {
         causasSpinner.clear();
         causasSpinner.addAll(resumen.getCausas());
         List<String> items = new ArrayList<>(causasSpinner.size() + 1);
-        items.add("Todas las causas (" + registros(resumen.getRegistrosConCausa()) + ")");
+        items.add("Todas las causas (" + cuentas(resumen.getCuentasConCausa()) + ")");
         for (ResumenRuta.ConteoCausa c : causasSpinner) {
-            items.add(c.codigo + (c.descripcion.isEmpty() ? "" : " - " + c.descripcion) + " (" + registros(c.cantidad) + ")");
+            items.add(c.codigo + (c.descripcion.isEmpty() ? "" : " - " + c.descripcion) + " (" + cuentas(c.clientes) + ")");
         }
         ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, items);
         a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -299,14 +302,14 @@ public class ResumenEstadistico extends Activity {
 
     private void aplicarFiltro() {
         if (resumen == null) return;
-        visibles = resumen.filtrar(filtro, filtro == ResumenRuta.Filtro.ANOMALIAS ? causaElegida : null,
+        visibles = resumen.filtrarCuentas(filtro, filtro == ResumenRuta.Filtro.ANOMALIAS ? causaElegida : null,
                 txtBuscar.getText().toString());
 
         // Solo se muestran MAX_FILAS. En "Todas" sin búsqueda la ventana arranca en el anterior al primer
         // pendiente (antes la lista se desplazaba allí); en los demás casos, desde el principio.
         inicio = 0;
         if (filtro == ResumenRuta.Filtro.TODAS && txtBuscar.getText().length() == 0) {
-            int i = indiceDe(resumen.getPrimerRegistroPendiente());
+            int i = indiceDe(resumen.getPrimerRegistroCuentaPendiente());
             if (i > 0) inicio = Math.max(0, Math.min(i - 1, visibles.length - MAX_FILAS));
         }
         adaptador.notifyDataSetChanged();
@@ -322,10 +325,10 @@ public class ResumenEstadistico extends Activity {
 
         int mostradas = adaptador.getCount();
         txtConteoLista.setText(mostradas < visibles.length
-                ? "Mostrando " + mostradas + " de " + registros(visibles.length) + " · busque la cuenta para ver otra"
-                : registros(visibles.length));
+                ? "Mostrando " + mostradas + " de " + cuentas(visibles.length) + " · busque la cuenta para ver otra"
+                : cuentas(visibles.length));
         if (visibles.length == 0) {
-            txtVacio.setText(txtBuscar.getText().length() > 0 ? "Sin coincidencias" : "No hay registros en este filtro");
+            txtVacio.setText(txtBuscar.getText().length() > 0 ? "Sin coincidencias" : "No hay cuentas en este filtro");
             txtVacio.setVisibility(View.VISIBLE);
         } else {
             txtVacio.setVisibility(View.GONE);
@@ -457,18 +460,20 @@ public class ResumenEstadistico extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(cont, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        seccion(cont, "Registros");
-        fila(cont, "Total", resumen.getRegistros());
-        filaColor(cont, "Procesados", resumen.getRegistrosProcesados() + " (" + resumen.getAvanceRegistros() + "%)", 0xFF0B7A33);
-        fila(cont, "Pendientes", resumen.getRegistrosPendientes());
-        fila(cont, "Con anomalía", resumen.getRegistrosConCausa());
-        fila(cont, "Con observación", resumen.getRegistrosConComentario());
-        fila(cont, "Con informe", resumen.getRegistrosConInforme());
+        seccion(cont, "Cuentas");
+        fila(cont, "Total", resumen.getCuentas());
+        filaColor(cont, "Procesadas", resumen.getCuentasProcesadas() + " (" + resumen.getAvanceCuentas() + "%)", 0xFF0B7A33);
+        fila(cont, "Pendientes", resumen.getCuentasPendientes());
+        fila(cont, "Con anomalía", resumen.getCuentasConCausa());
+        fila(cont, "Con observación", resumen.getCuentasConComentario());
+        fila(cont, "Con informe", resumen.getCuentasConInforme());
+        int dobles = resumen.getRegistros() - resumen.getCuentas();
+        if (dobles > 0) nota(cont, resumen.getRegistros() + " registradores: " + dobles + (dobles == 1 ? " es reactiva o tercer registrador de una cuenta." : " son reactiva o tercer registrador de una cuenta."));
 
         seccion(cont, "Crítica de la lectura");
         for (ResumenRuta.Critica c : ResumenRuta.Critica.values()) {
             if (c == ResumenRuta.Critica.PENDIENTE) continue;
-            int n = resumen.getPorCritica(c);
+            int n = resumen.getPorCriticaCuenta(c);
             if (n > 0 || c == ResumenRuta.Critica.NORMAL) filaColor(cont, c.etiqueta, String.valueOf(n), colorDe(c));
         }
 
@@ -476,10 +481,10 @@ public class ResumenEstadistico extends Activity {
         if (resumen.getCausas().isEmpty()) {
             nota(cont, "Sin anomalías registradas.");
         } else {
-            nota(cont, "Toque una causa para ver sus registros.");
+            nota(cont, "Toque una causa para ver sus cuentas.");
             for (final ResumenRuta.ConteoCausa c : resumen.getCausas()) {
                 View v = filaColor(cont, c.codigo + (c.descripcion.isEmpty() ? "" : " · " + c.descripcion),
-                        String.valueOf(c.cantidad), C_AVISO);
+                        String.valueOf(c.clientes), C_AVISO);
                 v.setBackgroundResource(R.drawable.bg_res_seleccionable);
                 v.setOnClickListener(x -> {
                     if (dlg[0] != null) dlg[0].dismiss();
@@ -492,7 +497,7 @@ public class ResumenEstadistico extends Activity {
         seccion(cont, "Tiempos");
         fila(cont, "Primera lectura", fechaHora(resumen.getPrimeraLectura()));
         fila(cont, "Última lectura", fechaHora(resumen.getUltimaLectura()));
-        fila(cont, "Registros hoy", resumen.getProcesadosHoy());
+        fila(cont, "Cuentas hoy", resumen.getClientesHoy());
 
         seccion(cont, "Respaldo");
         nota(cont, com.gselectroCaqueta.sync.RespaldoSd.estado(this));
@@ -590,9 +595,9 @@ public class ResumenEstadistico extends Activity {
         return f;
     }
 
-    /** "1 registro" / "N registros". */
-    private static String registros(int n) {
-        return n + (n == 1 ? " registro" : " registros");
+    /** "1 cuenta" / "N cuentas". */
+    private static String cuentas(int n) {
+        return n + (n == 1 ? " cuenta" : " cuentas");
     }
 
     // ------------------------------------------------------------------ lista
@@ -656,7 +661,7 @@ public class ResumenEstadistico extends Activity {
         }
 
         void pintar(int posicion) {
-            ResumenRuta.Critica c = resumen.criticaDe(posicion);
+            ResumenRuta.Critica c = resumen.criticaCuentaDe(posicion);
             int color = colorDe(c);
             franja.setBackgroundColor(color);
             int res = iconoDe(c);
@@ -686,9 +691,10 @@ public class ResumenEstadistico extends Activity {
             lectura.setText(c == ResumenRuta.Critica.PENDIENTE || f.lectura.isEmpty() ? "" : "Lect. " + f.lectura);
             nombre.setText(f.nombre.isEmpty() ? "(sin nombre)" : f.nombre);
             direccion.setText(f.ruta.isEmpty() ? f.direccion : f.direccion + " · Ruta " + f.ruta);
-            medidor.setText("Medidor " + f.medidor + "  ·  #" + posicion);
+            int regs = resumen.registradoresDe(posicion);
+            medidor.setText("Medidor " + f.medidor + "  ·  #" + posicion + (regs > 1 ? "  ·  " + regs + " registradores" : ""));
 
-            String cod = resumen.causaDe(posicion);
+            String cod = resumen.causaCuentaDe(posicion);
             if (cod != null) {
                 String d = descripciones.get(cod);
                 causa.setText("Causa " + cod + (d == null || d.isEmpty() ? "" : " · " + d));
