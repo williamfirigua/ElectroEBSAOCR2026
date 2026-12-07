@@ -169,11 +169,17 @@ public final class Formatos {
         return m >= 1 && m <= 12 ? MESES[m - 1] : "???";
     }
 
-    /** Devuelve {año, mes, día} o null si no reconoce el formato. */
+    /**
+     * Devuelve {año, mes, día} o null si no reconoce el formato. Primero FechaLimpia (cualquier formato, hora
+     * cortada, día o mes sin cero, mes en letras); si no trae una fecha válida, la lectura de antes, para que
+     * las fechas en ceros se sigan imprimiendo igual.
+     */
     public static int[] descomponer(String entrada) {
         if (entrada == null) return null;
         String t = entrada.trim();
         if (t.isEmpty()) return null;
+        int[] limpia = com.gselectroCaqueta.accesoyseguridad.FechaLimpia.partes(t);
+        if (limpia != null) return limpia;
         try {
             if (t.length() >= 8 && t.substring(0, 8).matches("\\d{8}")) {
                 return new int[]{Integer.parseInt(t.substring(0, 4)), Integer.parseInt(t.substring(4, 6)), Integer.parseInt(t.substring(6, 8))};

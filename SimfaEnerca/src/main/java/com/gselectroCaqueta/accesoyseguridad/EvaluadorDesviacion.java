@@ -1,7 +1,5 @@
 package com.gselectroCaqueta.accesoyseguridad;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -23,8 +21,6 @@ public final class EvaluadorDesviacion {
     /** Días por mes de periodicidad por encima de los cuales la fecha anterior se considera no confiable (p. ej. fecha por defecto). */
     public static final int DIAS_MAXIMOS_POR_MES = 100;
     private static final long MS_DIA = 24L * 60 * 60 * 1000;
-    private static final String[] FORMATOS_FECHA = {"dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm", "dd/MM/yyyy",
-            "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd"};
 
     public enum Decision {
         /** Cuenta estacionaria o nueva: se liquida por diferencia (paso 2/3 → 8). */
@@ -135,28 +131,12 @@ public final class EvaluadorDesviacion {
     }
 
     /**
-     * Parsea una fecha en los formatos aceptados ({@code dd/MM/yyyy} o {@code yyyy-MM-dd}, con o sin hora).
-     * Devuelve {@code null} si el texto viene vacío, en ceros o no es una fecha válida. La hora no se usa para
-     * contar los días.
+     * Fecha (a las 00:00) de un texto en cualquiera de los formatos que reconoce {@link FechaLimpia}: con o sin
+     * hora, hora cortada, día o mes sin cero, aaaa-mm-dd, aaaammdd, mes en letras. Devuelve {@code null} si el
+     * texto viene vacío, en ceros o no es una fecha válida. La hora no se usa para contar los días.
      */
     public static Date parsearFecha(String texto) {
-        if (texto == null) {
-            return null;
-        }
-        String t = texto.trim();
-        if (t.isEmpty()) {
-            return null;
-        }
-        for (String formato : FORMATOS_FECHA) {
-            SimpleDateFormat sdf = new SimpleDateFormat(formato, Locale.ROOT);
-            sdf.setLenient(false);
-            try {
-                return sdf.parse(t);
-            } catch (ParseException ignored) {
-                // siguiente formato
-            }
-        }
-        return null;
+        return FechaLimpia.dia(texto);
     }
 
     private static int periodicidadValida(int periodicidadMeses) {
