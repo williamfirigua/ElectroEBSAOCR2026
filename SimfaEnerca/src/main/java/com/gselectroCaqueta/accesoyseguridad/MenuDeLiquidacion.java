@@ -8374,7 +8374,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 if (Archivo1.length() == 0) {
                     Archivo1.delete();
                 } else {
-                    dialogloading.dismiss();
+                    cerrarDialogoCarga();
                     msg = "Aun Existen Registros sin Enviar\nPor favor enviarlos antes de esta verificacion\n"
                             + VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOSGPRS.SDA";
                     return msg;
@@ -8384,7 +8384,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File Archivo2 = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA");
 
             if (Archivo2.exists()) {
-                dialogloading.dismiss();
+                cerrarDialogoCarga();
                 msg = "Aun Existen Registros sin Enviar\nPor favor enviarlos antes de esta verificacion\n"
                         + VariablesGlobales.directorioactual + "/DATOSDESALIDA/ENVIOGPRS" + serialPDA + ".SDA";
                 return msg;
@@ -8396,7 +8396,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 try {
                     ArchivoNoEnviadosF.createNewFile();
                 } catch (Exception e) {
-                    dialogloading.dismiss();
+                    cerrarDialogoCarga();
                     utils.Log(logfile, "[MenuDeLiquidacion]ValidarNoEnviados(), error Creando " + ArchivoNoEnviadosF.getAbsolutePath());
                     msg = "Error al crear BkEnviosGPRS.";
                     return msg;
@@ -8512,6 +8512,26 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         textView.setText(msgAdmon);//"EVALUANDO ESTADISTICAS
         dialogloading.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
         dialogloading.show();
+    }
+
+    /**
+     * Cierra el aviso de "procesando" sin tumbar la app: si la pantalla ya se cerro o se volvio a crear mientras
+     * corria la tarea (liquidacion automatica larga, pantalla apagada, boton atras), el dialogo ya no esta pegado
+     * a ninguna ventana y dismiss() lanzaba IllegalArgumentException ("not attached to window manager").
+     */
+    private void cerrarDialogoCarga() {
+        Dialog d = dialogloading;
+        if (d == null) return;
+        try {
+            if (d.isShowing()) d.dismiss();
+        } catch (RuntimeException e) {
+            Log.w("INFO", "cerrarDialogoCarga: la pantalla ya no estaba activa: " + e.getMessage());
+        }
+    }
+
+    /** La pantalla sigue viva y se le puede mostrar un dialogo (si no, show() lanza BadTokenException). */
+    private boolean pantallaActiva() {
+        return !isFinishing() && !isDestroyed();
     }
 
     public void buscarcuentasgps(String Cuenta, String indregis) {
@@ -16475,6 +16495,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
     //Ax: muestra mensaje en pantalla con boton 'ok' pero no hace nada
     public void mensajeOk(String msg, final String metodos) {
+        if (!pantallaActiva()) {
+            Log.w("INFO", "mensajeOk sin pantalla activa: " + msg);
+            return;
+        }
         if (indicadorManual == 0) {
             androidx.appcompat.app.AlertDialog.Builder builder = DialogosLectura.builder(this);
             builder.setMessage(msg)
@@ -16857,7 +16881,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     banderaWsOcupado = false;
                     break;
                 case "ValidarNoEnviados":
-                    dialogloading.dismiss();
+                    cerrarDialogoCarga();
                     ValidandoNoEnv = 0;
                     Log.e("INFO", "ValidarNoEnviados| respuesta_:" + respuesta_);
                     Log.e("INFO", "ValidarNoEnviados| CuentasProblema:" + CuentasProblema);
@@ -16880,14 +16904,14 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     break;
                 case "cerrarautomatico":
-                    dialogloading.dismiss();
+                    cerrarDialogoCarga();
                     indicadorManual = 0;
                     mensajeOk(respuesta_.contains("|") ? respuesta_.substring(respuesta_.indexOf('|') + 1) : respuesta_, "");
                     break;
                 case "liquidacionautomatica1":
                 case "liquidacionautomatica2":
                 case "liquidacionautomatica3":
-                    dialogloading.dismiss();
+                    cerrarDialogoCarga();
                     indicadorManual = 0;
                     String[] resp = {};
                     if (respuesta_.contains("|") && respuesta_.length() > 0) {

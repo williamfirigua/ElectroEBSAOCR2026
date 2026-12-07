@@ -131,6 +131,7 @@ Esto hacia que NavigationHelper cayera siempre al fallcack in app.
         <activity
             android:name=".MenuDeLiquidacion"
             android:label="@string/title_activity_menu_de_liquidacion"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:parentActivityName=".ResumenEstadistico"
             android:windowSoftInputMode="stateHidden">
             <meta-data
