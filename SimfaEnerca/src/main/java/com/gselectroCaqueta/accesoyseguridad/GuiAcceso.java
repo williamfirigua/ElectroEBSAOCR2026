@@ -299,7 +299,8 @@ public class GuiAcceso extends AppCompatActivity {
         }
 
 
-        VariablesGlobales.directorioactual = externalpath;
+        // Directorio único: todo va dentro de OKINNOMFES (y lo que quedó suelto en la raíz se muda ahí).
+        VariablesGlobales.directorioactual = CarpetaApp.base(externalpath);
 
         ObtenerDirectorioBackup();
 
@@ -763,13 +764,7 @@ public class GuiAcceso extends AppCompatActivity {
     private void cargarImagenUsuario(String codigo) {
 
         try {
-            String externalpath = ctx.getExternalFilesDir(null).getParent();
-            String hardcoding = "/Android/data/";//Ax: todo: cambiar este hardcoding
-
-            if (externalpath.contains(hardcoding)) {
-                externalpath = externalpath.substring(0, externalpath.indexOf(hardcoding));
-            }
-            File imgFile = new File(externalpath + "/AFORADORES/" + codigo + ".JPG");
+            File imgFile = new File(CarpetaApp.base(ctx) + "/AFORADORES/" + codigo + ".JPG");
 
             if (imgFile.exists()) {
 

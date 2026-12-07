@@ -846,7 +846,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             lector = bundle.getString("operario");
             terminalImei = bundle.getString("terminal");
             impresora = bundle.getString("impresora");
-            VariablesGlobales.directorioactual = bundle.getString("path");
+            VariablesGlobales.directorioactual = CarpetaApp.base(bundle.getString("path"));
 
             nivelOperador = bundle.getString("nivelOperador");//kim
             serialPDA = terminalImei;// getSerialNumber();
@@ -864,7 +864,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             externalpath = externalpath.substring(0, externalpath.indexOf(hardcoding));
         }
 
-        VariablesGlobales.directorioactual = externalpath;
+        VariablesGlobales.directorioactual = CarpetaApp.base(externalpath);
 
         dias = variables.diasvence;
         dias2 = variables.diascorte;
@@ -1562,7 +1562,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             serialPDA = terminalImei;
             terminal = terminalImei;
             impresora = crudifNull.getImpresora();
-            VariablesGlobales.directorioactual = crudifNull.getPath();
+            VariablesGlobales.directorioactual = CarpetaApp.base(crudifNull.getPath());
             nivelOperador = crudifNull.getNivelOperador();
 
             Log.e("TAG ESNULO", "fila " + filaseleccionada);
@@ -16639,8 +16639,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     }
 
     public void separador(String cadena) {
-        File tarjeta = Environment.getExternalStorageDirectory();
-        File file = new File(tarjeta.getAbsolutePath(), "/DatosDeSalida/Mensajes.txt");
+        File file = new File(CarpetaApp.base(), "/DatosDeSalida/Mensajes.txt");
         String d = "";
         int in = 0;
         cadena = cadena.substring(8, cadena.length());

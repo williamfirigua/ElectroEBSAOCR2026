@@ -271,7 +271,7 @@ public class FechayHora extends AppCompatActivity {
 
     private boolean macPrinter() {
         try {
-            String nombreArchivo = Environment.getExternalStorageDirectory().getAbsolutePath() + "/DATOSDESALIDA/PRINTER.LOG";
+            String nombreArchivo = CarpetaApp.base() + "/DATOSDESALIDA/PRINTER.LOG";
             File file = new File(nombreArchivo);
 
             if (!file.exists()) return false;
