@@ -89,7 +89,7 @@ public class Configurar_webIp extends AppCompatActivity implements AsyncResponse
             externalpath = externalpath.substring(0, externalpath.indexOf(hardcoding));
         }
 
-        logfile = new File(VariablesGlobales.directorioactual + "/LECTURAMEDIDORES/LOGEVENTOS.LOG");
+        logfile = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/LOGEVENTOS.LOG");
         Intent intent = getIntent();
         nivelOperador = intent.getStringExtra("nivelOperador"); //Ax: capturar variable de la actividad anterior
         pruebawsok = false;//intent.getBooleanExtra("pruebawsok", false);

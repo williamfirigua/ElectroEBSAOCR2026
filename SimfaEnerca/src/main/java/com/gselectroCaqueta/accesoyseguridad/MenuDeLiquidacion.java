@@ -10137,7 +10137,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 } else {
                     Log.e("errors", "evaluar registro " + indicadorManual);
 
-                    if (!infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim().equals("R") || infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim().equals("") || infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R")) {//estaba en N
+                    if (!infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim().equals("R")) {//estaba en N
                         if (evaluarLecturaRegistro(primero, variables.nveces, variables.lactual, variables.estado, lecturaact, variables.consumoactual) == 0)
                             if (indicadorManual == 0) {// nuevo para cuando se le da automatico si esta en 1
                                 Log.e("errors", "evaluar registro1 " + indicadorManual);
@@ -14754,7 +14754,11 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
                 ultimaCriticaLectura = "  ";
                 if (promedio > 0) {
-                    if (misRangos.abrir_TablaRangos(misRangos.getArchivo_TablaRangos())) {
+
+                    /*parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_LI_BNDA_RES().trim()),
+                            parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_LS_BNDA_RES().trim()),*/
+
+                   /* if (misRangos.abrir_TablaRangos(misRangos.getArchivo_TablaRangos())) {
                         misRangos.setEncontro_TablaRangos(0);
                         misRangos.buscarSecuencial_TablaRangos(("" + diferencia2).trim());// variables.Consumo_actual.ToString().trim());
                         Log.e("error2", "critica 1 " + misRangos.getEncontro_TablaRangos());
@@ -14763,6 +14767,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             estadoCritica = parseStringToInteger(misRangos.gettablaRangos_LEVE().trim());
                         }
                         misRangos.Cerrar_TablaRangos();
+                    }*/
+                    if(variables.consumoactual > parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_LS_BNDA_RES().trim())){
+                        estadoCritica = 2;
+                    } else if(variables.consumoactual < parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_LI_BNDA_RES().trim())){
+                        estadoCritica = 3;
+                    }else{
+                        estadoCritica = 1;
                     }
                 } else {
                     //if (Variables.Lactual == l_anterior)

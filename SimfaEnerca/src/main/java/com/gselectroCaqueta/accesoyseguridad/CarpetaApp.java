@@ -29,7 +29,7 @@ public final class CarpetaApp {
 
     /** Lo que la app dejaba en la raíz (nombres en mayúscula; en el celular se comparan sin distinguir). */
     private static final Set<String> SUELTOS_EN_RAIZ = new HashSet<>(Arrays.asList(
-            "DATOSDEENTRADA", "DATOSDESALIDA", "LBLS", "AFORADORES", "BACKUPLECTURAS", "LECTURAMEDIDORES",
+            "DATOSDEENTRADA", "DATOSDESALIDA", "LBLS", "AFORADORES", "BACKUPLECTURAS",
             "FOTOGRAFIASL", "DIRECCIONEIP.TXT", "ARCHIVOSCARGA.CFI", "ARCHIVOSDESCARGA.CFI", "ACUERDOS.TXT",
             "ADMINISTADORDEPDA.TXT", "IMPRESION.LOG", "VALORESFORMATO.LOG", "FECHADOR.TXT"));
     /** Carpetas de la app que vivían dentro de DCIM. */
