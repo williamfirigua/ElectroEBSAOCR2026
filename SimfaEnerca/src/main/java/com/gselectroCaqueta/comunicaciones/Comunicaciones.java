@@ -171,8 +171,9 @@ public class Comunicaciones extends AppCompatActivity implements ConfigurarWEBFr
         try {
             PackageInfo pckginfo = getApplicationContext().getPackageManager().getPackageInfo(getApplicationContext().getPackageName(), 0);
             currentVersionCode = Double.parseDouble(pckginfo.versionName);
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+        } catch (Exception e) { // versionName no numérico (p. ej. "0.0.1"): no tumbar la app
+            Log.e("Comunicaciones", "versionName no numérico: " + e);
+            currentVersionCode = 0;
         }
 
         externalpath = ctx.getExternalFilesDir(null).getParent();

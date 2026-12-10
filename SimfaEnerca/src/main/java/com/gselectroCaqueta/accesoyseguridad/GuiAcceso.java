@@ -308,16 +308,17 @@ public class GuiAcceso extends AppCompatActivity {
 
         String codeversion = "0.0.1";
 
-        VariablesGlobales.versionApp = "Ver" + codeversion + "-261013"; //Vrs para envio al modulo de liquidacion
-        VariablesGlobales.vrsDerechos = "Octubre 13 2026." + codeversion; //Vrs para mostrar desde el login
+        VariablesGlobales.versionApp = "Ver" + codeversion + "-261210"; //Vrs para envio al modulo de liquidacion
+        VariablesGlobales.vrsDerechos = "Diciembre 10 2026." + codeversion; //Vrs para mostrar desde el login
         logfile = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/LOGEVENTOS.LOG");
         logPrint = new File(VariablesGlobales.directorioactual + "/DATOSDESALIDA/PRINTER.LOG");
         txtVersion.setText("Versión " + codeversion);
         try {
             PackageInfo pckginfo = getApplicationContext().getPackageManager().getPackageInfo(getApplicationContext().getPackageName(), 0);
             currentVersionCode = Double.parseDouble(pckginfo.versionName);
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+        } catch (Exception e) { // versionName no numérico (p. ej. "0.0.1"): no tumbar la app
+            Log.e("GuiAcceso", "versionName no numérico: " + e);
+            currentVersionCode = 0;
         }
 
         cargarImagenUsuario("aforador");//Si en la carpeta aforador existe esta plantilla, la carga
@@ -555,8 +556,8 @@ public class GuiAcceso extends AppCompatActivity {
                 Log.e("INFO",Math.abs(latDegrees) + "°" + latMinutes + "'" + latSeconds
                         + "\"" + latDegree +" "+ Math.abs(longDegrees) + "°" + longMinutes
                         + "'" + longSeconds + "\"" + lonDegrees);*/
-                String mensaje = "Sistema Movil de Facturacion \n" + "de Servicios Publicos Version \n" + " ZQ521 " + currentVersionCode  + " \n" + "Derechos Reservados GS&S \n"
-                        + "Abril 24 /2026.Ad11_1";//22
+                String mensaje = "Sistema Movil de Facturacion \n" + "de Servicios Publicos Version \n" + " \n" + "Derechos Reservados GS&S \n"
+                        + VariablesGlobales.vrsDerechos;//22
 
                 mostrarDialogoAlerta("Informacion", mensaje);
             }
