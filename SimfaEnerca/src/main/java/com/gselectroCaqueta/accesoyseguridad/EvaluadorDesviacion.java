@@ -144,7 +144,8 @@ public final class EvaluadorDesviacion {
     }
 
     public static double normalizar(double consumo, int dias, int periodicidadMeses) {
-        return dias > 0 ? consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias : consumo;
+        //return dias > 0 ? consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias : consumo;
+        return dias > 0 ? consumo * dias / (DIAS_BASE * periodicidadValida(periodicidadMeses)) : consumo;
     }
 
     public static Resultado evaluar(double consumoMedido, int dias, int periodicidadMeses, Bandas b) {
