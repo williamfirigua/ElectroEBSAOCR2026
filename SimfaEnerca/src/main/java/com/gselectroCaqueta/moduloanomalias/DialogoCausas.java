@@ -26,6 +26,7 @@ import com.gselectroCaqueta.accesoyseguridad.R;
 import java.io.File;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -72,6 +73,17 @@ public final class DialogoCausas {
         }
     }
 
+    /**
+     * Causas que el lector puede escoger en el celular (pedido EBSA, dic-2026): 25 Inmueble cerrado,
+     * 30 Inmueble sin servicio y 31 Cuenta desubicada. Las demás siguen en CAUSA_NL.TXT (las usa la
+     * liquidación y la web) pero no se listan ni se aceptan digitadas.
+     */
+    static final List<String> CAUSAS_EN_CELULAR = Collections.unmodifiableList(Arrays.asList("25", "30", "31"));
+
+    static boolean permitidaEnCelular(String codigo) {
+        return CAUSAS_EN_CELULAR.contains(sinCerosIzquierda(codigo == null ? "" : codigo.trim()));
+    }
+
     // Catálogo en memoria; se relee solo si CAUSA_NL.TXT cambia (fecha o tamaño).
     private static List<Causa> catalogo = Collections.emptyList();
     private static String catalogoRuta;
@@ -96,6 +108,7 @@ public final class DialogoCausas {
                     if (codigo == null || codigo.trim().isEmpty()) continue;
                     // La causa 0 es "sin causa" (lectura normal): no es una anomalia que el lector pueda elegir.
                     if (AnomaliaDeNoLectura.normalizarCodigo(codigo).equals("0")) continue;
+                    if (!permitidaEnCelular(codigo)) continue;
                     lista.add(new Causa(codigo.toUpperCase(Locale.ROOT), tabla.getanomaliaDeNoLectura_DESCRIPCION()));
                 }
             } finally {
@@ -197,6 +210,10 @@ public final class DialogoCausas {
             } else if (visibles.size() == 1) {
                 snumero = visibles.get(0).codigo;
             } else if (!digitado.isEmpty() && soloDigitos(digitado)) {
+                if (!permitidaEnCelular(digitado)) {
+                    txtElegida.setText("En el celular solo se usan las causas " + String.join(", ", CAUSAS_EN_CELULAR));
+                    return;
+                }
                 // Codigo digitado que no esta en la lista: MenuDeLiquidacion lo valida (busqueda normalizada) y
                 // si no existe lo informa; si existe usa el codigo del archivo.
                 snumero = digitado;
