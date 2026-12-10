@@ -12129,7 +12129,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             File nombrefotoFile = new File(nombrefoto);
 
             if (!mensajefoto.trim().equals("")) {
-                nombrefotoFile.delete();
+                // Solo se borra si quedo vacia: una foto que no se pudo reducir sigue siendo la evidencia.
+                if (nombrefotoFile.exists() && nombrefotoFile.length() == 0) nombrefotoFile.delete();
                 utils.Log(logfile, mensajefoto + ", cuenta " + nombretempfoto + ", Registro:" + capRegistroActual + ", Foto:" + nombrefoto);
                 return_msg = " |" + nombretempfoto + "| ";
             } else {
@@ -12176,6 +12177,33 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
     }
 
+    /**
+     * Copia la foto que dejo la camara (entrada de MediaStore) al archivo de la app y borra la entrada del
+     * telefono para que no quede repetida en la galeria publica. Si la copia falla, la entrada se deja.
+     */
+    private boolean traerFotoDeLaCamara(Uri origen, String destino) {
+        if (origen == null || destino == null || destino.trim().isEmpty()) return false;
+        File archivo = new File(destino);
+        File carpeta = archivo.getParentFile();
+        if (carpeta != null && !carpeta.exists()) carpeta.mkdirs();
+        try (java.io.InputStream in = getContentResolver().openInputStream(origen);
+             FileOutputStream out = new FileOutputStream(archivo)) {
+            if (in == null) throw new IOException("la camara no devolvio la foto");
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.getFD().sync();
+        } catch (Exception ex) {
+            utils.Log(logfile, "[MenuDeLiquidacion]traerFotoDeLaCamara() " + destino + ": " + ex.getMessage());
+            return false;
+        }
+        try {
+            getContentResolver().delete(origen, null, null);
+        } catch (Exception ignorado) {
+        }
+        return archivo.length() > 0;
+    }
+
     private Uri createImageUri(String fileName) {
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
@@ -12198,8 +12226,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             if (resultado == RESULT_OK) {
                                 vecesImagen = 0;
                                 exitoImagen = 1;
+                                boolean conContenido = fotoConContenido(imageUri);
+                                // La camara guarda en /DCIM/FOTOGRAFIASL del telefono (MediaStore no deja otra
+                                // carpeta principal) y nombrefoto apunta a OKINNOMFES/DCIM/FOTOGRAFIASL: se trae
+                                // antes de procesarla; si no, ReduceImagen2 no la encuentra y la foto no se envia.
+                                if (conContenido) traerFotoDeLaCamara(imageUri, nombrefoto);
                                 ejecutarProcesoDeFotoII(vecesImagen);//Ax: idealmente se tomo la foto
-                                alVolverDeCamara(fotoConContenido(imageUri));
+                                alVolverDeCamara(conContenido);
                             } else {//Ax: No se tomo foto
                                 Log.e("error", "resul foto nook " + vecesImagen);
                                 fotoConContenido(imageUri); // borra la entrada vacia que dejo la camara

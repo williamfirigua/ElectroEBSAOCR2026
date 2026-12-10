@@ -208,6 +208,9 @@ public class GaleriaFotos extends Activity {
 
     // ------------------------------------------------------------------ datos
 
+    /** Lo que la cola guarda las fotos enviadas antes de purgarlas (SincronizacionService). */
+    private static final long DIAS_COLA_MS = 15L * 24 * 60 * 60 * 1000;
+
     private File carpeta() {
         return new File(VariablesGlobales.directorioactual + "/DCIM/FOTOGRAFIASL/");
     }
@@ -232,6 +235,10 @@ public class GaleriaFotos extends Activity {
                     } else if (cola.containsKey(nombre)) {
                         estado = cola.get(nombre) == ColaEnvio.ENVIADO ? ENVIADA : SIN_ENVIAR;
                     } else if (!rest && Boolean.FALSE.equals(indice.get(nombre.toLowerCase(Locale.US)))) {
+                        estado = SIN_ENVIAR;
+                    } else if (rest && System.currentTimeMillis() - f.lastModified() < DIAS_COLA_MS) {
+                        // Por API, una foto reciente que no esta en la cola nunca se encolo (no se envio).
+                        // Las enviadas se purgan de la cola despues de unos dias: solo esas cuentan como enviadas.
                         estado = SIN_ENVIAR;
                     } else {
                         estado = ENVIADA;
