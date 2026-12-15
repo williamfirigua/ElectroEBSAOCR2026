@@ -110,6 +110,7 @@ public final class AdaptadorMovil {
         d.direccion = t(cliente.gettablaEntradaClientes_Direccion());
         d.municipio = nombreMunicipio(cliente.gettablaEntradaClientes_Municipio());
         d.mesesPeriodo = Math.max(1, Math.min(3, entero(cliente.gettablaEntradaClientes_Bimestral())));
+        d.diasPeriodo = Math.max(0, entero(clienteSalida.gettablaClienteSalida_DIASFACTURADOS()));
         d.tipoLectura = tipoLectura == null ? "" : tipoLectura.trim();
         d.fechaHoraGeneracion = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.ROOT).format(new Date());
         d.version = version == null ? "" : version;

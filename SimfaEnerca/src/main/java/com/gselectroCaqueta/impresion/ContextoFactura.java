@@ -385,16 +385,21 @@ public final class ContextoFactura {
         c.put("costo.r", dec2(d.costoR));
         c.put("costo.cf", dec2(d.costoCF));
         c.put("costo.cu", "$ " + Formatos.decimal(Formatos.numero(d.costoCU), 4));
-        c.put("costo_diario", Formatos.moneda(d.costoDiario != null ? Math.round(Formatos.numero(d.costoDiario)) : costoDiario(bloques.totalPeriodo, d.mesesPeriodo)));
+        c.put("costo_diario", Formatos.moneda(d.costoDiario != null ? Math.round(Formatos.numero(d.costoDiario)) : costoDiario(bloques.totalPeriodo, d.mesesPeriodo, d.diasPeriodo)));
     }
 
     /**
-     * Costo diario: total del DETALLE DE LA FACTURA (bloque 1, ya con subsidio y ajuste decena) entre los días del
-     * periodo: 30 mensual, 60 bimestral, 90 trimestral. Redondeado al peso (33.263 / 30 = 1.108,77 → $1.109).
+     * Costo diario: total del DETALLE DE LA FACTURA (bloque 1, ya con subsidio y ajuste decena) entre los días reales
+     * entre lecturas (respuesta de EBSA del 15-dic, 9.1: fecha tomada menos fecha anterior; no usa 30, 60 ni 90).
+     * Si no se conocen los días se usa, como antes, 30 por mes del periodo. Redondeado al peso.
      */
-    static long costoDiario(long totalPeriodo, int mesesPeriodo) {
-        int dias = 30 * Math.max(1, Math.min(3, mesesPeriodo));
+    static long costoDiario(long totalPeriodo, int mesesPeriodo, int diasReales) {
+        int dias = diasReales > 0 ? diasReales : 30 * Math.max(1, Math.min(3, mesesPeriodo));
         return Math.round((double) totalPeriodo / dias);
+    }
+
+    static long costoDiario(long totalPeriodo, int mesesPeriodo) {
+        return costoDiario(totalPeriodo, mesesPeriodo, 0);
     }
 
     /** "324,56"; un cero se imprime "0" como en la factura oficial ("CF: 0"). */

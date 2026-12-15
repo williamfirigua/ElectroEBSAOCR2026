@@ -34,6 +34,7 @@ public final class DatosFactura {
     public String fechaLecturaTomada = "";     // salida FECHALECTURA
     public String fechaHoraGeneracion = "";    // momento de impresión, "dd/MM/yyyy HH:mm:ss"
     public int mesesPeriodo = 1;               // 1 mensual, 2 bimestral, 3 trimestral
+    public int diasPeriodo = 0;                // días reales entre lecturas (DIASFACTURADOS); 0 = no se conocen
     public String tipoLectura = "";            // descripción de la causal: "Toma Exitosa"
 
     // ---- histórico (índice 0 = CNSMOANTRIOR1, el más reciente)
