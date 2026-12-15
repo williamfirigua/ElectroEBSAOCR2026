@@ -6011,11 +6011,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             diasCicloAhorrarPaga = diasCiclo;
             try {
                 int hoy = Integer.parseInt(new SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(FechaTrabajo.hoy()));
-                // Solo la activa (CONSUMO1): CONSUMOFACTURADO suma la reactiva que se cobra, y con un giro de la reactiva
-                // el excedente salia de 98.000 kWh. En ap_cobro_sitio_ajuste el CONSUMO_REAL de SIEC es el de la activa
-                // (404330380: activa 255, reactiva 279, SIEC 255).
+                // Solo la activa: CONSUMOFACTURADO suma la reactiva que se cobra, y con un giro de la reactiva el excedente
+                // salia de 98.000 kWh. En ap_cobro_sitio_ajuste el CONSUMO_REAL de SIEC es el de la activa (404330380:
+                // activa 255, reactiva 279, SIEC 255). Ojo: en la tabla de salida la activa es CONSUMO2 y la reactiva
+                // CONSUMO1 (al ENVIOSGPRS van cruzados: Consumo1 = CONSUMO2).
                 m = MetasConsumo.calcularAhorrarPaga(
-                        MetasConsumo.numero(infoClienteSalida.gettablaClienteSalida_CONSUMO1()),
+                        MetasConsumo.numero(infoClienteSalida.gettablaClienteSalida_CONSUMO2()),
                         infoRegistroSalida.gettablaRegistroSalida_CAUSADENOLECTURA(),
                         infoClienteEntrada.getTablaEntradaClientes_METADIARIA(),
                         infoClienteEntrada.getTablaEntradaClientes_FACTORMETA(),
