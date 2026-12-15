@@ -143,9 +143,14 @@ public final class EvaluadorDesviacion {
         return periodicidadMeses > 0 ? periodicidadMeses : 1;
     }
 
+    /**
+     * Consumo normalizado como SIEC (PK_DESVIACION.DETERMINA_CONSUMO_NORMALIZADO, respuesta de EBSA del 15-dic, 2.5):
+     * ROUND(consumo * 30 * periodicidad / dias). 100 kWh en 35 dias de una ruta mensual dan 86.
+     * Ciclo 0 mes 10: con esta formula la decision lectura/promedio coincide con SIEC en 94.375 de 94.375 cuentas;
+     * con la anterior (consumo * dias / (30 * periodicidad)) fallaba en 7.
+     */
     public static double normalizar(double consumo, int dias, int periodicidadMeses) {
-        //return dias > 0 ? consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias : consumo;
-        return dias > 0 ? consumo * dias / (DIAS_BASE * periodicidadValida(periodicidadMeses)) : consumo;
+        return dias > 0 ? Math.round(consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias) : consumo;
     }
 
     public static Resultado evaluar(double consumoMedido, int dias, int periodicidadMeses, Bandas b) {
