@@ -14922,9 +14922,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 variables.consumoactual = variables.cactual;
                 if (cuentaNuevaPromedio) {
                     // Cobro por promedio, igual que el caso PROMEDIO (003) de evaluarLecturaAnalitica.
-                    variables.cactual = Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
-                            * Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())
-                            / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim());
+                    variables.cactual = consumoPromedioPorDesviacion();
                     variables.consumoactual = variables.cactual;
                 }
                 int estadosanteriores = 0;
@@ -15053,6 +15051,24 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return 0;
     }
     //se modifica esta analitica para maximo dos intentos de lecturas la otra se deja igual
+    /**
+     * Lo que se cobra cuando la critica manda la lectura a promedio (observacion 18), sin el factor (se multiplica
+     * despues). Respuesta de EBSA del 15-dic (1.1 paso 4 y 2.3): SIEC cobra el PRMDIO de lm_suscriptor_dsvccion, que ya
+     * es del periodo (promedio de los consumos normalizados a 30 x periodicidad dias); el promedio del REGISTRO es
+     * mensual y es el de las causales de promedio (2, 25). Si el PRMDIO no llega se usa, como antes, el promedio del
+     * REGISTRO por la periodicidad.
+     */
+    private double consumoPromedioPorDesviacion() {
+        double factor = Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim());
+        String prmdio = infoRegistroEntrada.gettablaRegistroDeEntrada_PRMDIO();
+        if (prmdio != null && MetasConsumo.esNumero(prmdio)) {
+            return MetasConsumo.numero(prmdio) / factor;
+        }
+        return Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
+                * Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())
+                / factor;
+    }
+
     private int evaluarLecturaAnalitica(int primero, int N_veces, double l_actual, String Estado, String lectura_act, double c_actual) {
         String UltimacuentaTres = "";
         int tresvecesdiferente = 0;
@@ -15225,9 +15241,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                             case PROMEDIO:
                                 variables.impresoraAnalitica = "CONS. ALTO DV3";
                                 infoRegistroSalida.settablaRegistroSalida_comentario2("003");
-                                variables.cactual = Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
-                                        * Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())
-                                        / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim());
+                                variables.cactual = consumoPromedioPorDesviacion();
                                 break;
                             default: // REAL_BANDA_TIPO_USO o REAL_BANDA_ANUAL
                                 variables.impresoraAnalitica = "CONS. ALTO Db4";
