@@ -10276,7 +10276,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     procesarLiquicadionCortado();
                     escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de procesarLiquicadionCortado()");
                 } else {
-                    infoRegistroSalida.settablaRegistroSalida_consumotomado("" + (int) (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim())));
+                    infoRegistroSalida.settablaRegistroSalida_consumotomado("" + Math.round(variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim())));
                     variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";PROCESAR LECTURA-1.3 ;" + getPhoneDate() + "-" + getPhoneHour() +
                             "-" + lecturaact;
                     escribeResumenTiempo(variableResumenLiquidacion + " " + " Entra a ejecutarSumatoriaConsumoACobrar()");
@@ -12486,7 +12486,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
 
             variableResumenLiquidacion = infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";ejecutarSumatoriaConsumoACobrar else;" + getPhoneDate() + "-" + getPhoneHour();
             escribeResumenTiempo(variableResumenLiquidacion + " " + "ejecutarSumatoriaConsumoACobrar else: Posicion Actual|" + VariablesGlobales.registroactual);
-            infoRegistroSalida.settablaRegistroSalida_consumotomado("" + (int) (variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion())));
+            infoRegistroSalida.settablaRegistroSalida_consumotomado("" + Math.round(variables.consumoactual * parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion())));
             infoRegistroSalida.escribir_TablaRegistroSalida(VariablesGlobales.registroactual);
 
             if (parseStringToDouble(infoClienteEntrada.gettablaEntradaClientes_Nrodemedidores()) > 1) {
@@ -14681,7 +14681,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             int tresvecesdiferente = 0;
             int diales, contador_diales;
             double potencia = 0;
-            long l_anterior, promedio, l_cadena;
+            double l_anterior; // con decimales: EBSA la manda con hasta 4
+            long promedio, l_cadena;
             String cadena = "";
             int giro_del_registro;
             double diferencia;
@@ -14706,7 +14707,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (lecturaAnterior1.trim().equals(""))
                 lecturaAnterior1 = "       0";
 
-            l_anterior = Long.parseLong("" + parseStringToInteger(lecturaAnterior1.trim()));
+            // Lectura anterior completa, con sus decimales (ver extraerPuntoDecimal): antes se truncaba a entero.
+            l_anterior = parseStringToDouble(lecturaAnterior1.trim());
             promedio = Math.round(Double.parseDouble(promedio1.trim().replace(",", "."))) ;/// Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
             if (variables.numdigitos == 0) {
                 if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Digitos().trim().equals(""))
@@ -15021,7 +15023,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         int tresvecesdiferente = 0;
         int diales, contador_diales;
         double potencia = 0;
-        long l_anterior, promedio, l_cadena;
+        double l_anterior; // con decimales: EBSA la manda con hasta 4
+        long promedio, l_cadena;
         String cadena = "";
         int giro_del_registro;
         double diferencia;
@@ -15047,7 +15050,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
             if (lecturaAnterior1.trim().equals(""))
                 lecturaAnterior1 = "       0";
 
-            l_anterior = Long.parseLong("" + parseStringToInteger(lecturaAnterior1));
+            // Lectura anterior completa, con sus decimales (ver extraerPuntoDecimal): antes se truncaba a entero.
+            l_anterior = parseStringToDouble(lecturaAnterior1.trim());
             promedio = Long.parseLong(promedio1);
             if (variables.numdigitos == 0) {
                 if (!infoRegistroEntrada.gettablaRegistroDeEntrada_Digitos().trim().equals(""))
@@ -15112,8 +15116,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 variables.consumoactual = variables.cactual;
                 Log.e("error2", "consumo " + variables.consumoactual + "-" + promedio);
 
-                // Consumo medido con factor: es el que se factura si la decisión es REAL.
-                int diferencia2 = (int) (variables.consumoactual * Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
+                // Consumo medido con factor: es el que se factura si la decisión es REAL. Redondeado como SIEC (round, no truncado).
+                int diferencia2 = (int) Math.round(variables.consumoactual * Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
 
                 // La desviación se evalúa con el consumo normalizado al período (consumo * 30 * periodicidad / días de calendario
                 // entre la lectura anterior y la actual): las bandas de SIEC vienen en la escala del período (1 o 3 meses).
@@ -15394,19 +15398,15 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         return 0;
     }
 
+    /**
+     * Deja la diferencia de lecturas (variables.cactual) con 4 decimales, como LECTURA_ANTERIOR de SIEC (NUMBER 14,4).
+     * La lectura anterior trae decimales cuando SIEC liquido por promedio un medidor con factor (lectura facturada =
+     * anterior + promedio / factor); SIEC liquida round(factor x (lectura - anterior)) sin truncar la diferencia.
+     * El redondeo a 4 decimales solo quita el ruido del double (10309 - 10292.3333 = 16.666699999999764).
+     * Antes buscaba una coma en el texto del double, que Java siempre escribe con punto: no hacia nada.
+     */
     private void extraerPuntoDecimal() {
-        String cadena = ("" + variables.cactual).trim();
-        short pos = -1;
-        for (short i = 0; i < cadena.length(); i++) {
-            if (cadena.substring(i, i + 1).equals(",")) {
-                pos = i;
-                i = (short) cadena.length();
-            }
-        }
-        if (pos >= 0) {
-            cadena = cadena.substring(0, pos + 2) + '\0';
-            variables.cactual = parseStringToDouble(cadena);
-        }
+        variables.cactual = Math.round(variables.cactual * 10000d) / 10000d;
     }
 
 //
