@@ -14831,6 +14831,29 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         estadoCritica = 1;
                 }
 
+                // Cuenta nueva (LQDA_CSMO = N) de la activa: SIEC cobra promedio si el consumo normalizado llega al tope
+                // de 2.000 (EvaluadorDesviacion.cuentaNuevaCobraPromedio). Se trata igual que la desviacion 003 (DV3) de
+                // evaluarLecturaAnalitica: misma marca, misma carta y cobro por promedio. Las reactivas llegan con N
+                // desde la web y no entran.
+                boolean cuentaNuevaPromedio = false;
+                if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("A")) {
+                    int periodicidadNueva = Math.max(1, parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()));
+                    int diasNueva = EvaluadorDesviacion.diasTranscurridos(
+                            infoMedidorEntrada.gettablaMedidorEntrada_Fechalectanterior(), FECHAFACTURADA, periodicidadNueva);
+                    double consumoConFactor = Math.round(variables.consumoactual
+                            * Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim()));
+                    double normalizadoNueva = EvaluadorDesviacion.normalizar(consumoConFactor, diasNueva, periodicidadNueva);
+                    if (EvaluadorDesviacion.cuentaNuevaCobraPromedio(infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO(), normalizadoNueva)) {
+                        cuentaNuevaPromedio = true;
+                        estadoCritica = 2;
+                        variables.impresoraAnalitica = "CONS. ALTO DV3";
+                        infoRegistroSalida.settablaRegistroSalida_comentario2("003");
+                        escribirTablasSalida();
+                        escribeResumenTiempo(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";cuenta nueva;consumo " + formateo(consumoConFactor)
+                                + " dias " + diasNueva + " normalizado " + formateo(normalizadoNueva) + " decision PROMEDIO (tope " + EvaluadorDesviacion.TOPE_CUENTA_NUEVA + ")");
+                    }
+                }
+
                 // procurar que el consumo a evaluar sea correcto
                 if (variables.lactual < l_anterior) {
                     // Regla SIEC (ciclo 11: 151 de 153 cuentas): lectura menor a la anterior => 1 mes de promedio.
@@ -14892,6 +14915,13 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 variables.cactual = variables.lactual - l_anterior;
                 extraerPuntoDecimal();
                 variables.consumoactual = variables.cactual;
+                if (cuentaNuevaPromedio) {
+                    // Cobro por promedio, igual que el caso PROMEDIO (003) de evaluarLecturaAnalitica.
+                    variables.cactual = Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
+                            * Double.parseDouble(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim())
+                            / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim());
+                    variables.consumoactual = variables.cactual;
+                }
                 int estadosanteriores = 0;
 
                 if (estadoCritica == 1 ) {

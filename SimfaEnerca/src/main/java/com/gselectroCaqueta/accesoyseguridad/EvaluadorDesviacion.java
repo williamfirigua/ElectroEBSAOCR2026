@@ -153,6 +153,18 @@ public final class EvaluadorDesviacion {
         return dias > 0 ? Math.round(consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias) : consumo;
     }
 
+    /**
+     * Cuenta nueva (LQDA_CSMO = N: menos de 12 consumos). SIEC no marca desviacion si el consumo es menor que
+     * TPMNMCNS (TOPE_MINIMO_USUARIOS_NUEVOS, 2.000 en la lista de EBSA); si es igual o mayor asigna la 18 y cobra
+     * promedio (respuesta de EBSA del 15-dic, 8.3). Se compara el consumo normalizado, como el resto de la critica.
+     */
+    public static final int TOPE_CUENTA_NUEVA = 2000;
+
+    public static boolean cuentaNuevaCobraPromedio(String lqdaCsmo, double consumoNormalizado) {
+        return "N".equals(lqdaCsmo == null ? "" : lqdaCsmo.trim().toUpperCase(Locale.ROOT))
+                && consumoNormalizado >= TOPE_CUENTA_NUEVA;
+    }
+
     public static Resultado evaluar(double consumoMedido, int dias, int periodicidadMeses, Bandas b) {
         double c = normalizar(consumoMedido, dias, periodicidadMeses);
         return new Resultado(decidir(c, b), c, dias);
@@ -164,6 +176,9 @@ public final class EvaluadorDesviacion {
     }
 
     static Decision decidir(double c, Bandas b) {
+        if ("N".equals(b.lqdaCsmo) && c >= TOPE_CUENTA_NUEVA) {
+            return Decision.PROMEDIO;
+        }
         if ("E".equals(b.lqdaCsmo) || "N".equals(b.lqdaCsmo)) {
             return Decision.REAL_ESTACIONARIA_O_NUEVA;
         }
