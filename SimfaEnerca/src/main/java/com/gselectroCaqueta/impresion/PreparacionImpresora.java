@@ -121,46 +121,156 @@ public final class PreparacionImpresora {
             return new Resultado(false, "El servidor no tiene nada para la impresora.");
         }
 
-        // Un solo trabajo: primero el lenguaje, después los archivos.
-        ByteArrayOutputStream trabajo = new ByteArrayOutputStream();
+        // 1. Cómo está la impresora antes de tocarla (también sirve para comparar dos equipos iguales).
+        avance.paso("Leyendo la configuración de la impresora...");
+        Map<String, String> antes = ColaImpresion.consultar(servicio, CLAVES_ESTADO, MS_POR_CLAVE);
+        boolean contesta = false;
+        for (String v : antes.values()) if (v != null) contesta = true;
+
+        // 2. Valores SGD, cada uno en su propio envío y solo si cambia. El lenguaje se confirma ANTES de mandar
+        //    los archivos: si la impresora estaba en otro lenguaje, el cambio la reinicia por dentro y lo que llega
+        //    pegado detrás (la fuente) lo imprimía como texto (la "chorrera" de caracteres del 11-dic).
         StringBuilder resumen = new StringBuilder();
-        try {
-            for (String[] s : sgd) {
-                trabajo.write(setvar(s[0], s[1]));
-                resumen.append(s[0]).append(" = ").append(s[1]).append('\n');
+        String lenguaje = null;
+        for (String[] s : sgd) {
+            if ("device.languages".equals(s[0])) lenguaje = s[1];
+            if (s[1].equalsIgnoreCase(n(antes.get(s[0])))) {
+                resumen.append(s[0]).append(" = ").append(s[1]).append(" (ya estaba)\n");
+                continue;
             }
-            for (File f : archivos) {
-                byte[] datos = leer(f);
-                trabajo.write(cisdf(f.getName(), datos));
-                resumen.append(f.getName()).append(" (").append(datos.length).append(" bytes)\n");
+            avance.paso("Fijando " + s[0] + " = " + s[1] + "...");
+            String fallo = enviar(servicio, setvar(s[0], s[1]), "valor " + s[0], 30_000);
+            if (fallo != null) return reportar(ctx, antes, null, resumen, false, "Falló el envío de " + s[0] + ": " + fallo);
+            resumen.append(s[0]).append(" = ").append(s[1]).append(" (antes ").append(antes.get(s[0]) == null ? "sin dato" : antes.get(s[0])).append(")\n");
+            if ("device.languages".equals(s[0])) {
+                avance.paso("Esperando que la impresora confirme el lenguaje...");
+                if (!confirmar(servicio, s[0], s[1], contesta)) {
+                    return reportar(ctx, antes, null, resumen, false, "La impresora no confirmó el lenguaje " + s[1]
+                            + ". No se mandaron las fuentes (así no imprime caracteres sueltos). Apáguela, préndala y vuelva a enviar.");
+                }
             }
-        } catch (IOException e) {
-            return new Resultado(false, "No se pudo leer un archivo: " + e.getMessage());
         }
 
-        avance.paso("Enviando a la impresora (" + (trabajo.size() / 1024) + " KB)...");
+        // 3. Los archivos, en un envío aparte y ya con el lenguaje confirmado.
+        if (!archivos.isEmpty()) {
+            ByteArrayOutputStream trabajo = new ByteArrayOutputStream();
+            try {
+                for (File f : archivos) {
+                    byte[] datos = leer(f);
+                    trabajo.write(cisdf(f.getName(), datos));
+                    resumen.append(f.getName()).append(" (").append(datos.length).append(" bytes)\n");
+                }
+            } catch (IOException e) {
+                return new Resultado(false, "No se pudo leer un archivo: " + e.getMessage());
+            }
+            avance.paso("Enviando a la impresora (" + (trabajo.size() / 1024) + " KB)...");
+            String fallo = enviar(servicio, trabajo.toByteArray(), "valores de impresora", ESPERA_COLA_MS);
+            if (fallo != null) return reportar(ctx, antes, null, resumen, false, fallo);
+        }
+
+        // 4. Cómo quedó, para la pantalla y para la oficina.
+        Map<String, String> despues = contesta ? ColaImpresion.consultar(servicio, CLAVES_ESTADO, MS_POR_CLAVE) : antes;
+        resumen.append(describir(despues));
+        String cuando = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
+        registrar(dirTrabajo, cuando + "\n" + resumen);
+        reportar(ctx, antes, despues, resumen, true, "");
+        return new Resultado(true, "Listo (" + cuando + "):\n" + resumen.toString().trim());
+    }
+
+    /** Lo que se le pregunta a la impresora: modelo, firmware, serie, lenguaje, velocidad, oscuridad y batería. */
+    static final List<String> CLAVES_ESTADO = java.util.Arrays.asList("device.product_name", "appl.name",
+            "device.unique_id", "device.languages", "media.speed", "print.tone", "power.percent_full");
+    private static final long MS_POR_CLAVE = 2500;
+    private static final long ESPERA_LENGUAJE_MS = 12_000;
+
+    /** Manda un trabajo por la cola y espera a que salga. null = salió bien; si no, el motivo. */
+    private static String enviar(btPrintFile servicio, byte[] datos, String etiqueta, long esperaMs) {
         final boolean[] ok = {false};
         final String[] detalle = {""};
         final CountDownLatch fin = new CountDownLatch(1);
-        boolean encolado = ColaImpresion.encolar(servicio, trabajo.toByteArray(), "valores de impresora", (exito, d) -> {
+        if (!ColaImpresion.encolar(servicio, datos, etiqueta, (exito, d) -> {
             ok[0] = exito;
             detalle[0] = d;
             fin.countDown();
-        });
-        if (!encolado) return new Resultado(false, "No se pudo enviar a la impresora.");
+        })) return "No se pudo enviar a la impresora.";
         try {
-            if (!fin.await(ESPERA_COLA_MS, TimeUnit.MILLISECONDS)) {
-                return new Resultado(false, "La impresora no terminó de recibir. Revise que esté encendida y cerca, y vuelva a intentar.");
+            if (!fin.await(esperaMs, TimeUnit.MILLISECONDS)) {
+                return "La impresora no terminó de recibir. Revise que esté encendida y cerca, y vuelva a intentar.";
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return new Resultado(false, "Se interrumpió el envío.");
+            return "Se interrumpió el envío.";
         }
-        if (!ok[0]) return new Resultado(false, "Falló el envío: " + detalle[0]);
+        return ok[0] ? null : detalle[0];
+    }
 
-        String cuando = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
-        registrar(dirTrabajo, cuando + "\n" + resumen);
-        return new Resultado(true, "Listo (" + cuando + "):\n" + resumen.toString().trim());
+    /**
+     * Espera a que la impresora reporte el valor. Si nunca contestó una consulta (no se puede confirmar),
+     * se deja un margen fijo para que termine de cambiar antes de mandarle archivos.
+     */
+    private static boolean confirmar(btPrintFile servicio, String clave, String valor, boolean contesta) {
+        long hasta = System.currentTimeMillis() + ESPERA_LENGUAJE_MS;
+        try {
+            Thread.sleep(1500);
+            if (!contesta) {
+                Thread.sleep(4500);
+                return true;
+            }
+            while (System.currentTimeMillis() < hasta) {
+                String v = ColaImpresion.consultar(servicio, java.util.Collections.singletonList(clave), MS_POR_CLAVE).get(clave);
+                if (valor.equalsIgnoreCase(n(v))) return true;
+                Thread.sleep(1000);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return false;
+    }
+
+    static String describir(Map<String, String> estado) {
+        StringBuilder b = new StringBuilder("Impresora:");
+        b.append(' ').append(v(estado, "device.product_name")).append(", serie ").append(v(estado, "device.unique_id"))
+                .append(", firmware ").append(v(estado, "appl.name")).append('\n');
+        b.append("Velocidad ").append(v(estado, "media.speed")).append(", oscuridad ").append(v(estado, "print.tone"))
+                .append(", batería ").append(v(estado, "power.percent_full")).append("%, lenguaje ")
+                .append(v(estado, "device.languages")).append('\n');
+        return b.toString();
+    }
+
+    private static String v(Map<String, String> m, String k) {
+        String x = m == null ? null : m.get(k);
+        return x == null || x.isEmpty() ? "?" : x;
+    }
+
+    private static String n(String s) {
+        return s == null ? "" : s.trim();
+    }
+
+    /**
+     * Deja el resultado en la oficina (evento estado_impresora): antes y después de cada clave, la MAC y si
+     * salió bien. Devuelve el Resultado de error para poder usarlo en un return.
+     */
+    private static Resultado reportar(Context ctx, Map<String, String> antes, Map<String, String> despues,
+                                      CharSequence resumen, boolean ok, String error) {
+        try {
+            if (com.gselectroCaqueta.sync.ConfigSync.modoRest(ctx)) {
+                Map<String, Object> d = new java.util.LinkedHashMap<>();
+                d.put("mac", com.gselectroCaqueta.accesoyseguridad.VariablesGlobales.printerMacAddress);
+                d.put("ok", ok);
+                if (!ok) d.put("error", error);
+                d.put("antes", new java.util.LinkedHashMap<String, Object>(antes));
+                if (despues != null) d.put("despues", new java.util.LinkedHashMap<String, Object>(despues));
+                d.put("resumen", resumen.toString().trim());
+                String uid = com.gselectroCaqueta.sync.EventoMovil.nuevoUid();
+                com.gselectroCaqueta.sync.ColaEnvioSqlite.de(ctx).encolar(com.gselectroCaqueta.sync.ColaEnvio.EVENTO, uid,
+                        com.gselectroCaqueta.sync.EventoMovil.armar(uid, com.gselectroCaqueta.sync.EventoMovil.ESTADO_IMPRESORA,
+                                "", "", "", System.currentTimeMillis(), null, null, d), null);
+                com.gselectroCaqueta.sync.SincronizacionService.solicitar(ctx);
+            }
+        } catch (Exception ignorado) {
+            // el reporte a la oficina no detiene la preparacion
+        }
+        return new Resultado(false, error);
     }
 
     /**

@@ -4,7 +4,7 @@
     barra superior: a la izquierda conexion al servidor, impresora (con el envio en curso), mensajes y codigo de barras;
       luego la ruta y el menu pegado a la derecha
     franja: critica de la lectura y el ultimo mensaje de la oficina desplazandose (tocar abre la bandeja)
-    tarjeta del cliente: medidor, ACTIVA/REACTIVA, estado especial, direccion, marca, nombre y cuenta,
+    tarjeta del cliente: medidor (solo en su fila), direccion, marca con ACTIVA/REACTIVA y el estado especial, nombre y cuenta,
       y el detalle (tablaResumen) que ocupa el espacio que queda y se desplaza. El aviso de desviacion
       sale encima del final del detalle: no tapa la cabecera del cliente ni mueve los botones.
     navegacion (primero / anterior / siguiente / ultimo) y al lado Causal, Buscar, Foto y Luz
@@ -213,22 +213,50 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="8dp">
 
+                <!-- Numero del medidor solo en su fila: hay series de hasta 16 caracteres (STC2008150001547);
+                     si no cabe a 24sp la letra baja hasta 16sp en vez de cortarse. ACTIVA/REACTIVA va con la marca. -->
+                <TextView
+                    android:id="@+id/txtMedidorCuenta"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:autoSizeMaxTextSize="24sp"
+                    android:autoSizeMinTextSize="16sp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textColor="@color/lec_texto"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtCabDireccion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/lec_texto"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <!-- Marca, y a la derecha ACTIVA/REACTIVA y el estado especial (encima de la cuenta) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/txtMedidorCuenta"
+                        android:id="@+id/txtCabMarca"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFeatureSettings="tnum"
+                        android:ellipsize="end"
                         android:singleLine="true"
-                        android:textColor="@color/lec_texto"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/lec_texto2"
+                        android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/txtTipoMedida"
@@ -262,25 +290,6 @@
                         android:textStyle="bold"
                         android:visibility="gone" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/txtCabDireccion"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textColor="@color/lec_texto"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txtCabMarca"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:textColor="@color/lec_texto2"
-                    android:textSize="14sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

@@ -161,4 +161,80 @@ public final class ColaImpresion {
         });
         return true;
     }
+
+    /**
+     * Pregunta a la impresora el valor de cada clave SGD ({@code ! U1 getvar "clave"}) y espera su respuesta
+     * ({@code "valor"}). Corre en el hilo de la cola: no se intercala con una factura. No imprime nada.
+     * Llamar desde un hilo de fondo (bloquea hasta terminar).
+     *
+     * @return clave -> valor; la clave queda en null si la impresora no contestó a tiempo
+     */
+    public static java.util.Map<String, String> consultar(final btPrintFile servicio, final java.util.List<String> claves,
+                                                          final long msPorClave) {
+        final java.util.Map<String, String> r = new java.util.LinkedHashMap<>();
+        for (String c : claves) r.put(c, null);
+        if (servicio == null || claves.isEmpty()) return r;
+        pendientes.incrementAndGet();
+        java.util.concurrent.Future<?> f = HILO.submit(() -> {
+            try {
+                if (servicio.getState() != btPrintFile.STATE_CONNECTED
+                        && !servicio.reconectarSincrono(TIEMPO_RECONEXION_MS)) {
+                    return;
+                }
+                final StringBuilder llegado = new StringBuilder();
+                final Object aviso = new Object();
+                btPrintFile.escucha = bytes -> {
+                    synchronized (aviso) {
+                        llegado.append(new String(bytes, java.nio.charset.Charset.forName("ISO-8859-1")));
+                        aviso.notifyAll();
+                    }
+                };
+                try {
+                    Thread.sleep(300); // una respuesta atrasada (p.ej. del despertar) no se toma por la primera clave
+                    for (String clave : claves) {
+                        synchronized (aviso) {
+                            llegado.setLength(0);
+                        }
+                        synchronized (btPrintFile.BLOQUEO_ESCRITURA) {
+                            if (!servicio.write(("! U1 getvar \"" + clave + "\"\r\n")
+                                    .getBytes(java.nio.charset.Charset.forName("ISO-8859-1")))) return;
+                        }
+                        ultimoEnvioMs = ahoraMs();
+                        long hasta = ahoraMs() + msPorClave;
+                        synchronized (aviso) {
+                            while (valorSgd(llegado) == null && ahoraMs() < hasta) {
+                                aviso.wait(Math.max(1, hasta - ahoraMs()));
+                            }
+                            r.put(clave, valorSgd(llegado));
+                        }
+                    }
+                } finally {
+                    btPrintFile.escucha = null;
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Throwable e) {
+                Log.w(TAG, "consultar: " + e);
+            } finally {
+                pendientes.decrementAndGet();
+            }
+        });
+        try {
+            f.get(claves.size() * msPorClave + TIEMPO_RECONEXION_MS + 2000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            Log.w(TAG, "consultar no termino: " + e);
+        }
+        return r;
+    }
+
+    /** Respuesta SGD completa ("valor" entre comillas) o null si aún no llega. */
+    static String valorSgd(CharSequence s) {
+        String t = s.toString();
+        int a = t.indexOf('"');
+        if (a < 0) return null;
+        int b = t.indexOf('"', a + 1);
+        return b < 0 ? null : t.substring(a + 1, b).trim();
+    }
 }

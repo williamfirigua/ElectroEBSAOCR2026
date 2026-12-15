@@ -27,6 +27,11 @@ public class btPrintFile {
      * bloques de una factura en cola. Es reentrante (monitor de Java).
      */
     public static final Object BLOQUEO_ESCRITURA = new Object();
+    /**
+     * Escucha de lo que contesta la impresora (respuestas SGD de {@code ! U1 getvar}). La pone y la quita quien
+     * consulta (ColaImpresion.consultar), desde el hilo de la cola; null = nadie escucha.
+     */
+    public static volatile java.util.function.Consumer<byte[]> escucha;
 
     public static final int STATE_IDLE = 0;       // we're doing nothing
     public static final int STATE_LISTEN = 1;     // now listening for incoming connections
@@ -530,6 +535,8 @@ public class btPrintFile {
                 try {
                     // Read from the InputStream
                     bytes = mmInStream.read(buffer);
+                    java.util.function.Consumer<byte[]> e = escucha;
+                    if (e != null && bytes > 0) e.accept(java.util.Arrays.copyOf(buffer, bytes));
 
                     // Send the obtained bytes to the UI Activity
                     mHandler.obtainMessage(msgTypes.MESSAGE_READ, bytes, -1, buffer).sendToTarget();

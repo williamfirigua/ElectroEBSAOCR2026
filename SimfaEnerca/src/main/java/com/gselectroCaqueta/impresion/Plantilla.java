@@ -170,7 +170,8 @@ public final class Plantilla {
         for (String linea : lineas) {
             Matcher m = PLACEHOLDER.matcher(linea);
             if (!m.find()) {
-                salida.append(aj.aplicar(linea)).append("\r\n");
+                // Un rotulo fijo SCALE-TEXT-CEN/-DER tambien se convierte: la impresora no conoce esos comandos y lo descartaba.
+                salida.append(aj.aplicar(alinear(linea))).append("\r\n");
                 continue;
             }
             boolean texto = esComandoDeTexto(linea);

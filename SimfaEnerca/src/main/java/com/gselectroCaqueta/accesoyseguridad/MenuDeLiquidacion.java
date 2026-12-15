@@ -706,6 +706,9 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
     Context ctx;
     String msg_val = "";
     int entrega_carta = 0;
+    /** El tecnico contesto "No imprimir" (o cerro) la pregunta "¿Imprime la factura?" de esta cuenta: sin factura
+     *  no se entrega la carta de la analitica. La retencion automatica (critica 18/40) no pasa por aqui. */
+    boolean facturaNoImpresaPorTecnico = false;
     String msgAdmon = "";
     private Uri imageUri;
     int CodigoIntent = 0;
@@ -2469,6 +2472,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         }
 
         imprimirFactura = true;
+        facturaNoImpresaPorTecnico = false; // cada liquidacion empieza sin la respuesta "No imprimir"
 
         if (infoClienteSalida.gettablaClienteSalida_INDFACTURACION().equals("L")) {
             if (Integer.parseInt(infoClienteEntrada.gettablaEntradaClientes_nrocobros().trim()) == 0) {
@@ -9359,6 +9363,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
                     case "procesoDeLiquidacionEImpresion20":
                         ventanaConsumo = false;
+                        facturaNoImpresaPorTecnico = true; // sin factura no sale la carta
 
                         if (reimpresion_factura) {
                             reimpresion_factura = false;
@@ -9433,6 +9438,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         break;
                     case "procesoDeLiquidacionEImpresion20":
                         ventanaConsumo = false;
+                        facturaNoImpresaPorTecnico = true; // sin factura no sale la carta
 
                         if (reimpresion_factura) {
                             reimpresion_factura = false;
@@ -11033,7 +11039,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 escribeResumenTiempo(variableResumenLiquidacion + " " + " Fin de GuardarBackup()");
             }
 
-            if (debeEntregarCarta() && indicadorManual == 0) {
+            boolean sinFactura = facturaNoImpresaPorTecnico;
+            facturaNoImpresaPorTecnico = false;
+            if (sinFactura && debeEntregarCarta() && indicadorManual == 0) {
+                escribeResumenTiempo(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";CARTA NO SE ENTREGA: el tecnico no imprimio la factura;"
+                        + getPhoneDate() + "-" + getPhoneHour());
+            } else if (debeEntregarCarta() && indicadorManual == 0) {
                 entrega_carta = 1;
                 variableResumenLiquidacion = "Entra a entregar carta por" + infoRegistroSalida.gettablaRegistroSalida_COMENTARIO2() + "||" + infoClienteSalida.gettablaClienteSalida_IMPRESORA().trim();
                 escribeResumenTiempo(variableResumenLiquidacion);
