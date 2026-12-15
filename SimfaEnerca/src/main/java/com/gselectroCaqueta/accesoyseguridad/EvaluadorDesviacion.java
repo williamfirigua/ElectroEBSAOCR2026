@@ -143,9 +143,26 @@ public final class EvaluadorDesviacion {
         return periodicidadMeses > 0 ? periodicidadMeses : 1;
     }
 
+    /**
+     * Consumo normalizado como SIEC (PK_DESVIACION.DETERMINA_CONSUMO_NORMALIZADO, respuesta de EBSA del 15-dic, 2.5):
+     * ROUND(consumo * 30 * periodicidad / dias). 100 kWh en 35 dias de una ruta mensual dan 86.
+     * Ciclo 0 mes 10: con esta formula la decision lectura/promedio coincide con SIEC en 94.375 de 94.375 cuentas;
+     * con la anterior (consumo * dias / (30 * periodicidad)) fallaba en 7.
+     */
     public static double normalizar(double consumo, int dias, int periodicidadMeses) {
-        //return dias > 0 ? consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias : consumo;
-        return dias > 0 ? consumo * dias / (DIAS_BASE * periodicidadValida(periodicidadMeses)) : consumo;
+        return dias > 0 ? Math.round(consumo * DIAS_BASE * periodicidadValida(periodicidadMeses) / dias) : consumo;
+    }
+
+    /**
+     * Cuenta nueva (LQDA_CSMO = N: menos de 12 consumos). SIEC no marca desviacion si el consumo es menor que
+     * TPMNMCNS (TOPE_MINIMO_USUARIOS_NUEVOS, 2.000 en la lista de EBSA); si es igual o mayor asigna la 18 y cobra
+     * promedio (respuesta de EBSA del 15-dic, 8.3). Se compara el consumo normalizado, como el resto de la critica.
+     */
+    public static final int TOPE_CUENTA_NUEVA = 2000;
+
+    public static boolean cuentaNuevaCobraPromedio(String lqdaCsmo, double consumoNormalizado) {
+        return "N".equals(lqdaCsmo == null ? "" : lqdaCsmo.trim().toUpperCase(Locale.ROOT))
+                && consumoNormalizado >= TOPE_CUENTA_NUEVA;
     }
 
     public static Resultado evaluar(double consumoMedido, int dias, int periodicidadMeses, Bandas b) {
@@ -159,6 +176,9 @@ public final class EvaluadorDesviacion {
     }
 
     static Decision decidir(double c, Bandas b) {
+        if ("N".equals(b.lqdaCsmo) && c >= TOPE_CUENTA_NUEVA) {
+            return Decision.PROMEDIO;
+        }
         if ("E".equals(b.lqdaCsmo) || "N".equals(b.lqdaCsmo)) {
             return Decision.REAL_ESTACIONARIA_O_NUEVA;
         }
