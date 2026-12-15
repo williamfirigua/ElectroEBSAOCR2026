@@ -23,7 +23,7 @@ public final class EvaluadorDesviacion {
     private static final long MS_DIA = 24L * 60 * 60 * 1000;
 
     public enum Decision {
-        /** Cuenta estacionaria o nueva: se liquida por diferencia (paso 2/3 → 8). */
+        /** Cuenta nueva por debajo del tope de 2.000: se liquida por diferencia. */
         REAL_ESTACIONARIA_O_NUEVA,
         /** Dentro de la banda de la resolución (paso 4 → 8). */
         REAL_BANDA_RESOLUCION,
@@ -31,7 +31,7 @@ public final class EvaluadorDesviacion {
         REAL_BAJO_BANDA,
         /** Fuera de la resolución pero no supera el consumo de subsistencia (5a → 9). */
         REAL_SUBSISTENCIA,
-        /** Cambio de clase, nivel de tensión o normalización (5b → 9). */
+        /** Estacionaria, normalización o cambio de clase o nivel por encima de la RES: PRMDIO × 3 alcanza el consumo. */
         REAL_CAMBIOS,
         /** Dentro de la banda de tipo de uso, ciclo y clase (6a → 9). */
         REAL_BANDA_TIPO_USO,
@@ -50,9 +50,17 @@ public final class EvaluadorDesviacion {
         final String lqdaCsmo;
         final double liRes, lsRes, lsSubs, liAnual, lsAnual, liTpoUs, lsTpoUs;
         final boolean cambioClase, cambioNivel, normalizacion;
+        /** PRMDIO de lm_suscriptor_dsvccion: promedio del periodo (ya en escala de 30 × periodicidad). */
+        final double prmdio;
 
         public Bandas(String lqdaCsmo, double liRes, double lsRes, double lsSubs, double liAnual, double lsAnual,
                       double liTpoUs, double lsTpoUs, boolean cambioClase, boolean cambioNivel, boolean normalizacion) {
+            this(lqdaCsmo, liRes, lsRes, lsSubs, liAnual, lsAnual, liTpoUs, lsTpoUs, cambioClase, cambioNivel, normalizacion, 0);
+        }
+
+        public Bandas(String lqdaCsmo, double liRes, double lsRes, double lsSubs, double liAnual, double lsAnual,
+                      double liTpoUs, double lsTpoUs, boolean cambioClase, boolean cambioNivel, boolean normalizacion,
+                      double prmdio) {
             this.lqdaCsmo = lqdaCsmo == null ? "" : lqdaCsmo.trim().toUpperCase(Locale.ROOT);
             this.liRes = liRes;
             this.lsRes = lsRes;
@@ -64,6 +72,7 @@ public final class EvaluadorDesviacion {
             this.cambioClase = cambioClase;
             this.cambioNivel = cambioNivel;
             this.normalizacion = normalizacion;
+            this.prmdio = prmdio;
         }
     }
 
@@ -175,11 +184,22 @@ public final class EvaluadorDesviacion {
         return evaluar(consumoMedido, dias, 1, b);
     }
 
+    /**
+     * Estacionaria (LQDA_CSMO = E), en normalizacion o con cambio de clase o de nivel (respuesta de EBSA del 15-dic,
+     * 1.1 y 1.6): por encima de la banda RES la lectura solo vale si PRMDIO × 3 alcanza el consumo normalizado; si no,
+     * observacion 18 y PRMDIO. SIEC no usa el factor 5. Con PRMDIO en 0 conserva la lectura.
+     * Ciclo 0 mes 10: con la regla en este punto la decision coincide con SIEC en las 385 cuentas de este tipo que
+     * SIEC no corrigio despues, y manda a 18 a 17 de las 19 que SIEC corrigio despues (giros de 999.993, 98.000 kWh).
+     */
+    static boolean pruebaPrmdioTres(Bandas b) {
+        return "E".equals(b.lqdaCsmo) || b.cambioClase || b.cambioNivel || b.normalizacion;
+    }
+
     static Decision decidir(double c, Bandas b) {
         if ("N".equals(b.lqdaCsmo) && c >= TOPE_CUENTA_NUEVA) {
             return Decision.PROMEDIO;
         }
-        if ("E".equals(b.lqdaCsmo) || "N".equals(b.lqdaCsmo)) {
+        if ("N".equals(b.lqdaCsmo)) {
             return Decision.REAL_ESTACIONARIA_O_NUEVA;
         }
         if (c >= b.liRes && c <= b.lsRes) {
@@ -188,11 +208,11 @@ public final class EvaluadorDesviacion {
         if (c < b.liRes) {
             return Decision.REAL_BAJO_BANDA;
         }
+        if (pruebaPrmdioTres(b)) {
+            return b.prmdio <= 0 || b.prmdio * 3 >= c ? Decision.REAL_CAMBIOS : Decision.PROMEDIO;
+        }
         if (b.lsSubs <= 0 || c <= b.lsSubs) {
             return Decision.REAL_SUBSISTENCIA;
-        }
-        if (b.cambioClase || b.cambioNivel || b.normalizacion) {
-            return Decision.REAL_CAMBIOS;
         }
         if (b.lsTpoUs <= 0 || (c >= b.liTpoUs && c <= b.lsTpoUs)) {
             return Decision.REAL_BANDA_TIPO_USO;

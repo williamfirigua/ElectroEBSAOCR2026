@@ -98,9 +98,12 @@ public class EvaluadorDesviacionTest {
     }
 
     @Test
-    public void estacionaria_siempreReal() {
-        Bandas e = new Bandas("E", 0, 10, 130, 0, 10, -228, 408, false, false, false);
-        assertEquals(Decision.REAL_ESTACIONARIA_O_NUEVA, EvaluadorDesviacion.evaluar(5000, 30, e).decision);
+    public void estacionaria_prmdioPorTres() {
+        // 399271635 (ciclo 0 mes 10): E, PRMDIO 5, giro de 999.993 kWh en 31 dias -> 18 y PRMDIO
+        Bandas e = new Bandas("E", -4, 14, 130, 1, 9, -6264, 7926, false, false, false, 5);
+        assertEquals(Decision.PROMEDIO, EvaluadorDesviacion.evaluar(999993, 31, e).decision);
+        assertEquals(Decision.REAL_BANDA_RESOLUCION, EvaluadorDesviacion.evaluar(10, 30, e).decision);
+        assertEquals(Decision.REAL_CAMBIOS, EvaluadorDesviacion.evaluar(15, 30, e).decision);
     }
   */
 }

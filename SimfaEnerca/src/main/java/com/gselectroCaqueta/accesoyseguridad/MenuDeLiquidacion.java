@@ -10143,7 +10143,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                 } else {
                     Log.e("errors", "evaluar registro " + indicadorManual);
 
-                    if (!infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim().equals("R")) {//estaba en N
+                    // Las R y, en la activa, las estacionarias (E) pasan por la critica de bandas de SIEC (evaluarLecturaAnalitica):
+                    // a la E se le aplica la regla de PRMDIO x 3 (EvaluadorDesviacion.pruebaPrmdioTres).
+                    String lqdaCsmoRegistro = infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim();
+                    boolean criticaPorBandas = lqdaCsmoRegistro.equals("R") || (lqdaCsmoRegistro.equals("E")
+                            && infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("A"));
+                    if (!criticaPorBandas) {//estaba en N
                         if (evaluarLecturaRegistro(primero, variables.nveces, variables.lactual, variables.estado, lecturaact, variables.consumoactual) == 0)
                             if (indicadorManual == 0) {// nuevo para cuando se le da automatico si esta en 1
                                 Log.e("errors", "evaluar registro1 " + indicadorManual);
@@ -15168,7 +15173,8 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                         parseStringToDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_LS_BDA_TPO_US().trim()),
                         "1".equals(infoRegistroEntrada.gettablaRegistroDeEntrada_CMBIO_CLSE().trim()),
                         "1".equals(infoRegistroEntrada.gettablaRegistroDeEntrada_CMBIO_NVEL().trim()),
-                        "1".equals(infoRegistroEntrada.gettablaRegistroDeEntrada_NRMLZACION().trim()));
+                        "1".equals(infoRegistroEntrada.gettablaRegistroDeEntrada_NRMLZACION().trim()),
+                        MetasConsumo.numero(infoRegistroEntrada.gettablaRegistroDeEntrada_PRMDIO())); // vacio = 0
                 EvaluadorDesviacion.Resultado evaluacion = EvaluadorDesviacion.evaluar(diferencia2, diasPeriodo, periodicidad, bandas);
                 diferencia = evaluacion.consumoNormalizado;
                 boolean pendienteInvestigacion = "P".equals(infoRegistroEntrada.gettablaRegistroDeEntrada_LQDA_CSMO().trim());
