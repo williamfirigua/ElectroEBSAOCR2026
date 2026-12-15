@@ -14871,6 +14871,23 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
                     }
                     variables.impresoraAnalitica = "LECT. MENOR P1";
                     variables.estado = "8";
+                    // Hasta aqui el consumo es el giro (10^digitos + lectura - anterior). SIEC no lo cobra si no pasa la critica
+                    // (respuesta de EBSA del 15-dic, 1.3 y 3.2):
+                    //  - reactiva: su critica propia (porcentajes de CRITICA_CONSUMO, que no viajan en el plano) siempre
+                    //    rechaza un giro y cobra el promedio; en ciclo 0 mes 10 ninguna de las 6 reactivas con giro se cobro.
+                    //  - cuenta nueva en el tope de 2.000: 18 y PRMDIO.
+                    // Una cuenta nueva por debajo del tope conserva el giro, como en SIEC.
+                    if (infoRegistroEntrada.gettablaRegistroDeEntrada_tipoenergia().trim().equals("R")) {
+                        variables.cactual = Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Consumopromediocliente().trim())
+                                * Math.max(1, parseStringToInteger(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim()))
+                                / Double.parseDouble(infoRegistroEntrada.gettablaRegistroDeEntrada_Factormultipicacion().trim());
+                        variables.consumoactual = variables.cactual;
+                        escribeResumenTiempo(infoClienteEntrada.gettablaEntradaClientes_Cuenta().trim() + ";giro de la reactiva;anterior "
+                                + formateo(l_anterior) + " lectura " + formateo(variables.lactual) + " se cobra el promedio " + formateo(variables.cactual));
+                    } else if (cuentaNuevaPromedio) {
+                        variables.cactual = consumoPromedioPorDesviacion();
+                        variables.consumoactual = variables.cactual;
+                    }
                     variables.lect2 = -1;
                     variables.lect3 = -1;
                     escribirTablasSalida();
