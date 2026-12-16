@@ -5579,6 +5579,19 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
      * sobre calcularValorTarifaRaw, aplicando el ajuste al peso UNA vez, igual
      * que antes. El comportamiento externo no cambia para quien ya la usa.
      */
+    /**
+     * Activa en 0 con reactiva cobrada: la contribucion/subsidio de la reactiva (subsidiocontribucionreactiva) se
+     * guarda en CONTRIBUCIONENERGIA junto con la de la activa, pero la activa sale antes de escribirla cuando su
+     * consumo es 0. Aqui se escribe sola para que no se pierda (ej. 981092071: comercial, activa 0, reactiva
+     * 26 kWh, contribucion 20 % = $1.471).
+     */
+    private void guardarContribucionSoloReactiva() {
+        if (subsidiocontribucionreactiva != 0) {
+            infoClienteSalida.settablaClienteSalida_CONTRIBUCIONENERGIA(
+                    Integer.toString((int) variables.ejecutarAjusteUnidades(subsidiocontribucionreactiva)));
+        }
+    }
+
     private int liquidarConsumoConTarifas(double consumo, double consumoSubsistencia, double valorReferenciaPorKwh,
                                           String anio, String mes, String codtarifa,
                                           double resultadoNoUsado) {
@@ -5587,8 +5600,10 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         int abriotarifas = 0;
 
         try {
-            if (consumo==0)
+            if (consumo==0) {
+                guardarContribucionSoloReactiva();
                 return 1;
+            }
 
             if (tablaTarifa.abrir_TablaTarifas(tablaTarifa.getArchivo_TablaTarifas())) {
                 abriotarifas = 1;
@@ -5645,6 +5660,7 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         PesosEnergiaContrConvenio = 0;
 
         if (consumoTotal == 0) {
+            guardarContribucionSoloReactiva();
             return 1;
         }
         if (numeroPeriodos != 2 && numeroPeriodos != 3) {
