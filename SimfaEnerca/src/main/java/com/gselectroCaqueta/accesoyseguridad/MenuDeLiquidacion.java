@@ -6662,7 +6662,12 @@ public class MenuDeLiquidacion extends AppCompatActivity implements AsyncRespons
         // necesitaria aqui entender lo de del verdadero tope maximo
         //
         double periodosLiquidados = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_Bimestral().trim());
-        double rangoMaximo = 600 * parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH()) * periodosLiquidados;
+        // Tope en pesos de cada empleado: TPECNSMOEMPLDO del plano, como SIEC (613 = min(energia, tope) - 2).
+        // Los 600 kWh x tarifa quedan solo si el plano no trae el tope.
+        double rangoMaximo = parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_TPECNSMOEMPLDO());
+        if (rangoMaximo <= 0) {
+            rangoMaximo = 600 * parsearDecimal(infoClienteEntrada.gettablaEntradaClientes_MDDOR1VLORKWH()) * periodosLiquidados;
+        }
         infoCobrosLiquidados.settablaCobrosRealizados_rangomaximo(""+variables.ejecutarAjusteUnidades(rangoMaximo));
 
         double rangoMinimo = 2 * periodosLiquidados;
